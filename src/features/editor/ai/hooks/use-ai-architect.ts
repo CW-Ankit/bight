@@ -32,8 +32,15 @@ const DIFF_CLEAR_DELAY_MS = 12000
 const nextId = (prefix: string) => `${prefix}-${Date.now()}`
 const formatTimestamp = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
-async function fetchSpecMarkdown(specId: Id<'specs'>, filePath: string): Promise<string> {
-  const response = await fetch(`/api/specs/${specId}?url=${encodeURIComponent(filePath)}`)
+async function fetchSpecMarkdown(
+  specId: Id<'specs'>,
+  filePath: string,
+  version?: number
+): Promise<string> {
+  const versionParam = version ? `&v=${version}` : ''
+  const response = await fetch(
+    `/api/specs/${specId}?url=${encodeURIComponent(filePath)}${versionParam}`
+  )
   if (!response.ok) {
     throw new Error(
       response.status === 401 || response.status === 403
@@ -485,7 +492,7 @@ export function useAiArchitectSession(params: { projectId?: string; isReadOnly?:
         const commaIndex = spec.filePath.indexOf(',')
         content = decodeURIComponent(spec.filePath.slice(commaIndex + 1))
       } else {
-        content = await fetchSpecMarkdown(spec._id, spec.filePath)
+        content = await fetchSpecMarkdown(spec._id, spec.filePath, spec.updatedAt ?? spec.createdAt)
       }
       setPreviewSpec({ _id: spec._id, title: spec.title, content, filePath: spec.filePath })
     } catch (error: unknown) {
@@ -501,7 +508,13 @@ export function useAiArchitectSession(params: { projectId?: string; isReadOnly?:
     }
   }
 
-  const handleDownloadSpec = async (spec: { _id: Id<'specs'>; title: string; filePath: string }) => {
+  const handleDownloadSpec = async (spec: {
+    _id: Id<'specs'>
+    title: string
+    filePath: string
+    updatedAt?: number
+    createdAt?: number
+  }) => {
     const filename = `${spec.title.toLowerCase().replace(/[^a-z0-9]/g, '-')}.md`
     try {
       if (spec.filePath.startsWith('data:')) {
@@ -515,7 +528,7 @@ export function useAiArchitectSession(params: { projectId?: string; isReadOnly?:
         return
       }
 
-      const content = await fetchSpecMarkdown(spec._id, spec.filePath)
+      const content = await fetchSpecMarkdown(spec._id, spec.filePath, spec.updatedAt ?? spec.createdAt)
       const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' })
       const objectUrl = URL.createObjectURL(blob)
       const link = document.createElement('a')

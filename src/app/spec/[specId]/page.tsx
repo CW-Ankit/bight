@@ -58,7 +58,7 @@ async function SpecContent({ params }: { params: Promise<{ specId: string }> }) 
     return <SpecNotAccessible />
   }
 
-  const artifact = await readVerifiedArtifact(shareable.filePath)
+  const artifact = await readVerifiedArtifact(shareable.filePath, { useCache: true })
   if (!artifact.ok) {
     return <SpecNotAccessible />
   }

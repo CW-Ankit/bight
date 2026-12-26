@@ -60,9 +60,35 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;')
 }
 
+const pooledTransports = new Map<string, EmailTransportPort>()
+
+function getPooledTransport(config: SmtpConfig): EmailTransportPort {
+  const key = `${config.host}:${config.port}:${config.secure}:${config.user}`
+  let transport = pooledTransports.get(key)
+  if (!transport) {
+    transport = nodemailer.createTransport({
+      host: config.host,
+      port: config.port,
+      secure: config.secure,
+      pool: true,
+      maxConnections: 2,
+      connectionTimeout: 4000,
+      greetingTimeout: 4000,
+      socketTimeout: 6000,
+      auth: {
+        user: config.user,
+        pass: config.pass,
+      },
+    })
+    pooledTransports.set(key, transport)
+  }
+  return transport
+}
+
 /**
  * Provider-agnostic transactional email helper.
- * Uses Gmail SMTP (via Nodemailer) during the free public beta; swap the transport
+ * Uses a pooled Gmail SMTP transport (via Nodemailer) during the free public beta
+ * so warm invocations skip repeated TLS/auth handshakes; swap the transport
  * inside this module when migrating to Resend, Brevo, or Cloudflare Email Sending.
  */
 export async function sendEmail(
@@ -76,17 +102,7 @@ export async function sendEmail(
   }
 
   try {
-    const transport: EmailTransportPort =
-      transportOverride ??
-      nodemailer.createTransport({
-        host: config!.host,
-        port: config!.port,
-        secure: config!.secure,
-        auth: {
-          user: config!.user,
-          pass: config!.pass,
-        },
-      })
+    const transport: EmailTransportPort = transportOverride ?? getPooledTransport(config!)
 
     await transport.sendMail({
       from: fromOverride ?? config!.from,

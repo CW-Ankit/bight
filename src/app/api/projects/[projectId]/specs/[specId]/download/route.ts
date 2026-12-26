@@ -23,7 +23,7 @@ export async function GET(
       return NextResponse.json({ error: 'Spec not found or unauthorized' }, { status: 404 })
     }
 
-    const artifact = await readVerifiedArtifact(spec.filePath)
+    const artifact = await readVerifiedArtifact(spec.filePath, { useCache: true })
     if (!artifact.ok) {
       return NextResponse.json({ error: artifact.error }, { status: artifact.status })
     }
@@ -38,6 +38,7 @@ export async function GET(
       headers: {
         'Content-Type': 'text/markdown; charset=utf-8',
         'Content-Disposition': `attachment; filename="${safeFilename}.md"`,
+        'Cache-Control': 'private, max-age=300, stale-while-revalidate=3600',
       },
     })
   } catch (error) {

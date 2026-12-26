@@ -33,21 +33,26 @@ const signUpUrl = resolveClerkRouteUrl(process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL
 
 export default clerkMiddleware(
   async (auth, req) => {
-    const { userId } = await auth()
     const { pathname } = req.nextUrl
 
+    // Skip auth() entirely on non-auth public routes (landing, legal, public specs,
+    // health, internal uploads, and Clerk proxy). Only decode auth when redirecting
+    // signed-in users away from auth pages or protecting workspace/API routes.
     if (isPublicRoute(pathname)) {
       if (
-        userId &&
         !SSO_CALLBACK_PATTERN.test(pathname) &&
         (pathname.startsWith('/sign-in') || pathname.startsWith('/sign-up'))
       ) {
-        const editorUrl = new URL('/editor', req.url)
-        return NextResponse.redirect(editorUrl)
+        const { userId } = await auth()
+        if (userId) {
+          const editorUrl = new URL('/editor', req.url)
+          return NextResponse.redirect(editorUrl)
+        }
       }
       return
     }
 
+    const { userId } = await auth()
     if (!userId) {
       if (pathname.startsWith('/api/')) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

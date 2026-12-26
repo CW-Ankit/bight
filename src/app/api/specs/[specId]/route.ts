@@ -32,7 +32,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ spec
       return NextResponse.json({ error: 'Spec URL mismatch' }, { status: 403 })
     }
 
-    const artifact = await readVerifiedArtifact(spec.filePath)
+    const artifact = await readVerifiedArtifact(spec.filePath, { useCache: true })
     if (!artifact.ok) {
       return NextResponse.json({ error: artifact.error }, { status: artifact.status })
     }
@@ -47,6 +47,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ spec
       headers: {
         'Content-Type': 'text/markdown; charset=utf-8',
         'Content-Disposition': `attachment; filename="${safeFilename}.md"`,
+        'Cache-Control': 'private, max-age=300, stale-while-revalidate=3600',
       },
     })
   } catch (error) {

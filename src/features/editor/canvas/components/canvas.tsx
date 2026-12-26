@@ -87,7 +87,6 @@ import {
 } from '@/features/editor/canvas/lib/canvas-commands'
 import { useQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
-import { Id } from '@/convex/_generated/dataModel'
 
 const nodeTypes = {
   canvasNode: CanvasNode,
@@ -1144,10 +1143,9 @@ function CanvasInner({ projectId }: { projectId: string }) {
   )
 
   // ——— Rehydrate saved canvas ———
-  const canvasBlobUrl = useQuery(
-    api.projects.getCanvasUrl,
-    projectId ? { projectId: projectId as Id<'projects'> } : 'skip'
-  )
+  // Reuse canvasJsonPath already loaded on `projectDoc` instead of opening a
+  // duplicate `api.projects.getCanvasUrl` subscription on every canvas mount.
+  const canvasBlobUrl = projectDoc ? (projectDoc.canvasJsonPath ?? null) : undefined
   const templateSlug = (projectDoc as { templateSlug?: string } | null | undefined)?.templateSlug
   const templateDoc = useQuery(
     api.templates.getBySlug,

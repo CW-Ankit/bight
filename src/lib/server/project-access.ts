@@ -5,7 +5,7 @@ import { ConvexHttpClient } from 'convex/browser'
 import { NextResponse } from 'next/server'
 import { api } from '@/convex/_generated/api'
 import type { Id } from '@/convex/_generated/dataModel'
-import { extractClerkClaims, resolveConvexToken } from '@/lib/server/api-auth'
+import { extractClerkClaims, getCachedConvexClient, resolveConvexToken } from '@/lib/server/api-auth'
 
 export interface ProjectAccessAuthContext {
   userId?: string | null
@@ -35,30 +35,6 @@ export interface ProjectAccessDeps {
 }
 
 const ACCESS_CHECK_TIMEOUT_MS = 4000
-const MAX_CACHED_CLIENTS = 16
-
-/**
- * ConvexHttpClients are cached per resolved Clerk token so repeated access
- * checks reuse one client instead of re-handshaking, while different users
- * never share auth state. Tokens are resolved fresh per request, so a cached
- * entry only ever matches while that exact JWT is still current.
- */
-const convexClients = new Map<string, ConvexHttpClient>()
-
-function getConvexClient(token: string | null, convexUrl: string): ConvexHttpClient {
-  const cacheKey = token ?? 'anonymous'
-  let client = convexClients.get(cacheKey)
-  if (!client) {
-    client = new ConvexHttpClient(convexUrl)
-    if (token) client.setAuth(token)
-    convexClients.set(cacheKey, client)
-    if (convexClients.size > MAX_CACHED_CLIENTS) {
-      const oldestKey = convexClients.keys().next().value
-      if (oldestKey !== undefined) convexClients.delete(oldestKey)
-    }
-  }
-  return client
-}
 
 export async function getCurrentUserIdentity(
   authReader: typeof auth = auth
@@ -107,7 +83,7 @@ export async function checkProjectAccess(
         console.error('[checkProjectAccess] NEXT_PUBLIC_CONVEX_URL is not configured')
         return null
       }
-      const client = getConvexClient(identity?.token ?? null, convexUrl)
+      const client = getCachedConvexClient(identity?.token ?? null, convexUrl)
       queryByRoomId = (args) =>
         client.query(api.projects.getByRoomId, args) as Promise<RoomProjectLookupResult | null>
     }

@@ -91,9 +91,37 @@ export async function resolveConvexToken(
   return token
 }
 
+const MAX_CACHED_CONVEX_CLIENTS = 16
+const convexClientCache = new Map<string, ConvexHttpClient>()
+
+/**
+ * Reuses a ConvexHttpClient per resolved Clerk token (or anonymous) so repeated
+ * API route and access-check requests avoid re-initializing HTTP clients, while
+ * keeping different users' auth state strictly isolated.
+ */
+export function getCachedConvexClient(token: string | null, convexUrl: string): ConvexHttpClient {
+  const cacheKey = `${convexUrl}|${token ?? 'anonymous'}`
+  const existing = convexClientCache.get(cacheKey)
+  if (existing) {
+    // Refresh insertion order for basic LRU eviction
+    convexClientCache.delete(cacheKey)
+    convexClientCache.set(cacheKey, existing)
+    return existing
+  }
+
+  const client = new ConvexHttpClient(convexUrl)
+  if (token) client.setAuth(token)
+  convexClientCache.set(cacheKey, client)
+  if (convexClientCache.size > MAX_CACHED_CONVEX_CLIENTS) {
+    const oldestKey = convexClientCache.keys().next().value
+    if (oldestKey !== undefined) convexClientCache.delete(oldestKey)
+  }
+  return client
+}
+
 /**
  * Resolves the Clerk session (including optional active organization context)
- * and creates a per-request authenticated ConvexHttpClient.
+ * and returns a cached per-token authenticated ConvexHttpClient.
  * Returns either the authenticated context or a ready-to-return 401/500 NextResponse.
  */
 export async function getAuthenticatedConvex(): Promise<
@@ -131,8 +159,7 @@ export async function getAuthenticatedConvex(): Promise<
     }
   }
 
-  const convex = new ConvexHttpClient(convexUrl)
-  convex.setAuth(token)
+  const convex = getCachedConvexClient(token, convexUrl)
 
   return {
     ok: true,
@@ -172,10 +199,7 @@ export async function getOptionalConvex(): Promise<{
       )
     : null
 
-  const convex = new ConvexHttpClient(convexUrl)
-  if (token) {
-    convex.setAuth(token)
-  }
+  const convex = getCachedConvexClient(token, convexUrl)
 
   return {
     userId: userId ?? null,
@@ -289,10 +313,12 @@ export async function uploadArtifactToBlob(
 
 /**
  * Safely reads text content from a verified data URI or allowed Vercel Blob HTTPS URL.
- * Supports both private and public Vercel Blob stores.
+ * Supports both private and public Vercel Blob stores. Pass `useCache: true` for
+ * versioned/immutable reads (such as specs) to leverage Vercel Blob's edge cache.
  */
 export async function readVerifiedArtifact(
-  artifactUrl: string
+  artifactUrl: string,
+  options?: { useCache?: boolean }
 ): Promise<{ ok: true; content: string } | { ok: false; status: number; error: string }> {
   if (!isAllowedArtifactUrl(artifactUrl)) {
     return { ok: false, status: 400, error: 'Unsupported or untrusted artifact URL' }
@@ -307,13 +333,14 @@ export async function readVerifiedArtifact(
   }
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const useCache = Boolean(options?.useCache)
     const primaryAccess: BlobAccessMode =
       detectedBlobAccess ??
       (artifactUrl.includes('.public.blob.vercel-storage.com') ? 'public' : 'private')
     try {
       const blobResult = await getBlob(artifactUrl, {
         access: primaryAccess,
-        useCache: false,
+        useCache,
       })
       if (!blobResult || blobResult.statusCode !== 200 || !blobResult.stream) {
         return { ok: false, status: 404, error: 'Artifact not found in Blob storage' }
@@ -328,7 +355,7 @@ export async function readVerifiedArtifact(
       if (msg.includes('access') || msg.includes('private') || msg.includes('public')) {
         const retryResult = await getBlob(artifactUrl, {
           access: alternateAccess,
-          useCache: false,
+          useCache,
         })
         if (retryResult && retryResult.statusCode === 200 && retryResult.stream) {
           detectedBlobAccess = alternateAccess
