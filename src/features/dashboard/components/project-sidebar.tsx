@@ -24,6 +24,7 @@ import {
   type SearchableProject,
 } from '@/lib/search/search-engine'
 import { useProjectActions } from '@/hooks/use-project-actions'
+import { useActiveProjectCounts } from '@/hooks/use-active-project-counts'
 import { Doc } from '@/convex/_generated/dataModel'
 import { useQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
@@ -81,12 +82,26 @@ export function ProjectSidebar({
   }, [isMobileOpen, onCloseMobile])
 
   const projects = useQuery(api.projects.listSummary, {})
+  const activeProjectIds = React.useMemo(
+    () =>
+      projects
+        ? [...projects.owned, ...projects.shared]
+            .filter((p) => p.status !== 'ARCHIVED')
+            .map((p) => p._id)
+        : [],
+    [projects]
+  )
+  const activeCounts = useActiveProjectCounts(activeProjectIds)
 
   const activeOwned = projects
-    ? (projects.owned as ProjectWithMeta[]).filter((p) => p.status !== 'ARCHIVED')
+    ? (projects.owned as ProjectWithMeta[])
+        .filter((p) => p.status !== 'ARCHIVED')
+        .map((p) => ({ ...p, activeUsers: activeCounts[p._id] ?? 0 }))
     : []
   const activeShared = projects
-    ? (projects.shared as ProjectWithMeta[]).filter((p) => p.status !== 'ARCHIVED')
+    ? (projects.shared as ProjectWithMeta[])
+        .filter((p) => p.status !== 'ARCHIVED')
+        .map((p) => ({ ...p, activeUsers: activeCounts[p._id] ?? 0 }))
     : []
   const archivedCount = projects
     ? [...projects.owned, ...projects.shared].filter((p) => p.status === 'ARCHIVED').length

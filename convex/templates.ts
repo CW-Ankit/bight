@@ -33,6 +33,36 @@ export const list = query({
   },
 })
 
+/**
+ * Lightweight template catalog query omitting full `nodes` and `edges` arrays
+ * for pickers and lists that only display metadata.
+ */
+export const listSummaries = query({
+  args: {
+    category: v.optional(v.string()),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const bound = Math.min(Math.max(args.limit ?? 100, 1), 100)
+    const category = args.category?.trim()
+
+    const docs =
+      category && category !== 'All'
+        ? await ctx.db
+            .query('templates')
+            .withIndex('by_category', (q) => q.eq('category', category))
+            .take(bound)
+        : await ctx.db.query('templates').withIndex('by_order').take(bound)
+
+    return docs
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.name.localeCompare(b.name))
+      .map(({ nodes: _nodes, edges: _edges, ...summary }) => ({
+        ...summary,
+        id: summary.slug,
+      }))
+  },
+})
+
 export const getBySlug = query({
   args: {
     slug: v.string(),

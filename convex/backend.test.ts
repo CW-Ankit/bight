@@ -886,14 +886,18 @@ describe('Convex Backend Architecture', () => {
     const fullList = await asOwner.query(api.projects.list, {})
     expect(fullList?.owned[0].canvasSnapshot?.nodes).toHaveLength(1)
     expect(fullList?.owned[0].isPinned).toBe(true)
-    expect(fullList?.owned[0].activeUsers).toBe(1)
 
     const summary = await asOwner.query(api.projects.listSummary, {})
     expect(summary?.owned).toHaveLength(1)
     expect('canvasSnapshot' in summary!.owned[0]).toBe(false)
     expect(summary?.owned[0].isPinned).toBe(true)
-    expect(summary?.owned[0].activeUsers).toBe(1)
     expect(summary?.owned[0].canManage).toBe(true)
+
+    // Live presence counts are queried per-project to avoid global reactive invalidation
+    const counts = await asOwner.query(api.presence.getActiveCountsForProjects, {
+      projectIds: [projectId],
+    })
+    expect(counts[projectId]).toBe(1)
   })
 
   it('enforces strict Starter plan limits, cooldown, global free Neuron circuit breaker, and refunds', async () => {

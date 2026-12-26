@@ -43,7 +43,9 @@ export function EditorShell({
   const [desktopSidebarOpen, setDesktopSidebarOpen] = React.useState(defaultDesktopSidebarOpen)
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false)
   const [notificationsOpen, setNotificationsOpen] = React.useState(false)
-  const notifications = useQuery(api.notifications.listMine)
+  // Subscribe only to the lightweight integer unread count while the drawer is closed;
+  // NotificationsPanel fetches full notification rows only when opened.
+  const unreadCount = useQuery(api.notifications.getUnreadCount)
 
   // Sync recipient identity once per browser session per user instead of on every route navigation.
   React.useEffect(() => {
@@ -118,7 +120,7 @@ export function EditorShell({
             className="relative"
           >
             <Bell className="h-4 w-4" />
-            {(notifications?.unreadCount ?? 0) > 0 && (
+            {(unreadCount ?? 0) > 0 && (
               <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-accent-primary ring-2 ring-[var(--bg-shell-deep)]" />
             )}
           </EditorButton>
@@ -148,7 +150,6 @@ export function EditorShell({
           <NotificationsPanel
             isOpen={notificationsOpen}
             onClose={() => setNotificationsOpen(false)}
-            data={notifications}
           />
         )}
       </div>

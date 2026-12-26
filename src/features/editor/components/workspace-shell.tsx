@@ -145,19 +145,30 @@ function WorkspaceShellInner({ children }: WorkspaceShellProps) {
   const [titleDraft, setTitleDraft] = useState('')
   const titleInputRef = useRef<HTMLInputElement>(null)
 
-  // Presence rows expire after a 60s activity window, so re-assert presence
-  // on an interval to keep collaborators visible while they stay on the page.
+  // Presence rows expire after a 60s activity window (and are pruned after 5m).
+  // Pause heartbeats while the tab is hidden to cut unnecessary Convex writes
+  // and reactive invalidations, and re-assert immediately when returning.
   useEffect(() => {
     const projectId = project?._id
     if (!projectId) return
 
-    setPresence({ projectId }).catch(() => {})
-    const heartbeat = window.setInterval(() => {
+    const sendHeartbeat = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
       setPresence({ projectId }).catch(() => {})
-    }, 30_000)
+    }
+
+    sendHeartbeat()
+    const heartbeat = window.setInterval(sendHeartbeat, 45_000)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        sendHeartbeat()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       window.clearInterval(heartbeat)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
       clearPresence({ projectId }).catch(() => {})
     }
   }, [project?._id, setPresence, clearPresence])

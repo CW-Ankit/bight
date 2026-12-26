@@ -14,8 +14,6 @@ import {
 import { toCanvasSnapshot, type CanvasSnapshot } from '../lib/canvasSnapshot'
 import { getAccountScopeKey, getPlanConfig, resolvePlanId } from '../lib/plans'
 
-const ACTIVE_PRESENCE_WINDOW_MS = 60 * 1000
-const ACTIVE_PRESENCE_QUERY_CAP = 1000
 const PROJECT_LIST_CAP = 300
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -31,14 +29,13 @@ function omitCanvasSnapshot<T extends Doc<'projects'>>(project: T): Omit<T, 'can
 async function loadAccessibleProjectsData(
   ctx: QueryCtx,
   identity: UserIdentity,
-  options?: ListAccessibleProjectsOptions
+  _options?: ListAccessibleProjectsOptions
 ) {
   const userIdentifier = identity.tokenIdentifier
   const subjectId = identity.subject
   const { orgId } = extractOrgContext(identity)
   const rawEmail = identity.email
   const normalizedEmail = rawEmail ? normalizeEmail(rawEmail) : undefined
-  const cutoff = options?.activeAfterMs ?? Date.now() - ACTIVE_PRESENCE_WINDOW_MS
 
   const [
     favorites,
@@ -47,7 +44,6 @@ async function loadAccessibleProjectsData(
     collabByUser,
     collabByEmail,
     legacyCollabByEmail,
-    activePresenceRows,
   ] = await Promise.all([
     ctx.db
       .query('favorites')
@@ -87,11 +83,6 @@ async function loadAccessibleProjectsData(
           .withIndex('by_email', (q) => q.eq('email', rawEmail))
           .take(PROJECT_LIST_CAP + 1)
       : Promise.resolve([]),
-    ctx.db
-      .query('presence')
-      .withIndex('by_lastActive', (q) => q.gt('lastActive', cutoff))
-      .order('desc')
-      .take(ACTIVE_PRESENCE_QUERY_CAP),
   ])
 
   const pinnedProjectIds = new Set([...favorites, ...subjectFavorites].map((f) => f.projectId))
@@ -123,19 +114,11 @@ async function loadAccessibleProjectsData(
     ...primaryProjects,
     ...sharedProjects.filter((p) => !primaryProjectIds.has(p._id)),
   ]
-  const accessibleProjectIds = new Set(allAccessibleProjects.map((p) => p._id))
-
-  const activeCountByProject = new Map<Id<'projects'>, number>()
-  for (const row of activePresenceRows) {
-    if (!accessibleProjectIds.has(row.projectId)) continue
-    activeCountByProject.set(row.projectId, (activeCountByProject.get(row.projectId) ?? 0) + 1)
-  }
 
   return {
     allAccessibleProjects,
     primaryProjectIds,
     pinnedProjectIds,
-    activeCountByProject,
     orgId,
     hasMore: primaryTruncated || sharedTruncated,
   }
@@ -150,7 +133,6 @@ export async function listAccessibleProjects(
     allAccessibleProjects,
     primaryProjectIds,
     pinnedProjectIds,
-    activeCountByProject,
     orgId,
     hasMore,
   } = await loadAccessibleProjectsData(ctx, identity, options)
@@ -158,7 +140,7 @@ export async function listAccessibleProjects(
   const projectsWithMetadata = allAccessibleProjects.map((p) => ({
     ...p,
     isPinned: pinnedProjectIds.has(p._id),
-    activeUsers: activeCountByProject.get(p._id) ?? 0,
+    activeUsers: 0,
     canManage: canManageProject(p, identity),
   }))
 
@@ -185,7 +167,6 @@ export async function listAccessibleProjectSummaries(
     allAccessibleProjects,
     primaryProjectIds,
     pinnedProjectIds,
-    activeCountByProject,
     orgId,
     hasMore,
   } = await loadAccessibleProjectsData(ctx, identity, options)
@@ -193,7 +174,7 @@ export async function listAccessibleProjectSummaries(
   const projectsWithMetadata = allAccessibleProjects.map((p) => ({
     ...omitCanvasSnapshot(p),
     isPinned: pinnedProjectIds.has(p._id),
-    activeUsers: activeCountByProject.get(p._id) ?? 0,
+    activeUsers: 0,
     canManage: canManageProject(p, identity),
   }))
 

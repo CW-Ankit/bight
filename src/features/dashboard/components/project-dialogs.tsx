@@ -57,9 +57,9 @@ export function ProjectDialogsComponent({ state }: ProjectDialogsProps) {
     handleRenameProject,
   } = state
 
-  const dbTemplates = useQuery(api.templates.list, activeDialog === 'create' ? {} : 'skip')
+  const dbTemplates = useQuery(api.templates.listSummaries, activeDialog === 'create' ? {} : 'skip')
   const projectsList = useQuery(api.projects.listSummary, activeDialog === 'tags' ? {} : 'skip')
-  const templates = useMemo(() => (dbTemplates ?? []) as CanvasTemplate[], [dbTemplates])
+  const templates = useMemo(() => (dbTemplates ?? []) as unknown as CanvasTemplate[], [dbTemplates])
   const selectedTemplate = useMemo(
     () => templates.find((t) => t.slug === selectedTemplateSlug) ?? null,
     [templates, selectedTemplateSlug]

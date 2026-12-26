@@ -39,6 +39,18 @@ async function countUnreadNotifications(
   return unreadIds.size
 }
 
+export const getUnreadCount = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity()
+    if (!identity) return 0
+
+    const recipientUserId = identity.subject
+    const recipientEmail = identity.email ? normalizeEmail(identity.email) : undefined
+    return await countUnreadNotifications(ctx, recipientUserId, recipientEmail)
+  },
+})
+
 export const listMine = query({
   args: {},
   handler: async (ctx) => {

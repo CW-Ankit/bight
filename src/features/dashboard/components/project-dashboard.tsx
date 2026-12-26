@@ -31,6 +31,7 @@ import { CanvasPreview } from './canvas-preview'
 import { useQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 import { useProjectActions, type ProjectStatus } from '@/hooks/use-project-actions'
+import { useActiveProjectCounts } from '@/hooks/use-active-project-counts'
 import { Doc } from '@/convex/_generated/dataModel'
 import {
   selectProjectCollection,
@@ -818,6 +819,16 @@ export function ProjectDashboard({
 }) {
   const router = useRouter()
   const projects = useQuery(api.projects.list)
+  const activeProjectIds = useMemo(
+    () =>
+      projects
+        ? [...projects.owned, ...projects.shared]
+            .filter((p) => p.status !== 'ARCHIVED')
+            .map((p) => p._id)
+        : [],
+    [projects]
+  )
+  const activeCounts = useActiveProjectCounts(activeProjectIds)
   const [selectedProjects, setSelectedProjects] = useState<string[]>([])
   const [activeTag, setActiveTag] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'my-projects' | 'shared'>('my-projects')
@@ -836,8 +847,13 @@ export function ProjectDashboard({
   }
 
   const dashboardLists = useMemo(() => {
-    const owned = (projects?.owned ?? []) as ProjectWithMeta[]
-    const shared = (projects?.shared ?? []) as ProjectWithMeta[]
+    const withLiveCount = (list: ProjectWithMeta[]) =>
+      list.map((p) => ({
+        ...p,
+        activeUsers: activeCounts[p._id] ?? 0,
+      }))
+    const owned = withLiveCount((projects?.owned ?? []) as ProjectWithMeta[])
+    const shared = withLiveCount((projects?.shared ?? []) as ProjectWithMeta[])
     const trashed = (projects?.trashed ?? []) as ProjectWithMeta[]
 
     const activeOwned = owned.filter((p) => p.status !== 'ARCHIVED')
@@ -896,7 +912,7 @@ export function ProjectDashboard({
       filteredTrashedProjects,
       allTags,
     }
-  }, [projects, collectionView, activeTab, searchQuery, sortBy, activeTag])
+  }, [projects, activeCounts, collectionView, activeTab, searchQuery, sortBy, activeTag])
 
   const shouldShowStarterTemplates =
     projects !== undefined &&
