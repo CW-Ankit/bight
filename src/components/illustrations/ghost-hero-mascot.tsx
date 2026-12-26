@@ -128,6 +128,7 @@ export function GhostHeroMascot({
       typeof IntersectionObserver !== 'undefined' && svgRef.current
         ? new IntersectionObserver(([entry]) => {
             inView = Boolean(entry?.isIntersecting)
+            svgRef.current?.classList.toggle('is-paused', !inView)
             if (inView) {
               wake()
             } else if (raf) {

@@ -296,6 +296,12 @@ export function createCloudflareAiLlmAdapter(
       tools,
       toolChoice,
     }) {
+      const resolvedTier =
+        activeModels?.find((m) => m.modelId === model)?.tier ??
+        getCuratedModelSpec(model)?.tier ??
+        'smart'
+      const timeoutMs = resolvedTier === 'fast' ? 18000 : 28000
+
       const sendRequest = async (includeThinkingKwargs: boolean) => {
         const payload: Record<string, unknown> = {
           model,
@@ -323,7 +329,7 @@ export function createCloudflareAiLlmAdapter(
             'Content-Type': 'application/json',
             Authorization: `Bearer ${apiToken}`,
           },
-          signal: AbortSignal.timeout(45000),
+          signal: AbortSignal.timeout(timeoutMs),
           body: JSON.stringify(payload),
         })
       }

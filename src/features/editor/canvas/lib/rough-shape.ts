@@ -10,6 +10,27 @@ import type {
 
 const generator = rough.generator()
 
+const MAX_ROUGH_CACHE_ENTRIES = 300
+const roughPathCache = new Map<string, PathInfo[]>()
+
+function getCachedRoughPaths(key: string): PathInfo[] | undefined {
+  const hit = roughPathCache.get(key)
+  if (hit) {
+    // Refresh insertion order for lightweight LRU eviction
+    roughPathCache.delete(key)
+    roughPathCache.set(key, hit)
+  }
+  return hit
+}
+
+function setCachedRoughPaths(key: string, paths: PathInfo[]): void {
+  roughPathCache.set(key, paths)
+  if (roughPathCache.size > MAX_ROUGH_CACHE_ENTRIES) {
+    const oldestKey = roughPathCache.keys().next().value
+    if (oldestKey !== undefined) roughPathCache.delete(oldestKey)
+  }
+}
+
 /**
  * Deterministic 31-bit integer seed derived from node ID so Rough.js strokes
  * never shimmer or re-randomize across re-renders and collaborators.
@@ -82,6 +103,10 @@ export function buildRoughShapePaths({
 }: RoughShapeParams): PathInfo[] {
   const w = Math.max(24, Math.round(width))
   const h = Math.max(24, Math.round(height))
+  const cacheKey = `${shape}|${w}|${h}|${fillColor}|${strokeColor}|${fillStyle}|${borderStyle}|${strokeWidth}|${roughness}|${roundness}|${seed}`
+  const cached = getCachedRoughPaths(cacheKey)
+  if (cached) return cached
+
   const pad = Math.max(2, Math.ceil(strokeWidth))
   const innerW = Math.max(8, w - pad * 2)
   const innerH = Math.max(8, h - pad * 2)
@@ -107,6 +132,7 @@ export function buildRoughShapePaths({
     preserveVertices: roughness === 0,
   }
 
+  let result: PathInfo[]
   if (shape === 'diamond') {
     const drawable = generator.polygon(
       [
@@ -117,10 +143,8 @@ export function buildRoughShapePaths({
       ],
       options
     )
-    return generator.toPaths(drawable)
-  }
-
-  if (shape === 'hexagon') {
+    result = generator.toPaths(drawable)
+  } else if (shape === 'hexagon') {
     const inset = Math.min(w * 0.22, 34)
     const drawable = generator.polygon(
       [
@@ -133,21 +157,15 @@ export function buildRoughShapePaths({
       ],
       options
     )
-    return generator.toPaths(drawable)
-  }
-
-  if (shape === 'circle') {
+    result = generator.toPaths(drawable)
+  } else if (shape === 'circle') {
     const drawable = generator.ellipse(w / 2, h / 2, innerW, innerH, options)
-    return generator.toPaths(drawable)
-  }
-
-  if (shape === 'pill') {
+    result = generator.toPaths(drawable)
+  } else if (shape === 'pill') {
     const radius = innerH / 2
     const path = roundedRectPath(pad, pad, innerW, innerH, radius)
-    return generator.toPaths(generator.path(path, options))
-  }
-
-  if (shape === 'cylinder') {
+    result = generator.toPaths(generator.path(path, options))
+  } else if (shape === 'cylinder') {
     const ry = Math.max(6, Math.min(14, Math.round(innerH * 0.16)))
     const rx = innerW / 2
     const topCy = pad + ry
@@ -168,17 +186,18 @@ export function buildRoughShapePaths({
         fill: fillStyle === 'solid' ? fillColor : undefined,
       })
     )
-    return [...bodyPaths, ...topCap]
-  }
-
-  // Default rectangle / frame outline
-  if (roundness === 'round' && shape !== 'frame') {
+    result = [...bodyPaths, ...topCap]
+  } else if (roundness === 'round' && shape !== 'frame') {
+    // Default rectangle / frame outline
     const radius = Math.min(14, innerW * 0.15, innerH * 0.22)
     const path = roundedRectPath(pad, pad, innerW, innerH, radius)
-    return generator.toPaths(generator.path(path, options))
+    result = generator.toPaths(generator.path(path, options))
+  } else {
+    result = generator.toPaths(generator.rectangle(pad, pad, innerW, innerH, options))
   }
 
-  return generator.toPaths(generator.rectangle(pad, pad, innerW, innerH, options))
+  setCachedRoughPaths(cacheKey, result)
+  return result
 }
 
 /**

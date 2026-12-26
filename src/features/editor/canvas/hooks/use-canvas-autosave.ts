@@ -62,13 +62,14 @@ export function useCanvasAutosave({
     saveStatusRef.current = saveStatus
   }, [saveStatus])
 
-  const saveNow = useCallback(async (): Promise<boolean> => {
+  const saveNow = useCallback(async (precomputedFingerprint?: string): Promise<boolean> => {
     if (!enabled || !projectId || !nodes || !edges) return false
 
     // Snapshot the payload at request time; the queued run uses exactly this.
     const nodesSnapshot = nodes
     const edgesSnapshot = edges
-    const currentFingerprint = getCanvasFingerprint(nodesSnapshot, edgesSnapshot)
+    const currentFingerprint =
+      precomputedFingerprint ?? getCanvasFingerprint(nodesSnapshot, edgesSnapshot)
 
     const run = async (): Promise<boolean> => {
       try {
@@ -152,7 +153,7 @@ export function useCanvasAutosave({
         }
         return
       }
-      saveNow()
+      saveNow(currentFingerprint)
     }, debounceMs)
 
     return () => {

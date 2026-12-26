@@ -338,7 +338,7 @@ export default function PixelCard({
       const rect = container.getBoundingClientRect()
       const width = Math.max(1, Math.round(rect.width))
       const height = Math.max(1, Math.round(rect.height))
-      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5)
       const key = [width, height, ratio, s.gap, s.pixelSize, s.colors.join(',')].join('|')
       if (key === state.key) return
       state.key = key
@@ -685,28 +685,37 @@ export default function PixelCard({
     container.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onOutside)
 
+    let hasBuilt = false
     const resizeObserver = new ResizeObserver(() => {
+      if (!hasBuilt) return
       build()
       wake()
     })
     resizeObserver.observe(container)
 
     let introStarted = false
-    const visibility = new IntersectionObserver((entries) => {
-      state.visible = entries.some((entry) => entry.isIntersecting)
-      const s = settingsRef.current
-      if (state.visible && !introStarted && (s.trigger === 'always' || (s.intro && !reduce))) {
-        introStarted = true
-        build()
-        state.introAt = state.time + s.introDelay / 1000
-      }
-      if (state.visible) wake()
-    })
+    const visibility = new IntersectionObserver(
+      (entries) => {
+        state.visible = entries.some((entry) => entry.isIntersecting)
+        const s = settingsRef.current
+        if (state.visible) {
+          if (!hasBuilt) {
+            hasBuilt = true
+            build()
+          }
+          if (!introStarted && (s.trigger === 'always' || (s.intro && !reduce))) {
+            introStarted = true
+            state.introAt = state.time + s.introDelay / 1000
+          }
+          wake()
+        }
+      },
+      { rootMargin: '200px' }
+    )
     visibility.observe(container)
 
     engineRef.current = { onFocus, onBlur, wake, sync }
     state.mode = settingsRef.current.trigger
-    build()
     state.pointerX = state.width / 2
     state.pointerY = state.height / 2
     state.spotX = state.pointerX

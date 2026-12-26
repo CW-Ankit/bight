@@ -241,6 +241,10 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({
     let isAnimating = false
 
     let lastTargetElement: Element | null = null
+    let lastMouseDown = false
+    let lastCanvasTool: string | null = null
+    let lastCanvasSurface: Element | null = null
+    let lastShouldBeVisible = false
     let lastClickableResult = false
     let lastResolvedFill = '#ffffff'
     let lastResolvedStroke = 'rgba(8, 8, 9, 0.72)'
@@ -392,15 +396,32 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({
       }
     }
 
-    const syncStateFromTarget = (target: Element | null, clientX: number, clientY: number) => {
+    const syncStateFromTarget = (target: Element | null, _clientX: number, clientY: number) => {
+      const isOverTop = hideOnTop && clientY < topOffset
+      if (target && target === lastTargetElement && mouseDown === lastMouseDown) {
+        // Fast path: when hovering inside the same element with unchanged button state,
+        // skip up to 6-7 `closest()` DOM walks unless the canvas tool or top-hide band changed.
+        const currentTool = lastCanvasSurface?.getAttribute('data-canvas-tool') ?? null
+        if (currentTool === lastCanvasTool) {
+          const nextVisible = lastShouldBeVisible && !isOverTop
+          if (nextVisible !== isVisible) {
+            isVisible = nextVisible
+            cursor.style.opacity = isVisible ? '1' : '0'
+          }
+          return isVisible
+        }
+      }
+
+      lastMouseDown = mouseDown
       const insideScope = isInsideScope(target)
       const isOverInput = isTextInputElement(target)
       const hasIgnoreAttr = Boolean(
         target && typeof target.closest === 'function' && target.closest('[data-cursor-ignore]')
       )
-      const isOverTop = hideOnTop && clientY < topOffset
 
-      const shouldBeVisible = insideScope && !isOverInput && !hasIgnoreAttr && !isOverTop
+      const baseVisible = insideScope && !isOverInput && !hasIgnoreAttr
+      lastShouldBeVisible = baseVisible
+      const shouldBeVisible = baseVisible && !isOverTop
 
       if (shouldBeVisible !== isVisible) {
         isVisible = shouldBeVisible
@@ -409,8 +430,17 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({
 
       if (!shouldBeVisible) {
         lastTargetElement = target
+        lastCanvasSurface = null
+        lastCanvasTool = null
         return false
       }
+
+      const canvasSurface =
+        target && typeof target.closest === 'function' && !target.closest('[data-canvas-chrome="true"]')
+          ? target.closest('[data-canvas-surface="true"]')
+          : null
+      lastCanvasSurface = canvasSurface
+      lastCanvasTool = canvasSurface?.getAttribute('data-canvas-tool') ?? null
 
       const canvasState = resolveCanvasCursorState(target, mouseDown)
       if (canvasState.inCanvas !== inCanvas) {

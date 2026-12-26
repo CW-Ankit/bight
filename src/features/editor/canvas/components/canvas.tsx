@@ -978,7 +978,27 @@ function CanvasInner({ projectId }: { projectId: string }) {
       if (!settings.snapToGrid) {
         const excludeIds = new Set(active?.frameId === node.id ? active.children.map((c) => c.id) : [])
         const guides = computeAlignmentGuides(node, allNodes, excludeIds, 6)
-        setSnapGuides({ vertical: guides.verticalGuide, horizontal: guides.horizontalGuide })
+        setSnapGuides((prev) => {
+          const v = guides.verticalGuide
+          const h = guides.horizontalGuide
+          if (
+            prev.vertical === v &&
+            prev.horizontal === h
+          ) {
+            return prev
+          }
+          if (
+            prev.vertical?.x === v?.x &&
+            prev.vertical?.y1 === v?.y1 &&
+            prev.vertical?.y2 === v?.y2 &&
+            prev.horizontal?.y === h?.y &&
+            prev.horizontal?.x1 === h?.x1 &&
+            prev.horizontal?.x2 === h?.x2
+          ) {
+            return prev
+          }
+          return { vertical: v, horizontal: h }
+        })
         if (guides.snappedX !== null || guides.snappedY !== null) {
           const snappedPos = {
             x: guides.snappedX ?? node.position.x,
@@ -989,7 +1009,11 @@ function CanvasInner({ projectId }: { projectId: string }) {
           )
         }
       } else {
-        setSnapGuides({ vertical: null, horizontal: null })
+        setSnapGuides((prev) =>
+          prev.vertical === null && prev.horizontal === null
+            ? prev
+            : { vertical: null, horizontal: null }
+        )
       }
 
       const targetFrame = findEnclosingFrame(node, allNodes)
@@ -1233,13 +1257,14 @@ function CanvasInner({ projectId }: { projectId: string }) {
   const effectiveTool = isSpacePanning ? 'hand' : activeTool
 
   // Locked nodes can neither be dragged nor deleted; unlocked nodes explicitly
-  // restore draggable/deletable state so unlocking immediately re-enables dragging
-  // even if false flags were reconciled into React Flow's store while locked.
+  // restore draggable/deletable state so unlocking immediately re-enables dragging.
+  // Tool-level dragging (including temporary Spacebar pan) is already enforced
+  // globally via `<ReactFlow nodesDraggable={...} />`, keeping node references stable.
   const interactiveNodes = useMemo(() => {
     if (!nodes) return []
     let changed = false
     const next = nodes.map((node) => {
-      const targetDraggable = !node.data.locked && !isReadOnly && effectiveTool === 'select'
+      const targetDraggable = !node.data.locked && !isReadOnly
       const targetDeletable = !node.data.locked && !isReadOnly
       if (node.draggable === targetDraggable && node.deletable === targetDeletable) {
         return node
@@ -1252,7 +1277,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
       }
     })
     return changed ? next : nodes
-  }, [nodes, isReadOnly, effectiveTool])
+  }, [nodes, isReadOnly])
 
   if (!nodes || !edges) {
     return (

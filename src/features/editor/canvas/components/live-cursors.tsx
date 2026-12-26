@@ -17,30 +17,77 @@ function getInitials(name?: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
+interface CursorEntry {
+  connectionId: number
+  x: number
+  y: number
+  color: string
+  name: string
+  avatar?: string
+  thinking: boolean
+}
+
+function sameCursorEntries(a: CursorEntry[], b: CursorEntry[]): boolean {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    if (
+      a[i].connectionId !== b[i].connectionId ||
+      a[i].x !== b[i].x ||
+      a[i].y !== b[i].y ||
+      a[i].color !== b[i].color ||
+      a[i].name !== b[i].name ||
+      a[i].avatar !== b[i].avatar ||
+      a[i].thinking !== b[i].thinking
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
 function LiveCursorsComponent() {
   const { user } = useUser()
-  const others = useOthers()
   const { x: viewportX, y: viewportY, zoom } = useViewport()
   const { settings } = useAppSettings()
 
   const currentUserId = user?.id
 
+  // Ignore unrelated presence churn (e.g. selectedNodeIds) so cursors only
+  // re-render when cursor coordinates, collaborator metadata, or thinking changes.
+  const cursors = useOthers(
+    useCallback(
+      (others): CursorEntry[] => {
+        const list: CursorEntry[] = []
+        for (const other of others) {
+          if (!other.presence?.cursor) continue
+          if (currentUserId && other.id === currentUserId) continue
+          list.push({
+            connectionId: other.connectionId,
+            x: other.presence.cursor.x,
+            y: other.presence.cursor.y,
+            color: other.info?.cursorColor || '#5ba8dc',
+            name: other.info?.displayName || 'Collaborator',
+            avatar: other.info?.avatar,
+            thinking: Boolean(other.presence?.thinking),
+          })
+        }
+        return list
+      },
+      [currentUserId]
+    ),
+    sameCursorEntries
+  )
+
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-20">
-      {others.map((other) => {
-        if (!other.presence?.cursor) return null
-        if (currentUserId && other.id === currentUserId) return null
-
-        const { x, y } = other.presence.cursor
-        const screenX = x * zoom + viewportX
-        const screenY = y * zoom + viewportY
-        const color = other.info?.cursorColor || '#5ba8dc'
-        const name = other.info?.displayName || 'Collaborator'
-        const avatar = other.info?.avatar
+      {cursors.map((entry) => {
+        const screenX = entry.x * zoom + viewportX
+        const screenY = entry.y * zoom + viewportY
+        const { color, name, avatar, thinking } = entry
 
         return (
           <div
-            key={other.connectionId}
+            key={entry.connectionId}
             className="absolute top-0 left-0 transition-transform duration-75 ease-out pointer-events-none select-none flex items-start gap-1"
             style={{
               transform: `translate3d(${screenX}px, ${screenY}px, 0)`,
@@ -86,7 +133,7 @@ function LiveCursorsComponent() {
                 {settings.showCursorLabels && (
                   <span className="text-[11px] font-medium leading-none">{name}</span>
                 )}
-                {other.presence?.thinking && (
+                {thinking && (
                   <span className="ml-1 opacity-80 animate-pulse text-[10px]">thinking...</span>
                 )}
               </div>

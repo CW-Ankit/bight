@@ -101,7 +101,7 @@ type Camera = { eye: number[]; viewProj: number[]; orient: number[] }
 
 type Nearest = { gap: number; s: number; ribbon: number; depth: number }
 
-const MAX_RENDER_DIM = 2400
+const MAX_RENDER_DIM = 1600
 const BLOOM_LEVELS = 5
 const INTRO_SECONDS = 2.6
 const CAMERA = 7.5
@@ -914,7 +914,7 @@ const GhostFibers = ({
       const s = settingsRef.current
       const width = Math.max(1, container.clientWidth)
       const height = Math.max(1, container.clientHeight)
-      const baseDpr = Math.min(s.dpr || window.devicePixelRatio || 1, 2)
+      const baseDpr = Math.min(s.dpr || window.devicePixelRatio || 1, 1.5)
       const longest = Math.max(width, height) * baseDpr
       const ratio = longest > MAX_RENDER_DIM ? (baseDpr * MAX_RENDER_DIM) / longest : baseDpr
       const pixelWidth = Math.max(1, Math.round(width * ratio))
