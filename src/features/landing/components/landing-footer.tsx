@@ -1,9 +1,30 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { Logo } from '@/components/ui/logo'
-import { FeedbackDialog } from '@/components/layouts/feedback-dialog'
+
+const ConvexFeedbackDialog = dynamic(
+  () =>
+    Promise.all([
+      import('@/providers/convex-client-provider'),
+      import('@/components/layouts/feedback-dialog'),
+    ]).then(([providerMod, dialogMod]) => {
+      const Provider = providerMod.default
+      const Dialog = dialogMod.FeedbackDialog
+      return function LazyFeedbackDialog(
+        props: ComponentProps<typeof dialogMod.FeedbackDialog>
+      ) {
+        return (
+          <Provider>
+            <Dialog {...props} />
+          </Provider>
+        )
+      }
+    }),
+  { ssr: false }
+)
 
 export function LandingFooter() {
   const [feedbackOpen, setFeedbackOpen] = useState(false)
@@ -39,7 +60,9 @@ export function LandingFooter() {
         </nav>
       </div>
 
-      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+      {feedbackOpen && (
+        <ConvexFeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+      )}
     </footer>
   )
 }

@@ -3,7 +3,6 @@ import localFont from 'next/font/local'
 import './globals.css'
 import { ClerkProvider } from '@clerk/nextjs'
 import { shadcn } from '@clerk/ui/themes'
-import ConvexClientProvider from '@/providers/convex-client-provider'
 import { CustomCursor } from '@/components/layouts/custom-cursor'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
@@ -103,7 +102,7 @@ export default function RootLayout({
             },
           }}
         >
-          <ConvexClientProvider>{children}</ConvexClientProvider>
+          {children}
         </ClerkProvider>
         <CustomCursor />
         <Analytics />

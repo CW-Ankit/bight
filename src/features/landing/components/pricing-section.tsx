@@ -1,17 +1,36 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useAuth } from '@clerk/nextjs'
 import { Check, Rocket, Sparkles, Users } from 'lucide-react'
 import { PLAN_CONFIGS, formatTokenBudget } from '@/convex/lib/plans'
 import { editorButtonClass } from '@/components/ui/editor-button-styles'
-import {
-  WaitlistDialog,
-  type WaitlistPlanInterest,
-} from '@/components/layouts/waitlist-dialog'
+import type { WaitlistPlanInterest } from '@/components/layouts/waitlist-dialog'
 import PixelCard from './pixel-card'
 import { cn } from '@/lib/utils'
+
+const ConvexWaitlistDialog = dynamic(
+  () =>
+    Promise.all([
+      import('@/providers/convex-client-provider'),
+      import('@/components/layouts/waitlist-dialog'),
+    ]).then(([providerMod, dialogMod]) => {
+      const Provider = providerMod.default
+      const Dialog = dialogMod.WaitlistDialog
+      return function LazyWaitlistDialog(
+        props: ComponentProps<typeof dialogMod.WaitlistDialog>
+      ) {
+        return (
+          <Provider>
+            <Dialog {...props} />
+          </Provider>
+        )
+      }
+    }),
+  { ssr: false }
+)
 
 interface PricingTier {
   id: 'starter' | 'pro' | 'team'
@@ -229,12 +248,14 @@ export function PricingSection({ isSignedIn: initialSignedIn = false }: PricingS
         ))}
       </div>
 
-      <WaitlistDialog
-        open={waitlistOpen}
-        onOpenChange={setWaitlistOpen}
-        defaultPlan={waitlistPlan}
-        source={`pricing_${waitlistPlan}`}
-      />
+      {waitlistOpen && (
+        <ConvexWaitlistDialog
+          open={waitlistOpen}
+          onOpenChange={setWaitlistOpen}
+          defaultPlan={waitlistPlan}
+          source={`pricing_${waitlistPlan}`}
+        />
+      )}
     </section>
   )
 }

@@ -1,17 +1,32 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import {
   useCreateThread,
   useEditThreadMetadata,
   useThreads,
 } from '@liveblocks/react'
-import { Composer, Thread } from '@liveblocks/react-ui'
-import '@liveblocks/react-ui/styles.css'
-import '@liveblocks/react-ui/styles/dark/attributes.css'
 import { useReactFlow, useViewport } from '@xyflow/react'
-import { CheckCircle2, MessageSquare, MessageSquarePlus, RotateCcw, X } from 'lucide-react'
+import { CheckCircle2, Loader2, MessageSquare, MessageSquarePlus, RotateCcw, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+
+const CommentUiFallback = () => (
+  <div className="flex items-center justify-center py-6 text-text-muted">
+    <Loader2 className="h-4 w-4 animate-spin" />
+  </div>
+)
+
+// Lazy-load @liveblocks/react-ui JS + 87.5 KB CSS only when a user opens a thread or composer.
+const CanvasCommentComposer = dynamic(
+  () => import('./canvas-comments-ui').then((m) => m.CanvasCommentComposer),
+  { ssr: false, loading: CommentUiFallback }
+)
+
+const CanvasCommentThread = dynamic(
+  () => import('./canvas-comments-ui').then((m) => m.CanvasCommentThread),
+  { ssr: false, loading: CommentUiFallback }
+)
 
 interface CanvasCommentsOverlayProps {
   showComments: boolean
@@ -157,7 +172,7 @@ export function CanvasCommentsOverlay({
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <Composer
+              <CanvasCommentComposer
                 autoFocus
                 onComposerSubmit={({ body }) => {
                   const created = createThread({
@@ -227,7 +242,7 @@ export function CanvasCommentsOverlay({
                   </button>
                 </div>
               </div>
-              <Thread thread={activeThread} showComposer={!isReadOnly} />
+              <CanvasCommentThread thread={activeThread} showComposer={!isReadOnly} />
             </div>
           )}
         </div>
