@@ -11,9 +11,17 @@ const VALID_SHAPES = new Set([
   'pill',
   'cylinder',
   'hexagon',
+  'frame',
   'text',
   'freehand',
 ])
+
+function getNodeTypeForShape(shape) {
+  if (shape === 'frame') return 'frameNode'
+  if (shape === 'text') return 'textNode'
+  if (shape === 'freehand') return 'freehandNode'
+  return 'canvasNode'
+}
 
 const VALID_COLORS = new Set([
   'default',
@@ -127,22 +135,70 @@ function validateAndNormalizeTemplate(raw, fileName) {
     if (!VALID_COLORS.has(color))
       throw new Error(`${fileName}: node "${id}" invalid color "${color}"`)
 
-    const width = typeof node.style?.width === 'number' ? node.style.width : 160
-    const height = typeof node.style?.height === 'number' ? node.style.height : 64
-    boxes.push({ id, x1: x, y1: y, x2: x + width, y2: y + height })
+    const width =
+      typeof node.width === 'number'
+        ? node.width
+        : typeof node.style?.width === 'number'
+          ? node.style.width
+          : shape === 'frame'
+            ? 420
+            : 160
+    const height =
+      typeof node.height === 'number'
+        ? node.height
+        : typeof node.style?.height === 'number'
+          ? node.style.height
+          : shape === 'frame'
+            ? 280
+            : 64
+    const zIndex =
+      typeof node.zIndex === 'number' && Number.isFinite(node.zIndex)
+        ? node.zIndex
+        : shape === 'frame'
+          ? -10
+          : undefined
+
+    if (shape !== 'freehand') {
+      boxes.push({ id, isFrame: shape === 'frame', x1: x, y1: y, x2: x + width, y2: y + height })
+    }
 
     return {
       id,
-      type: typeof node.type === 'string' && node.type.trim() ? node.type : 'canvasNode',
+      type:
+        typeof node.type === 'string' && node.type.trim()
+          ? node.type.trim()
+          : getNodeTypeForShape(shape),
       position: { x, y },
+      ...(zIndex !== undefined ? { zIndex } : {}),
+      ...(node.width || node.style?.width ? { width } : {}),
+      ...(node.height || node.style?.height ? { height } : {}),
       data: {
         label,
         shape,
         color,
+        ...(typeof node.data?.fontSize === 'string' ? { fontSize: node.data.fontSize } : {}),
+        ...(typeof node.data?.textAlign === 'string' ? { textAlign: node.data.textAlign } : {}),
+        ...(typeof node.data?.borderStyle === 'string'
+          ? { borderStyle: node.data.borderStyle }
+          : {}),
+        ...(typeof node.data?.fillStyle === 'string' ? { fillStyle: node.data.fillStyle } : {}),
+        ...(typeof node.data?.roughness === 'number' ? { roughness: node.data.roughness } : {}),
+        ...(typeof node.data?.roundness === 'string' ? { roundness: node.data.roundness } : {}),
+        ...(typeof node.data?.opacity === 'number' ? { opacity: node.data.opacity } : {}),
+        ...(typeof node.data?.strokeColor === 'string'
+          ? { strokeColor: node.data.strokeColor }
+          : {}),
+        ...(typeof node.data?.strokeWidth === 'number'
+          ? { strokeWidth: node.data.strokeWidth }
+          : {}),
+        ...(typeof node.data?.seed === 'number' ? { seed: node.data.seed } : {}),
+        ...(typeof node.data?.locked === 'boolean' ? { locked: node.data.locked } : {}),
       },
       ...(node.style?.width && node.style?.height
         ? { style: { width: node.style.width, height: node.style.height } }
-        : {}),
+        : width && height && (node.width || node.height)
+          ? { style: { width, height } }
+          : {}),
     }
   })
 
@@ -150,6 +206,7 @@ function validateAndNormalizeTemplate(raw, fileName) {
     for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i]
       const b = boxes[j]
+      if (a.isFrame !== b.isFrame) continue
       if (a.x1 < b.x2 + 12 && a.x2 + 12 > b.x1 && a.y1 < b.y2 + 12 && a.y2 + 12 > b.y1) {
         throw new Error(`${fileName}: node "${a.id}" overlaps "${b.id}"`)
       }
@@ -169,6 +226,9 @@ function validateAndNormalizeTemplate(raw, fileName) {
     if (!nodeIds.has(edge.target)) {
       throw new Error(`${fileName}: edge "${id}" unknown target "${edge.target}"`)
     }
+    if (edge.source === edge.target) {
+      throw new Error(`${fileName}: edge "${id}" cannot self-loop`)
+    }
 
     const sourceHandle = edge.sourceHandle || 'bottom-source'
     const targetHandle = edge.targetHandle || 'top-target'
@@ -179,6 +239,9 @@ function validateAndNormalizeTemplate(raw, fileName) {
       throw new Error(`${fileName}: edge "${id}" invalid targetHandle "${targetHandle}"`)
     }
 
+    const arrowType = typeof edge.data?.arrowType === 'string' ? edge.data.arrowType : undefined
+    const omitMarkerEnd = arrowType === 'none' || arrowType === 'open' || arrowType === 'dot'
+
     return {
       id,
       source: edge.source,
@@ -186,9 +249,21 @@ function validateAndNormalizeTemplate(raw, fileName) {
       sourceHandle,
       targetHandle,
       type: edge.type || 'canvasEdge',
-      markerEnd: { type: edge.markerEnd?.type || 'arrowclosed' },
+      ...(omitMarkerEnd
+        ? {}
+        : { markerEnd: { type: edge.markerEnd?.type || 'arrowclosed' } }),
       data: {
         label: typeof edge.data?.label === 'string' ? edge.data.label : '',
+        ...(typeof edge.data?.lineStyle === 'string' ? { lineStyle: edge.data.lineStyle } : {}),
+        ...(typeof edge.data?.lineType === 'string' ? { lineType: edge.data.lineType } : {}),
+        ...(arrowType ? { arrowType } : {}),
+        ...(typeof edge.data?.strokeColor === 'string'
+          ? { strokeColor: edge.data.strokeColor }
+          : {}),
+        ...(typeof edge.data?.strokeWidth === 'number'
+          ? { strokeWidth: edge.data.strokeWidth }
+          : {}),
+        ...(typeof edge.data?.animated === 'boolean' ? { animated: edge.data.animated } : {}),
       },
     }
   })

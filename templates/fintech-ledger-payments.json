@@ -1,0 +1,573 @@
+{
+  "slug": "fintech-ledger-payments",
+  "name": "FinTech Payment Ledger",
+  "category": "FinTech",
+  "complexity": "advanced",
+  "featured": true,
+  "order": 8,
+  "useCase": "Auditable payment processing platform with real-time fraud scoring, double-entry immutable ledger, bank rails, and reconciliation.",
+  "description": "High-integrity financial ledger stack featuring mTLS gateway, AML/fraud decisioning, idempotent payment orchestrator, append-only ledger, and ACH/card rails.",
+  "tags": [
+    "fintech",
+    "payments",
+    "ledger",
+    "fraud",
+    "compliance"
+  ],
+  "nodes": [
+    {
+      "id": "f-sec",
+      "type": "frameNode",
+      "position": {
+        "x": 21,
+        "y": -1
+      },
+      "zIndex": -10,
+      "width": 798,
+      "height": 144,
+      "style": {
+        "width": 798,
+        "height": 144
+      },
+      "data": {
+        "label": "API & Risk Controls",
+        "shape": "frame",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-core",
+      "type": "frameNode",
+      "position": {
+        "x": 116,
+        "y": 186
+      },
+      "zIndex": -10,
+      "width": 583,
+      "height": 128,
+      "style": {
+        "width": 583,
+        "height": 128
+      },
+      "data": {
+        "label": "Core Payment Engine",
+        "shape": "frame",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-led",
+      "type": "frameNode",
+      "position": {
+        "x": 56,
+        "y": 367
+      },
+      "zIndex": -10,
+      "width": 808,
+      "height": 136,
+      "style": {
+        "width": 808,
+        "height": 136
+      },
+      "data": {
+        "label": "Immutable Ledger & Vault",
+        "shape": "frame",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-set",
+      "type": "frameNode",
+      "position": {
+        "x": 116,
+        "y": 542
+      },
+      "zIndex": -10,
+      "width": 588,
+      "height": 130,
+      "style": {
+        "width": 588,
+        "height": 130
+      },
+      "data": {
+        "label": "Settlement & Recon",
+        "shape": "frame",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "partner",
+      "type": "canvasNode",
+      "position": {
+        "x": 55,
+        "y": 45
+      },
+      "width": 185,
+      "height": 62,
+      "style": {
+        "width": 185,
+        "height": 62
+      },
+      "data": {
+        "label": "Merchant / App API",
+        "shape": "rectangle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "mtls",
+      "type": "canvasNode",
+      "position": {
+        "x": 325,
+        "y": 45
+      },
+      "width": 185,
+      "height": 62,
+      "style": {
+        "width": 185,
+        "height": 62
+      },
+      "data": {
+        "label": "mTLS & WAF Gateway",
+        "shape": "hexagon",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "fraud",
+      "type": "canvasNode",
+      "position": {
+        "x": 600,
+        "y": 37
+      },
+      "width": 185,
+      "height": 78,
+      "style": {
+        "width": 185,
+        "height": 78
+      },
+      "data": {
+        "label": "Fraud & AML Engine",
+        "shape": "diamond",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "sm",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "pay-orch",
+      "type": "canvasNode",
+      "position": {
+        "x": 150,
+        "y": 225
+      },
+      "width": 200,
+      "height": 60,
+      "style": {
+        "width": 200,
+        "height": 60
+      },
+      "data": {
+        "label": "Payment Orchestrator",
+        "shape": "pill",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "kyc",
+      "type": "canvasNode",
+      "position": {
+        "x": 475,
+        "y": 224
+      },
+      "width": 190,
+      "height": 62,
+      "style": {
+        "width": 190,
+        "height": 62
+      },
+      "data": {
+        "label": "KYC / Sanctions API",
+        "shape": "hexagon",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "ledger",
+      "type": "canvasNode",
+      "position": {
+        "x": 90,
+        "y": 405
+      },
+      "width": 195,
+      "height": 70,
+      "style": {
+        "width": 195,
+        "height": 70
+      },
+      "data": {
+        "label": "Double-Entry Ledger",
+        "shape": "cylinder",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "vault",
+      "type": "canvasNode",
+      "position": {
+        "x": 370,
+        "y": 405
+      },
+      "width": 190,
+      "height": 70,
+      "style": {
+        "width": 190,
+        "height": 70
+      },
+      "data": {
+        "label": "Tokenization Vault",
+        "shape": "cylinder",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "audit",
+      "type": "canvasNode",
+      "position": {
+        "x": 640,
+        "y": 405
+      },
+      "width": 190,
+      "height": 70,
+      "style": {
+        "width": 190,
+        "height": 70
+      },
+      "data": {
+        "label": "WORM Audit Archive",
+        "shape": "cylinder",
+        "color": "default",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "rails",
+      "type": "canvasNode",
+      "position": {
+        "x": 150,
+        "y": 580
+      },
+      "width": 205,
+      "height": 64,
+      "style": {
+        "width": 205,
+        "height": 64
+      },
+      "data": {
+        "label": "ACH / FedNow / Cards",
+        "shape": "hexagon",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "recon",
+      "type": "canvasNode",
+      "position": {
+        "x": 475,
+        "y": 582
+      },
+      "width": 195,
+      "height": 60,
+      "style": {
+        "width": 195,
+        "height": 60
+      },
+      "data": {
+        "label": "Daily Reconciliation",
+        "shape": "pill",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "f1",
+      "source": "partner",
+      "target": "mtls",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "mTLS + HMAC",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f2",
+      "source": "mtls",
+      "target": "fraud",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Risk Score",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f3",
+      "source": "mtls",
+      "target": "pay-orch",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Idempotent Req",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f4",
+      "source": "fraud",
+      "target": "pay-orch",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "right-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Approve / Hold",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f5",
+      "source": "pay-orch",
+      "target": "kyc",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Screen Party",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f6",
+      "source": "pay-orch",
+      "target": "ledger",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "ACID Posting",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f7",
+      "source": "pay-orch",
+      "target": "vault",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "PCI Token",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f8",
+      "source": "ledger",
+      "target": "audit",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "bottom-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Signed Log",
+        "lineStyle": "dotted",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f9",
+      "source": "ledger",
+      "target": "rails",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Settle Batch",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f10",
+      "source": "rails",
+      "target": "recon",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Bank Statements",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "both",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "f11",
+      "source": "recon",
+      "target": "audit",
+      "sourceHandle": "top-source",
+      "targetHandle": "bottom-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Breaks Report",
+        "lineStyle": "dotted",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    }
+  ]
+}

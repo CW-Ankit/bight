@@ -1,0 +1,487 @@
+{
+  "slug": "zero-trust-gitops-platform",
+  "name": "Zero-Trust CI/CD & GitOps",
+  "category": "DevOps & Security",
+  "complexity": "starter",
+  "featured": false,
+  "order": 11,
+  "useCase": "Secure software supply chain with signed builds, SBOM scanning, secret detection, artifact registry, and ArgoCD progressive rollout.",
+  "description": "Automated DevSecOps delivery pipeline covering PR checks, reproducible container builds, Sigstore signing, policy admission, and canary GitOps sync.",
+  "tags": [
+    "devops",
+    "gitops",
+    "cicd",
+    "security",
+    "kubernetes"
+  ],
+  "nodes": [
+    {
+      "id": "f-build",
+      "type": "frameNode",
+      "position": {
+        "x": 16,
+        "y": 12
+      },
+      "zIndex": -10,
+      "width": 243,
+      "height": 436,
+      "style": {
+        "width": 243,
+        "height": 436
+      },
+      "data": {
+        "label": "Source & Build",
+        "shape": "frame",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-gate",
+      "type": "frameNode",
+      "position": {
+        "x": 296,
+        "y": 4
+      },
+      "zIndex": -10,
+      "width": 253,
+      "height": 440,
+      "style": {
+        "width": 253,
+        "height": 440
+      },
+      "data": {
+        "label": "Supply-Chain Security",
+        "shape": "frame",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-dep",
+      "type": "frameNode",
+      "position": {
+        "x": 591,
+        "y": 160
+      },
+      "zIndex": -10,
+      "width": 253,
+      "height": 421,
+      "style": {
+        "width": 253,
+        "height": 421
+      },
+      "data": {
+        "label": "GitOps Delivery",
+        "shape": "frame",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "repo",
+      "type": "canvasNode",
+      "position": {
+        "x": 50,
+        "y": 50
+      },
+      "width": 175,
+      "height": 62,
+      "style": {
+        "width": 175,
+        "height": 62
+      },
+      "data": {
+        "label": "Git Repository",
+        "shape": "rectangle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "ci",
+      "type": "canvasNode",
+      "position": {
+        "x": 50,
+        "y": 200
+      },
+      "width": 175,
+      "height": 60,
+      "style": {
+        "width": 175,
+        "height": 60
+      },
+      "data": {
+        "label": "CI Build Runners",
+        "shape": "pill",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "reg",
+      "type": "canvasNode",
+      "position": {
+        "x": 50,
+        "y": 350
+      },
+      "width": 175,
+      "height": 70,
+      "style": {
+        "width": 175,
+        "height": 70
+      },
+      "data": {
+        "label": "Signed Registry",
+        "shape": "cylinder",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "sast",
+      "type": "canvasNode",
+      "position": {
+        "x": 330,
+        "y": 42
+      },
+      "width": 185,
+      "height": 78,
+      "style": {
+        "width": 185,
+        "height": 78
+      },
+      "data": {
+        "label": "SAST & Secret Scan",
+        "shape": "diamond",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "sm",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "sbom",
+      "type": "canvasNode",
+      "position": {
+        "x": 330,
+        "y": 192
+      },
+      "width": 185,
+      "height": 78,
+      "style": {
+        "width": 185,
+        "height": 78
+      },
+      "data": {
+        "label": "SBOM & Trivy Scan",
+        "shape": "diamond",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "sm",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "cosign",
+      "type": "canvasNode",
+      "position": {
+        "x": 330,
+        "y": 352
+      },
+      "width": 185,
+      "height": 64,
+      "style": {
+        "width": 185,
+        "height": 64
+      },
+      "data": {
+        "label": "Sigstore / Cosign",
+        "shape": "hexagon",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "gitops",
+      "type": "canvasNode",
+      "position": {
+        "x": 625,
+        "y": 198
+      },
+      "width": 185,
+      "height": 60,
+      "style": {
+        "width": 185,
+        "height": 60
+      },
+      "data": {
+        "label": "ArgoCD Controller",
+        "shape": "pill",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "k8s",
+      "type": "canvasNode",
+      "position": {
+        "x": 625,
+        "y": 350
+      },
+      "width": 185,
+      "height": 64,
+      "style": {
+        "width": 185,
+        "height": 64
+      },
+      "data": {
+        "label": "Kubernetes Cluster",
+        "shape": "rectangle",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "canary",
+      "type": "canvasNode",
+      "position": {
+        "x": 625,
+        "y": 495
+      },
+      "width": 185,
+      "height": 58,
+      "style": {
+        "width": 185,
+        "height": 58
+      },
+      "data": {
+        "label": "Canary Rollout",
+        "shape": "pill",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "z1",
+      "source": "repo",
+      "target": "ci",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "PR / Merge",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "z2",
+      "source": "repo",
+      "target": "sast",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Static Check",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "z3",
+      "source": "ci",
+      "target": "sbom",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Image Audit",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "z4",
+      "source": "ci",
+      "target": "reg",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Push OCI",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "z5",
+      "source": "reg",
+      "target": "cosign",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Attest & Sign",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "z6",
+      "source": "sbom",
+      "target": "gitops",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Pass Gate",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "z7",
+      "source": "cosign",
+      "target": "k8s",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Verify Policy",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "z8",
+      "source": "gitops",
+      "target": "k8s",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Sync Manifest",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "z9",
+      "source": "k8s",
+      "target": "canary",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Progressive Shift",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "slug": "edge-serverless-fullstack",
+  "name": "Edge Serverless Full-Stack",
+  "category": "Cloud Native",
+  "complexity": "starter",
+  "featured": true,
+  "order": 6,
+  "useCase": "Zero-ops global web app with CDN routing, serverless API workers, managed auth, Postgres, cache, and scheduled crons.",
+  "description": "Modern serverless web stack optimized for low cold-start latency using global edge routing, server functions, Upstash/Redis, serverless Postgres, and object storage.",
+  "tags": [
+    "serverless",
+    "edge",
+    "nextjs",
+    "postgres",
+    "cloud-native"
+  ],
+  "nodes": [
+    {
+      "id": "f-edge",
+      "type": "frameNode",
+      "position": {
+        "x": 46,
+        "y": -3
+      },
+      "zIndex": -10,
+      "width": 763,
+      "height": 162,
+      "style": {
+        "width": 763,
+        "height": 162
+      },
+      "data": {
+        "label": "Global Edge & Identity",
+        "shape": "frame",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-comp",
+      "type": "frameNode",
+      "position": {
+        "x": 86,
+        "y": 197
+      },
+      "zIndex": -10,
+      "width": 803,
+      "height": 126,
+      "style": {
+        "width": 803,
+        "height": 126
+      },
+      "data": {
+        "label": "Serverless Compute",
+        "shape": "frame",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-data",
+      "type": "frameNode",
+      "position": {
+        "x": 86,
+        "y": 377
+      },
+      "zIndex": -10,
+      "width": 803,
+      "height": 136,
+      "style": {
+        "width": 803,
+        "height": 136
+      },
+      "data": {
+        "label": "Managed Data Layer",
+        "shape": "frame",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "browser",
+      "type": "canvasNode",
+      "position": {
+        "x": 80,
+        "y": 35
+      },
+      "width": 96,
+      "height": 96,
+      "style": {
+        "width": 96,
+        "height": 96
+      },
+      "data": {
+        "label": "Global Users",
+        "shape": "circle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "cdn",
+      "type": "canvasNode",
+      "position": {
+        "x": 310,
+        "y": 52
+      },
+      "width": 190,
+      "height": 62,
+      "style": {
+        "width": 190,
+        "height": 62
+      },
+      "data": {
+        "label": "Edge CDN & Cache",
+        "shape": "hexagon",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "clerk",
+      "type": "canvasNode",
+      "position": {
+        "x": 600,
+        "y": 52
+      },
+      "width": 175,
+      "height": 62,
+      "style": {
+        "width": 175,
+        "height": 62
+      },
+      "data": {
+        "label": "Auth Provider",
+        "shape": "hexagon",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "ssr",
+      "type": "canvasNode",
+      "position": {
+        "x": 120,
+        "y": 235
+      },
+      "width": 200,
+      "height": 60,
+      "style": {
+        "width": 200,
+        "height": 60
+      },
+      "data": {
+        "label": "SSR / Edge Functions",
+        "shape": "pill",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "api",
+      "type": "canvasNode",
+      "position": {
+        "x": 410,
+        "y": 235
+      },
+      "width": 205,
+      "height": 60,
+      "style": {
+        "width": 205,
+        "height": 60
+      },
+      "data": {
+        "label": "Serverless API Routes",
+        "shape": "pill",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "cron",
+      "type": "canvasNode",
+      "position": {
+        "x": 670,
+        "y": 235
+      },
+      "width": 185,
+      "height": 60,
+      "style": {
+        "width": 185,
+        "height": 60
+      },
+      "data": {
+        "label": "Scheduled Cron Jobs",
+        "shape": "pill",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "pg",
+      "type": "canvasNode",
+      "position": {
+        "x": 120,
+        "y": 415
+      },
+      "width": 200,
+      "height": 70,
+      "style": {
+        "width": 200,
+        "height": 70
+      },
+      "data": {
+        "label": "Serverless Postgres",
+        "shape": "cylinder",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "kv",
+      "type": "canvasNode",
+      "position": {
+        "x": 415,
+        "y": 415
+      },
+      "width": 190,
+      "height": 70,
+      "style": {
+        "width": 190,
+        "height": 70
+      },
+      "data": {
+        "label": "Redis / Edge KV",
+        "shape": "cylinder",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "blob",
+      "type": "canvasNode",
+      "position": {
+        "x": 670,
+        "y": 415
+      },
+      "width": 185,
+      "height": 70,
+      "style": {
+        "width": 185,
+        "height": 70
+      },
+      "data": {
+        "label": "Blob Object Storage",
+        "shape": "cylinder",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "w1",
+      "source": "browser",
+      "target": "cdn",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "HTTPS / HTTP3",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "w2",
+      "source": "cdn",
+      "target": "clerk",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "JWT Session",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "w3",
+      "source": "cdn",
+      "target": "ssr",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "RSC Stream",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "w4",
+      "source": "cdn",
+      "target": "api",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "REST / Action",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "w5",
+      "source": "ssr",
+      "target": "kv",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Page Cache",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "w6",
+      "source": "api",
+      "target": "pg",
+      "sourceHandle": "left-source",
+      "targetHandle": "right-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Pooled SQL",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "w7",
+      "source": "api",
+      "target": "kv",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Rate Limit",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "w8",
+      "source": "api",
+      "target": "blob",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Pre-Signed PUT",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "w9",
+      "source": "cron",
+      "target": "pg",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "right-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Cleanup / Sync",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    }
+  ]
+}

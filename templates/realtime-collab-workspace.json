@@ -1,0 +1,576 @@
+{
+  "slug": "realtime-collab-workspace",
+  "name": "Real-Time Collab Workspace",
+  "category": "Real-Time",
+  "complexity": "intermediate",
+  "featured": true,
+  "order": 4,
+  "useCase": "Multiplayer canvas or document editor with live cursors, CRDT conflict-free sync, reactive metadata, and async AI/export jobs.",
+  "description": "Real-time collaborative studio combining WebSocket CRDT rooms, presence heartbeats, reactive relational DB, object snapshots, and background AI actions.",
+  "tags": [
+    "realtime",
+    "crdt",
+    "websockets",
+    "collaboration",
+    "presence"
+  ],
+  "nodes": [
+    {
+      "id": "f-clients",
+      "type": "frameNode",
+      "position": {
+        "x": 16,
+        "y": 2
+      },
+      "zIndex": -10,
+      "width": 788,
+      "height": 128,
+      "style": {
+        "width": 788,
+        "height": 128
+      },
+      "data": {
+        "label": "Multiplayer Clients & Auth",
+        "shape": "frame",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-sync",
+      "type": "frameNode",
+      "position": {
+        "x": 141,
+        "y": 177
+      },
+      "zIndex": -10,
+      "width": 553,
+      "height": 130,
+      "style": {
+        "width": 553,
+        "height": 130
+      },
+      "data": {
+        "label": "Edge Sync Layer",
+        "shape": "frame",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-storage",
+      "type": "frameNode",
+      "position": {
+        "x": 36,
+        "y": 357
+      },
+      "zIndex": -10,
+      "width": 808,
+      "height": 136,
+      "style": {
+        "width": 808,
+        "height": 136
+      },
+      "data": {
+        "label": "State & Artifact Storage",
+        "shape": "frame",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-bg",
+      "type": "frameNode",
+      "position": {
+        "x": 141,
+        "y": 537
+      },
+      "zIndex": -10,
+      "width": 583,
+      "height": 126,
+      "style": {
+        "width": 583,
+        "height": 126
+      },
+      "data": {
+        "label": "Durable Background Jobs",
+        "shape": "frame",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "client-a",
+      "type": "canvasNode",
+      "position": {
+        "x": 50,
+        "y": 40
+      },
+      "width": 175,
+      "height": 62,
+      "style": {
+        "width": 175,
+        "height": 62
+      },
+      "data": {
+        "label": "Editor Client A",
+        "shape": "rectangle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "client-b",
+      "type": "canvasNode",
+      "position": {
+        "x": 310,
+        "y": 40
+      },
+      "width": 175,
+      "height": 62,
+      "style": {
+        "width": 175,
+        "height": 62
+      },
+      "data": {
+        "label": "Editor Client B",
+        "shape": "rectangle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "auth-jwt",
+      "type": "canvasNode",
+      "position": {
+        "x": 580,
+        "y": 40
+      },
+      "width": 190,
+      "height": 62,
+      "style": {
+        "width": 190,
+        "height": 62
+      },
+      "data": {
+        "label": "Auth & Room Token",
+        "shape": "hexagon",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "ws-edge",
+      "type": "canvasNode",
+      "position": {
+        "x": 175,
+        "y": 215
+      },
+      "width": 210,
+      "height": 64,
+      "style": {
+        "width": 210,
+        "height": 64
+      },
+      "data": {
+        "label": "CRDT Sync Gateway",
+        "shape": "rectangle",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "presence",
+      "type": "canvasNode",
+      "position": {
+        "x": 475,
+        "y": 217
+      },
+      "width": 185,
+      "height": 60,
+      "style": {
+        "width": 185,
+        "height": 60
+      },
+      "data": {
+        "label": "Presence Service",
+        "shape": "pill",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "meta-db",
+      "type": "canvasNode",
+      "position": {
+        "x": 70,
+        "y": 395
+      },
+      "width": 200,
+      "height": 70,
+      "style": {
+        "width": 200,
+        "height": 70
+      },
+      "data": {
+        "label": "Reactive Metadata DB",
+        "shape": "cylinder",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "redis-pub",
+      "type": "canvasNode",
+      "position": {
+        "x": 355,
+        "y": 395
+      },
+      "width": 185,
+      "height": 70,
+      "style": {
+        "width": 185,
+        "height": 70
+      },
+      "data": {
+        "label": "Pub/Sub Fanout",
+        "shape": "cylinder",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "blob-snap",
+      "type": "canvasNode",
+      "position": {
+        "x": 620,
+        "y": 395
+      },
+      "width": 190,
+      "height": 70,
+      "style": {
+        "width": 190,
+        "height": 70
+      },
+      "data": {
+        "label": "Canvas Blob Store",
+        "shape": "cylinder",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "ai-worker",
+      "type": "canvasNode",
+      "position": {
+        "x": 175,
+        "y": 575
+      },
+      "width": 205,
+      "height": 60,
+      "style": {
+        "width": 205,
+        "height": 60
+      },
+      "data": {
+        "label": "AI Background Action",
+        "shape": "pill",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "export-job",
+      "type": "canvasNode",
+      "position": {
+        "x": 490,
+        "y": 575
+      },
+      "width": 200,
+      "height": 60,
+      "style": {
+        "width": 200,
+        "height": 60
+      },
+      "data": {
+        "label": "Snapshot & Spec Job",
+        "shape": "pill",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "c1",
+      "source": "client-a",
+      "target": "ws-edge",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "WS / CRDT",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "both",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "c2",
+      "source": "client-b",
+      "target": "ws-edge",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "WS / CRDT",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "both",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "c3",
+      "source": "client-b",
+      "target": "auth-jwt",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Mint Token",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "c4",
+      "source": "auth-jwt",
+      "target": "presence",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Room Scoped",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "c5",
+      "source": "ws-edge",
+      "target": "redis-pub",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "State Deltas",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "c6",
+      "source": "presence",
+      "target": "redis-pub",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Cursors",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "c7",
+      "source": "ws-edge",
+      "target": "meta-db",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Acl & Metadata",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "c8",
+      "source": "ws-edge",
+      "target": "blob-snap",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Debounced Save",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "c9",
+      "source": "meta-db",
+      "target": "ai-worker",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Trigger Run",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "c10",
+      "source": "ai-worker",
+      "target": "export-job",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Persist Spec",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "c11",
+      "source": "export-job",
+      "target": "blob-snap",
+      "sourceHandle": "right-source",
+      "targetHandle": "bottom-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Upload Artifact",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    }
+  ]
+}

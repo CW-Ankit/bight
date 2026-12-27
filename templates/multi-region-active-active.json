@@ -4,165 +4,571 @@
   "category": "Cloud Native",
   "complexity": "advanced",
   "featured": false,
-  "order": 8,
-  "useCase": "Low-latency global application deployed active-active across US and EU regions with Anycast routing, regional caches, and distributed SQL.",
-  "description": "High-availability active-active multi-region architecture using Anycast GeoDNS, regional Kubernetes clusters, regional Redis caches, CockroachDB distributed SQL, and global telemetry.",
-  "tags": ["multi-region", "edge", "distributed-sql", "high-availability", "geodns"],
+  "order": 10,
+  "useCase": "Zero-downtime global application serving traffic simultaneously across US and EU regions with geo-routing and cross-region replication.",
+  "description": "High-availability active-active cloud blueprint using Anycast DNS failover, dual-region compute pods, bidirectional DB sync, and global control plane.",
+  "tags": [
+    "multi-region",
+    "high-availability",
+    "disaster-recovery",
+    "cloud-native",
+    "replication"
+  ],
   "nodes": [
     {
-      "id": "global-users",
-      "type": "canvasNode",
-      "position": { "x": 370, "y": 0 },
-      "data": { "label": "Global Users", "shape": "circle", "color": "pink" },
-      "style": { "width": 150, "height": 80 }
+      "id": "f-glob",
+      "type": "frameNode",
+      "position": {
+        "x": 296,
+        "y": -13
+      },
+      "zIndex": -10,
+      "width": 273,
+      "height": 258,
+      "style": {
+        "width": 273,
+        "height": 258
+      },
+      "data": {
+        "label": "Global Routing",
+        "shape": "frame",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
     },
     {
-      "id": "anycast-dns",
-      "type": "canvasNode",
-      "position": { "x": 350, "y": 140 },
-      "data": { "label": "Anycast GeoDNS", "shape": "diamond", "color": "teal" },
-      "style": { "width": 190, "height": 76 }
+      "id": "f-us",
+      "type": "frameNode",
+      "position": {
+        "x": 36,
+        "y": 272
+      },
+      "zIndex": -10,
+      "width": 248,
+      "height": 364,
+      "style": {
+        "width": 248,
+        "height": 364
+      },
+      "data": {
+        "label": "Region US-East",
+        "shape": "frame",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
     },
     {
-      "id": "us-cluster",
-      "type": "canvasNode",
-      "position": { "x": 80, "y": 290 },
-      "data": { "label": "US-East App Cluster", "shape": "rectangle", "color": "blue" },
-      "style": { "width": 195, "height": 64 }
+      "id": "f-eu",
+      "type": "frameNode",
+      "position": {
+        "x": 576,
+        "y": 272
+      },
+      "zIndex": -10,
+      "width": 248,
+      "height": 364,
+      "style": {
+        "width": 248,
+        "height": 364
+      },
+      "data": {
+        "label": "Region EU-West",
+        "shape": "frame",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
     },
     {
-      "id": "eu-cluster",
-      "type": "canvasNode",
-      "position": { "x": 620, "y": 290 },
-      "data": { "label": "EU-West App Cluster", "shape": "rectangle", "color": "blue" },
-      "style": { "width": 195, "height": 64 }
+      "id": "f-ctrl",
+      "type": "frameNode",
+      "position": {
+        "x": 306,
+        "y": 322
+      },
+      "zIndex": -10,
+      "width": 253,
+      "height": 289,
+      "style": {
+        "width": 253,
+        "height": 289
+      },
+      "data": {
+        "label": "Shared Control",
+        "shape": "frame",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
     },
     {
-      "id": "us-redis",
+      "id": "users",
       "type": "canvasNode",
-      "position": { "x": 0, "y": 430 },
-      "data": { "label": "US Redis Cache", "shape": "cylinder", "color": "red" },
-      "style": { "width": 175, "height": 70 }
+      "position": {
+        "x": 385,
+        "y": 25
+      },
+      "width": 96,
+      "height": 96,
+      "style": {
+        "width": 96,
+        "height": 96
+      },
+      "data": {
+        "label": "Global Traffic",
+        "shape": "circle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
     },
     {
-      "id": "eu-redis",
+      "id": "dns",
       "type": "canvasNode",
-      "position": { "x": 720, "y": 430 },
-      "data": { "label": "EU Redis Cache", "shape": "cylinder", "color": "red" },
-      "style": { "width": 175, "height": 70 }
+      "position": {
+        "x": 330,
+        "y": 155
+      },
+      "width": 205,
+      "height": 62,
+      "style": {
+        "width": 205,
+        "height": 62
+      },
+      "data": {
+        "label": "Anycast DNS & Health",
+        "shape": "hexagon",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
     },
     {
-      "id": "global-sql",
+      "id": "us-gw",
       "type": "canvasNode",
-      "position": { "x": 350, "y": 430 },
-      "data": { "label": "Distributed SQL (Raft)", "shape": "cylinder", "color": "green" },
-      "style": { "width": 200, "height": 70 }
+      "position": {
+        "x": 70,
+        "y": 310
+      },
+      "width": 180,
+      "height": 58,
+      "style": {
+        "width": 180,
+        "height": 58
+      },
+      "data": {
+        "label": "US-East Ingress",
+        "shape": "rectangle",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
     },
     {
-      "id": "cdc-replication",
+      "id": "us-app",
       "type": "canvasNode",
-      "position": { "x": 350, "y": 575 },
-      "data": { "label": "Async Event Mesh", "shape": "pill", "color": "orange" },
-      "style": { "width": 200, "height": 60 }
+      "position": {
+        "x": 70,
+        "y": 425
+      },
+      "width": 180,
+      "height": 58,
+      "style": {
+        "width": 180,
+        "height": 58
+      },
+      "data": {
+        "label": "US App Cluster",
+        "shape": "pill",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
     },
     {
-      "id": "global-obs",
+      "id": "us-db",
       "type": "canvasNode",
-      "position": { "x": 350, "y": 700 },
-      "data": { "label": "Global Observability", "shape": "hexagon", "color": "purple" },
-      "style": { "width": 200, "height": 64 }
+      "position": {
+        "x": 70,
+        "y": 540
+      },
+      "width": 180,
+      "height": 68,
+      "style": {
+        "width": 180,
+        "height": 68
+      },
+      "data": {
+        "label": "US Postgres Primary",
+        "shape": "cylinder",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "eu-gw",
+      "type": "canvasNode",
+      "position": {
+        "x": 610,
+        "y": 310
+      },
+      "width": 180,
+      "height": 58,
+      "style": {
+        "width": 180,
+        "height": 58
+      },
+      "data": {
+        "label": "EU-West Ingress",
+        "shape": "rectangle",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "eu-app",
+      "type": "canvasNode",
+      "position": {
+        "x": 610,
+        "y": 425
+      },
+      "width": 180,
+      "height": 58,
+      "style": {
+        "width": 180,
+        "height": 58
+      },
+      "data": {
+        "label": "EU App Cluster",
+        "shape": "pill",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "eu-db",
+      "type": "canvasNode",
+      "position": {
+        "x": 610,
+        "y": 540
+      },
+      "width": 180,
+      "height": 68,
+      "style": {
+        "width": 180,
+        "height": 68
+      },
+      "data": {
+        "label": "EU Postgres Replica",
+        "shape": "cylinder",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "coord",
+      "type": "canvasNode",
+      "position": {
+        "x": 340,
+        "y": 360
+      },
+      "width": 185,
+      "height": 70,
+      "style": {
+        "width": 185,
+        "height": 70
+      },
+      "data": {
+        "label": "Global Config Store",
+        "shape": "cylinder",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "alerts",
+      "type": "canvasNode",
+      "position": {
+        "x": 340,
+        "y": 505
+      },
+      "width": 185,
+      "height": 78,
+      "style": {
+        "width": 185,
+        "height": 78
+      },
+      "data": {
+        "label": "Failover Controller",
+        "shape": "diamond",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "sm",
+        "textAlign": "center"
+      }
     }
   ],
   "edges": [
     {
-      "id": "mr1",
-      "source": "global-users",
-      "target": "anycast-dns",
+      "id": "m1",
+      "source": "users",
+      "target": "dns",
       "sourceHandle": "bottom-source",
       "targetHandle": "top-target",
       "type": "canvasEdge",
-      "markerEnd": { "type": "arrowclosed" },
-      "data": { "label": "TLS Anycast" }
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "GeoDNS",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
     },
     {
-      "id": "mr2",
-      "source": "anycast-dns",
-      "target": "us-cluster",
+      "id": "m2",
+      "source": "dns",
+      "target": "us-gw",
       "sourceHandle": "left-source",
       "targetHandle": "top-target",
       "type": "canvasEdge",
-      "markerEnd": { "type": "arrowclosed" },
-      "data": { "label": "Americas" }
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Americas",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
     },
     {
-      "id": "mr3",
-      "source": "anycast-dns",
-      "target": "eu-cluster",
+      "id": "m3",
+      "source": "dns",
+      "target": "eu-gw",
       "sourceHandle": "right-source",
       "targetHandle": "top-target",
       "type": "canvasEdge",
-      "markerEnd": { "type": "arrowclosed" },
-      "data": { "label": "EMEA" }
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "EMEA / APAC",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
     },
     {
-      "id": "mr4",
-      "source": "us-cluster",
-      "target": "us-redis",
+      "id": "m4",
+      "source": "us-gw",
+      "target": "us-app",
       "sourceHandle": "bottom-source",
       "targetHandle": "top-target",
       "type": "canvasEdge",
-      "markerEnd": { "type": "arrowclosed" },
-      "data": { "label": "Session Hit" }
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "LB",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
     },
     {
-      "id": "mr5",
-      "source": "eu-cluster",
-      "target": "eu-redis",
+      "id": "m5",
+      "source": "us-app",
+      "target": "us-db",
       "sourceHandle": "bottom-source",
       "targetHandle": "top-target",
       "type": "canvasEdge",
-      "markerEnd": { "type": "arrowclosed" },
-      "data": { "label": "Session Hit" }
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Read/Write",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
     },
     {
-      "id": "mr6",
-      "source": "us-cluster",
-      "target": "global-sql",
+      "id": "m6",
+      "source": "eu-gw",
+      "target": "eu-app",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "LB",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "m7",
+      "source": "eu-app",
+      "target": "eu-db",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Read Local",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "m8",
+      "source": "us-db",
+      "target": "eu-db",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "bottom-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Async Sync",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "both",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "m9",
+      "source": "us-app",
+      "target": "coord",
       "sourceHandle": "right-source",
-      "targetHandle": "top-target",
+      "targetHandle": "left-target",
       "type": "canvasEdge",
-      "markerEnd": { "type": "arrowclosed" },
-      "data": { "label": "Local Lease" }
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Flags / Lease",
+        "lineStyle": "dotted",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
     },
     {
-      "id": "mr7",
-      "source": "eu-cluster",
-      "target": "global-sql",
+      "id": "m10",
+      "source": "eu-app",
+      "target": "coord",
       "sourceHandle": "left-source",
-      "targetHandle": "top-target",
+      "targetHandle": "right-target",
       "type": "canvasEdge",
-      "markerEnd": { "type": "arrowclosed" },
-      "data": { "label": "Local Lease" }
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Flags / Lease",
+        "lineStyle": "dotted",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
     },
     {
-      "id": "mr8",
-      "source": "global-sql",
-      "target": "cdc-replication",
+      "id": "m11",
+      "source": "coord",
+      "target": "alerts",
       "sourceHandle": "bottom-source",
       "targetHandle": "top-target",
       "type": "canvasEdge",
-      "markerEnd": { "type": "arrowclosed" },
-      "data": { "label": "Changefeed" }
-    },
-    {
-      "id": "mr9",
-      "source": "cdc-replication",
-      "target": "global-obs",
-      "sourceHandle": "bottom-source",
-      "targetHandle": "top-target",
-      "type": "canvasEdge",
-      "markerEnd": { "type": "arrowclosed" },
-      "data": { "label": "SLO Metrics" }
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Health Probe",
+        "lineStyle": "dotted",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
     }
   ]
 }
