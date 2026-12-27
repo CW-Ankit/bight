@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useMutation } from 'convex/react'
+import { ConvexError } from 'convex/values'
 import { api } from '@/convex/_generated/api'
 import { Id } from '@/convex/_generated/dataModel'
 import { toast } from 'sonner'
@@ -39,7 +40,28 @@ interface BulkResult {
 }
 
 function getErrorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback
+  if (error instanceof ConvexError) {
+    if (typeof error.data === 'string' && error.data.trim()) return error.data.trim()
+    if (
+      error.data &&
+      typeof error.data === 'object' &&
+      'message' in error.data &&
+      typeof (error.data as { message?: unknown }).message === 'string'
+    ) {
+      const msg = (error.data as { message: string }).message.trim()
+      if (msg) return msg
+    }
+  }
+  if (error instanceof Error && error.message) {
+    const convexMatch = error.message.match(
+      /Uncaught ConvexError:\s*([\s\S]+?)(?:\s+at\s+handler|$)/
+    )
+    if (convexMatch?.[1]) return convexMatch[1].trim()
+    const errorMatch = error.message.match(/Uncaught Error:\s*([\s\S]+?)(?:\s+at\s+handler|$)/)
+    if (errorMatch?.[1]) return errorMatch[1].trim()
+    return error.message
+  }
+  return fallback
 }
 
 export function useProjectActions() {
@@ -67,11 +89,13 @@ export function useProjectActions() {
   const [projectName, setProjectName] = useState('')
   const [selectedTemplateSlug, setSelectedTemplateSlug] = useState<string>('')
   const [selectedProject, setSelectedProject] = useState<ProjectActionTarget | null>(null)
+  const [createError, setCreateError] = useState<string | null>(null)
 
   const openCreateDialog = (templateSlug?: string) => {
     setProjectName('')
     setSelectedTemplateSlug(typeof templateSlug === 'string' ? templateSlug : '')
     setSelectedProject(null)
+    setCreateError(null)
     setActiveDialog('create')
   }
 
@@ -106,14 +130,16 @@ export function useProjectActions() {
     setSelectedProject(null)
     setProjectName('')
     setSelectedTemplateSlug('')
+    setCreateError(null)
   }
 
   const handleCreateProject = async (
     name: string,
     options?: { templateSlug?: string; description?: string }
-  ) => {
+  ): Promise<boolean> => {
     try {
       setIsLoading(true)
+      setCreateError(null)
       const effectiveSlug = options?.templateSlug ?? (selectedTemplateSlug || undefined)
       const effectiveName = name.trim() || 'Untitled Project'
       const roomId = createRoomId(effectiveName)
@@ -127,9 +153,13 @@ export function useProjectActions() {
 
       closeDialog()
       router.push(`/editor/${roomId}`)
+      return true
     } catch (error: unknown) {
+      const message = getErrorMessage(error, 'Could not create project')
       console.error('Error creating project:', error)
-      toast.error(getErrorMessage(error, 'Could not create project'))
+      setCreateError(message)
+      toast.error(message)
+      return false
     } finally {
       setIsLoading(false)
     }
@@ -355,6 +385,8 @@ export function useProjectActions() {
   return {
     activeDialog,
     isLoading,
+    createError,
+    setCreateError,
     projectName,
     setProjectName,
     selectedTemplateSlug,

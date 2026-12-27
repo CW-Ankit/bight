@@ -3,6 +3,7 @@ import localFont from 'next/font/local'
 import './globals.css'
 import { ClerkProvider } from '@clerk/nextjs'
 import { shadcn } from '@clerk/ui/themes'
+import { Toaster } from 'sonner'
 import { CustomCursor } from '@/components/layouts/custom-cursor'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
@@ -104,6 +105,24 @@ export default function RootLayout({
         >
           {children}
         </ClerkProvider>
+        <Toaster
+          position="bottom-right"
+          theme="dark"
+          closeButton
+          toastOptions={{
+            classNames: {
+              toast:
+                'bg-bg-elevated! text-text-primary! border! border-white/[0.1]! rounded-2xl! shadow-2xl! font-sans!',
+              title: 'text-sm! font-medium! text-text-primary!',
+              description: 'text-xs! text-text-muted!',
+              error: 'border-state-error/35!',
+              success: 'border-state-success/35!',
+              warning: 'border-state-warning/35!',
+              closeButton:
+                'bg-bg-surface! text-text-muted! border-white/[0.1]! hover:text-text-primary!',
+            },
+          }}
+        />
         <CustomCursor />
         <Analytics />
         <SpeedInsights />

@@ -789,7 +789,7 @@ function InteractiveTemplatePreview({ template }: { template: CanvasTemplate }) 
 interface StarterTemplatesModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSelectTemplate: (template: CanvasTemplate) => void | Promise<void>
+  onSelectTemplate: (template: CanvasTemplate) => void | boolean | Promise<void | boolean>
   hasExistingNodes?: boolean
   mode?: 'apply' | 'create'
   initialTemplate?: CanvasTemplate | null
@@ -888,7 +888,8 @@ export function StarterTemplatesModal({
               slug: template.slug,
             })) as CanvasTemplate | null) ?? template
           : template
-      await onSelectTemplate(resolved)
+      const result = await onSelectTemplate(resolved)
+      if (result === false) return
       setPreviewTemplate(null)
       onOpenChange(false)
     } finally {

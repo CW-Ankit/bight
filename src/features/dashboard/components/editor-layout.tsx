@@ -106,8 +106,8 @@ export function EditorLayout() {
     if (actionId === 'view-list') setViewMode('list')
   }
 
-  const handleCreateFromTemplate = async (template: CanvasTemplate) => {
-    await projectActions.handleCreateProject(template.name, {
+  const handleCreateFromTemplate = async (template: CanvasTemplate): Promise<boolean> => {
+    return await projectActions.handleCreateProject(template.name, {
       templateSlug: template.slug,
       description: template.description,
     })
