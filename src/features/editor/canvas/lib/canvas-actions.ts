@@ -417,9 +417,10 @@ export function findElementsHitBySegment(
 }
 
 /**
- * Arranges unlocked architecture nodes into a clean left-to-right topological
- * layered layout while preserving frames, freehand ink, text notes, and locked
- * nodes. Also updates connector handles between laid-out nodes.
+ * Arranges unlocked architecture nodes into a clean topological layered layout.
+ * Preserves multi-frame architectures (tidying inside each frame and arranging
+ * frames without overlap), breaks cycles safely, and arranges isolated nodes in
+ * a balanced 2D grid instead of stacking them into one column.
  */
 export function autoLayoutCanvasGraph(
   nodes: CanvasNode[],
@@ -427,11 +428,14 @@ export function autoLayoutCanvasGraph(
 ): { nodes: CanvasNode[]; edges: CanvasEdge[] } {
   return computeLayeredLayout(nodes, edges, {
     direction: 'LR',
-    colGap: 110,
+    colGap: 96,
     rowGap: 60,
+    componentGap: 100,
+    frameGap: 72,
     anchorMode: 'candidates',
     sizeMap: UI_DEFAULT_NODE_SIZES,
     refitFrames: false,
+    preserveFrames: true,
   })
 }
 

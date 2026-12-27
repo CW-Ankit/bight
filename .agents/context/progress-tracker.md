@@ -24,6 +24,15 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- [x] Tidy Up Auto-Layout Overhaul (`fix/tidy-auto-layout`):
+  - Fixed `computeLayeredLayout` (`convex/lib/canvasGraph.ts`) and `autoLayoutCanvasGraph` (`src/features/editor/canvas/lib/canvas-actions.ts`):
+    - Replaced naive Kahn-only cyclic fallback (which collapsed cycles and downstream nodes into a single trailing layer) with DFS back-edge cycle breaking + longest-path layering.
+    - Partitioned disconnected components and laid out isolated 0-edge nodes in a balanced 2D grid (`cols = ceil(sqrt(n))`) instead of stacking them into column 0.
+    - Added 2-pass barycenter crossing reduction and exact box-dimension spacing (`getNodeBox`).
+    - Added `preserveFrames: true` multi-frame mode so Tidy Up lays out nodes inside each frame, re-fits each frame snugly, and arranges frames cleanly by inter-frame DAG flow without ripping nodes out of frames or overlapping frames (while preserving single-frame pinned behavior when `refitFrames: false`).
+  - Added unit tests in `convex/lib/canvasGraph.test.ts` covering cycles (`a.x < b.x < c.x`), isolated 2D grid layout, and multi-frame containment/non-overlap.
+  - Verified `npx tsc --noEmit` (0 errors), `pnpm lint` (0 errors), and `pnpm test` (27/27 files, 215/215 tests).
+
 - [x] Fix Silent Project Creation Errors & Missing `<Toaster />` (`fix/project-create-errors-and-toaster`):
   - Root cause: `<Toaster />` from `sonner` was never mounted anywhere in `src/app/layout.tsx`, causing all 15 files calling `toast.error`/`toast.success` (including `Project limit reached (X/3 active projects on the Starter plan)` when Starter accounts exceed 3 active projects) to fail completely silently.
   - Mounted `<Toaster />` globally in `src/app/layout.tsx` styled with Ghost AI's dark theme tokens.

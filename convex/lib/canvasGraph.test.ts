@@ -149,11 +149,84 @@ describe('canvasGraph shared domain & geometry engine', () => {
 
     const posById = new Map(laidOut.nodes.map((n) => [n.id, n.position!]))
     expect(posById.get('a')!.x!).toBeLessThan(posById.get('b')!.x!)
+    expect(posById.get('b')!.x!).toBeLessThan(posById.get('c')!.x!)
     expect(laidOut.edges[0].sourceHandle).toBe('right-source')
     expect(laidOut.edges[0].targetHandle).toBe('left-target')
 
     const frame = laidOut.nodes.find((n) => n.id === 'frame-core')!
     expect(frame.position!.x!).toBeLessThanOrEqual(posById.get('a')!.x!)
     expect(frame.position!.x! + frame.width!).toBeGreaterThanOrEqual(posById.get('c')!.x!)
+  })
+
+  it('arranges isolated disconnected nodes in a balanced 2D grid without overlapping', () => {
+    const isolated: GraphNodeLike[] = Array.from({ length: 6 }, (_, i) => ({
+      id: `n${i}`,
+      position: { x: 100, y: 100 + i * 2 },
+      width: 140,
+      height: 60,
+      data: { shape: 'rectangle' },
+    }))
+
+    const laidOut = computeLayeredLayout(isolated, [], {
+      direction: 'LR',
+      anchorMode: 'candidates',
+      sizeMap: UI_DEFAULT_NODE_SIZES,
+    })
+
+    const distinctXs = new Set(laidOut.nodes.map((n) => n.position!.x))
+    const distinctYs = new Set(laidOut.nodes.map((n) => n.position!.y))
+    expect(distinctXs.size).toBeGreaterThanOrEqual(2)
+    expect(distinctYs.size).toBeGreaterThanOrEqual(2)
+
+    for (let i = 0; i < laidOut.nodes.length; i++) {
+      for (let j = i + 1; j < laidOut.nodes.length; j++) {
+        const a = laidOut.nodes[i]
+        const b = laidOut.nodes[j]
+        const overlapX = a.position!.x! < b.position!.x! + 140 && a.position!.x! + 140 > b.position!.x!
+        const overlapY = a.position!.y! < b.position!.y! + 60 && a.position!.y! + 60 > b.position!.y!
+        expect(overlapX && overlapY).toBe(false)
+      }
+    }
+  })
+
+  it('preserves multi-frame membership and prevents frame or node overlaps', () => {
+    const nodes: GraphNodeLike[] = [
+      { id: 'f1', position: { x: 0, y: 0 }, width: 420, height: 180, data: { shape: 'frame' } },
+      { id: 'f2', position: { x: 0, y: 260 }, width: 420, height: 180, data: { shape: 'frame' } },
+      { id: 'c1', position: { x: 40, y: 60 }, width: 150, height: 60, data: { shape: 'rectangle' } },
+      { id: 'c2', position: { x: 230, y: 60 }, width: 150, height: 60, data: { shape: 'rectangle' } },
+      { id: 's1', position: { x: 40, y: 320 }, width: 150, height: 60, data: { shape: 'pill' } },
+      { id: 's2', position: { x: 230, y: 320 }, width: 150, height: 60, data: { shape: 'cylinder' } },
+    ]
+    const edges: GraphEdgeLike[] = [
+      { id: 'e1', source: 'c1', target: 'c2' },
+      { id: 'e2', source: 'c2', target: 's1' },
+      { id: 'e3', source: 's1', target: 's2' },
+    ]
+
+    const laidOut = computeLayeredLayout(nodes, edges, {
+      direction: 'LR',
+      preserveFrames: true,
+      anchorMode: 'candidates',
+      sizeMap: UI_DEFAULT_NODE_SIZES,
+    })
+
+    const byId = new Map(laidOut.nodes.map((n) => [n.id, n]))
+    const f1 = byId.get('f1')!
+    const f2 = byId.get('f2')!
+    const inside = (node: GraphNodeLike, frame: GraphNodeLike) =>
+      node.position!.x! >= frame.position!.x! &&
+      node.position!.y! >= frame.position!.y! &&
+      node.position!.x! + node.width! <= frame.position!.x! + frame.width! &&
+      node.position!.y! + node.height! <= frame.position!.y! + frame.height!
+
+    expect(inside(byId.get('c1')!, f1)).toBe(true)
+    expect(inside(byId.get('c2')!, f1)).toBe(true)
+    expect(inside(byId.get('s1')!, f2)).toBe(true)
+    expect(inside(byId.get('s2')!, f2)).toBe(true)
+
+    const framesOverlapX = f1.position!.x! < f2.position!.x! + f2.width! && f1.position!.x! + f1.width! > f2.position!.x!
+    const framesOverlapY = f1.position!.y! < f2.position!.y! + f2.height! && f1.position!.y! + f1.height! > f2.position!.y!
+    expect(framesOverlapX && framesOverlapY).toBe(false)
   })
 })
