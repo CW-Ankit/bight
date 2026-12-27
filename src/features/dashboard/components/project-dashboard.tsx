@@ -921,10 +921,10 @@ export function ProjectDashboard({
     dashboardLists.activeAllCount <= 2
 
   const starterTemplatesQuery = useQuery(
-    api.templates.list,
+    api.templates.listPreviewSummaries,
     shouldShowStarterTemplates ? { limit: 4 } : 'skip'
   )
-  const starterTemplates = (starterTemplatesQuery ?? []) as CanvasTemplate[]
+  const starterTemplates = (starterTemplatesQuery ?? []) as unknown as CanvasTemplate[]
 
   if (projects === undefined) {
     return (

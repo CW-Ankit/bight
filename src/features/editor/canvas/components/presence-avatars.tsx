@@ -142,6 +142,9 @@ export function PresenceAvatars() {
                 <img
                   src={collab.avatar}
                   alt={collab.name}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
                   className={`h-8 w-8 rounded-full object-cover ring-2 ring-bg-surface ${
                     collab.isThinking ? 'ring-accent-primary-text' : ''
                   }`}

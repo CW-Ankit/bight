@@ -1,6 +1,20 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { printSpecDocument } from './print-spec'
 
+interface MockPrintIframe {
+  style: Record<string, string>
+  setAttribute: ReturnType<typeof vi.fn>
+  contentWindow: {
+    focus: ReturnType<typeof vi.fn>
+    print: ReturnType<typeof vi.fn>
+    document: {
+      open: ReturnType<typeof vi.fn>
+      write: ReturnType<typeof vi.fn>
+      close: ReturnType<typeof vi.fn>
+    }
+  } | null
+}
+
 describe('printSpecDocument', () => {
   const originalWindow = global.window
   const originalDocument = global.document
@@ -16,7 +30,7 @@ describe('printSpecDocument', () => {
   })
 
   it('safely exits with no-op in SSR environments where window is undefined', () => {
-    delete (global as any).window
+    Reflect.deleteProperty(globalThis, 'window')
     expect(() =>
       printSpecDocument({
         title: 'SSR Test',
@@ -32,7 +46,7 @@ describe('printSpecDocument', () => {
     const mockDocOpen = vi.fn()
     const mockDocClose = vi.fn()
 
-    const mockIframe: any = {
+    const mockIframe: MockPrintIframe = {
       style: {},
       setAttribute: vi.fn(),
       contentWindow: {
@@ -47,7 +61,7 @@ describe('printSpecDocument', () => {
     }
 
     const mockBody = {
-      appendChild: vi.fn((node: any) => {
+      appendChild: vi.fn((node: MockPrintIframe) => {
         Object.assign(node, mockIframe)
         return node
       }),
@@ -60,8 +74,8 @@ describe('printSpecDocument', () => {
       body: mockBody,
     }
 
-    global.window = { print: vi.fn() } as any
-    global.document = mockDoc as any
+    global.window = { print: vi.fn() } as unknown as Window & typeof globalThis
+    global.document = mockDoc as unknown as Document
 
     printSpecDocument({
       title: 'E-Commerce Architecture Specification',
@@ -89,22 +103,24 @@ describe('printSpecDocument', () => {
   it('handles fallback gracefully when contentWindow document is unavailable', () => {
     const windowPrintMock = vi.fn()
     const mockBody = {
-      appendChild: vi.fn((node: any) => node),
-      removeChild: vi.fn((node: any) => node),
+      appendChild: vi.fn((node: MockPrintIframe) => node),
+      removeChild: vi.fn((node: MockPrintIframe) => node),
       contains: vi.fn(() => true),
     }
 
     const mockDoc = {
-      createElement: vi.fn(() => ({
-        style: {},
-        setAttribute: vi.fn(),
-        contentWindow: null, // No contentWindow available
-      })),
+      createElement: vi.fn(
+        (): MockPrintIframe => ({
+          style: {},
+          setAttribute: vi.fn(),
+          contentWindow: null,
+        })
+      ),
       body: mockBody,
     }
 
-    global.window = { print: windowPrintMock } as any
-    global.document = mockDoc as any
+    global.window = { print: windowPrintMock } as unknown as Window & typeof globalThis
+    global.document = mockDoc as unknown as Document
 
     printSpecDocument({
       title: 'Fallback Spec',

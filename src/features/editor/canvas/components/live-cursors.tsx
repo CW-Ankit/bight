@@ -123,6 +123,9 @@ function LiveCursorsComponent() {
                     <img
                       src={avatar}
                       alt={name}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
                       className="h-4 w-4 rounded-full object-cover ring-1 ring-bg-base/40 shrink-0"
                     />
                   ) : (

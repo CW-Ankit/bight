@@ -1,9 +1,6 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useMutation } from 'convex/react'
-import { api } from '@/convex/_generated/api'
-import { Id } from '@/convex/_generated/dataModel'
 import { toCanvasSnapshot, type CanvasSnapshot } from '@/convex/lib/canvasSnapshot'
 import { getCanvasFingerprint } from '@/features/editor/canvas/lib/canvas-helpers'
 import { CanvasNode, CanvasEdge } from '@/lib/canvas/types'
@@ -50,8 +47,6 @@ export function useCanvasAutosave({
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null)
 
-  const saveCanvasMutation = useMutation(api.projects.saveCanvas)
-
   const lastSavedFingerprint = useRef<string>('')
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const isInitialMount = useRef(true)
@@ -75,7 +70,8 @@ export function useCanvasAutosave({
       try {
         setSaveStatus('saving')
 
-        // 1. Upload serialized canvas JSON to Vercel Blob via Next.js API route
+        // Upload canvas JSON to Vercel Blob AND persist preview metadata to Convex
+        // in one server round-trip (`persistToConvex: true`) instead of two serial hops.
         const response = await fetch('/api/canvas/save', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -84,26 +80,13 @@ export function useCanvasAutosave({
             roomId: roomId || '',
             nodes: nodesSnapshot,
             edges: edgesSnapshot,
+            persistToConvex: true,
           }),
         })
 
         if (!response.ok) {
           throw new Error(`Failed to upload canvas to blob storage: ${response.statusText}`)
         }
-
-        const { blobUrl } = await response.json()
-
-        // 2. Prepare lightweight snapshot for dashboard preview
-        const snapshot = buildAutosavePreviewSnapshot(nodesSnapshot, edgesSnapshot)
-
-        // 3. Store blob URL and metadata in Convex
-        await saveCanvasMutation({
-          projectId: projectId as Id<'projects'>,
-          canvasJsonPath: blobUrl || '',
-          nodeCount: nodesSnapshot.length,
-          edgeCount: edgesSnapshot.length,
-          snapshot,
-        })
 
         lastSavedFingerprint.current = currentFingerprint
         setSaveStatus('saved')
@@ -117,7 +100,7 @@ export function useCanvasAutosave({
     }
 
     return saveQueueRef.current.enqueue(run)
-  }, [enabled, projectId, roomId, nodes, edges, saveCanvasMutation])
+  }, [enabled, projectId, roomId, nodes, edges])
 
   useEffect(() => {
     // Skip before initialization, when disabled, or when nodes aren't loaded yet

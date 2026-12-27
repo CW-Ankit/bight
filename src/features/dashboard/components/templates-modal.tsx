@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useMemo, useRef, useEffect, useId } from 'react'
-import { useQuery } from 'convex/react'
+import { useConvex, useQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 import {
   Dialog,
@@ -670,8 +670,9 @@ export function StarterTemplatesModal({
   const [applyingSlug, setApplyingSlug] = useState<string | null>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
-  const dbTemplates = useQuery(api.templates.list, {})
-  const templates = useMemo(() => (dbTemplates ?? []) as CanvasTemplate[], [dbTemplates])
+  const convex = useConvex()
+  const dbTemplates = useQuery(api.templates.listPreviewSummaries, {})
+  const templates = useMemo(() => (dbTemplates ?? []) as unknown as CanvasTemplate[], [dbTemplates])
   const isLoading = dbTemplates === undefined
 
   const activePending =
@@ -736,7 +737,15 @@ export function StarterTemplatesModal({
   const runSelection = async (template: CanvasTemplate) => {
     try {
       setApplyingSlug(template.slug)
-      await onSelectTemplate(template)
+      // Create mode only needs slug/name/description; apply mode hydrates the full
+      // template on demand so the modal grid only loads compact preview payloads.
+      const resolved =
+        mode === 'apply'
+          ? ((await convex.query(api.templates.getBySlug, {
+              slug: template.slug,
+            })) as CanvasTemplate | null) ?? template
+          : template
+      await onSelectTemplate(resolved)
       setPreviewTemplate(null)
       onOpenChange(false)
     } finally {

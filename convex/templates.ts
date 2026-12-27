@@ -63,6 +63,73 @@ export const listSummaries = query({
   },
 })
 
+/**
+ * Compact template catalog query for thumbnail grids (`StarterTemplatesModal`,
+ * `StarterTemplatesRow`). Keeps only the geometry/label fields required by
+ * `DiagramSvg` / `CanvasPreview` and search, stripping full editor styles.
+ */
+export const listPreviewSummaries = query({
+  args: {
+    category: v.optional(v.string()),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const bound = Math.min(Math.max(args.limit ?? 100, 1), 100)
+    const category = args.category?.trim()
+
+    const docs =
+      category && category !== 'All'
+        ? await ctx.db
+            .query('templates')
+            .withIndex('by_category', (q) => q.eq('category', category))
+            .take(bound)
+        : await ctx.db.query('templates').withIndex('by_order').take(bound)
+
+    return docs
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.name.localeCompare(b.name))
+      .map((doc) => ({
+        _id: doc._id,
+        id: doc.slug,
+        slug: doc.slug,
+        name: doc.name,
+        category: doc.category,
+        description: doc.description,
+        useCase: doc.useCase,
+        tags: doc.tags,
+        complexity: doc.complexity,
+        featured: doc.featured,
+        order: doc.order,
+        nodeCount: doc.nodeCount,
+        edgeCount: doc.edgeCount,
+        nodes: doc.nodes.map((n) => ({
+          id: n.id,
+          position: n.position,
+          ...(n.style?.width !== undefined || n.style?.height !== undefined
+            ? {
+                style: {
+                  ...(n.style.width !== undefined ? { width: n.style.width } : {}),
+                  ...(n.style.height !== undefined ? { height: n.style.height } : {}),
+                },
+              }
+            : {}),
+          data: {
+            label: n.data?.label ?? '',
+            ...(n.data?.shape ? { shape: n.data.shape } : {}),
+            ...(n.data?.color ? { color: n.data.color } : {}),
+          },
+        })),
+        edges: doc.edges.map((e) => ({
+          id: e.id,
+          source: e.source,
+          target: e.target,
+          ...(e.sourceHandle ? { sourceHandle: e.sourceHandle } : {}),
+          ...(e.targetHandle ? { targetHandle: e.targetHandle } : {}),
+          ...(e.data?.label ? { data: { label: e.data.label } } : {}),
+        })),
+      }))
+  },
+})
+
 export const getBySlug = query({
   args: {
     slug: v.string(),
