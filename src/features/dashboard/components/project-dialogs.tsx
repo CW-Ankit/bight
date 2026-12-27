@@ -47,6 +47,8 @@ export function ProjectDialogsComponent({ state }: ProjectDialogsProps) {
   const {
     activeDialog,
     isLoading,
+    createError,
+    setCreateError,
     projectName,
     setProjectName,
     selectedTemplateSlug,
@@ -112,7 +114,10 @@ export function ProjectDialogsComponent({ state }: ProjectDialogsProps) {
               </label>
               <Input
                 value={projectName}
-                onChange={(e) => setProjectName(e.target.value)}
+                onChange={(e) => {
+                  setProjectName(e.target.value)
+                  if (createError) setCreateError(null)
+                }}
                 placeholder={selectedTemplate ? selectedTemplate.name : 'e.g. Realtime Chat Engine'}
                 autoFocus
                 onKeyDown={(e) => {
@@ -185,6 +190,14 @@ export function ProjectDialogsComponent({ state }: ProjectDialogsProps) {
               </GhostScrollArea>
             </div>
           </div>
+          {createError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-state-error/30 bg-state-error/10 px-3 py-2 text-xs text-state-error leading-relaxed"
+            >
+              {createError}
+            </div>
+          )}
           <DialogFooter>
             <EditorButton
               tone="primary"

@@ -24,6 +24,12 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- [x] Fix Silent Project Creation Errors & Missing `<Toaster />` (`fix/project-create-errors-and-toaster`):
+  - Root cause: `<Toaster />` from `sonner` was never mounted anywhere in `src/app/layout.tsx`, causing all 15 files calling `toast.error`/`toast.success` (including `Project limit reached (X/3 active projects on the Starter plan)` when Starter accounts exceed 3 active projects) to fail completely silently.
+  - Mounted `<Toaster />` globally in `src/app/layout.tsx` styled with Ghost AI's dark theme tokens.
+  - Updated `useProjectActions` (`src/hooks/use-project-actions.ts`) to unwrap `ConvexError` payloads cleanly, expose `createError` / `setCreateError`, and return `Promise<boolean>` from `handleCreateProject`.
+  - Added an inline error alert inside the `New project` dialog (`src/features/dashboard/components/project-dialogs.tsx`) and kept `StarterTemplatesModal` (`src/features/dashboard/components/templates-modal.tsx`, `src/features/dashboard/components/editor-layout.tsx`) open on failed creation (`result === false`).
+
 - [x] Template Library Refresh & Frame/Edge Preview Upgrade (`feat/refresh-templates`):
   - Extended `convex/lib/templateValidators.ts`, `convex/lib/canvasSnapshot.ts`, `convex/templates.ts` (`listPreviewSummaries`), `src/lib/templates.ts`, and `scripts/upload-templates.mjs` to support `frame` containers (`frameNode`, `zIndex: -10`), top-level `width`/`height`, `fillStyle`, `borderStyle`, `roughness`, `roundness`, `strokeWidth`, `fontSize`, `textAlign`, `seed`, `locked`, and edge `lineStyle`, `lineType`, `arrowType`, `strokeColor`, `strokeWidth`, and `animated`.
   - Updated `findOverlappingNodes` (`src/lib/templates.ts`) and `scripts/upload-templates.mjs` so frames can enclose foreground nodes while still enforcing zero foreground-to-foreground and frame-to-frame overlaps.
