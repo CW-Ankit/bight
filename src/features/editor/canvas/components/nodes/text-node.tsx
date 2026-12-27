@@ -23,6 +23,7 @@ function TextNodeComponent({ id, data, selected }: NodeProps<CanvasNode>) {
   const { setNodes } = useReactFlow<CanvasNode>()
   const isReadOnly = useEditorRoomReadOnly()
   const [text, setText] = useState(data.label || '')
+  const [wasEditing, setWasEditing] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const fontSize: FontSize = data.fontSize || 'md'
@@ -36,9 +37,12 @@ function TextNodeComponent({ id, data, selected }: NodeProps<CanvasNode>) {
       : 'var(--text-primary)'
   const textColor = data.strokeColor || paletteText || 'var(--text-primary)'
 
-  useEffect(() => {
-    setText(data.label || '')
-  }, [data.label])
+  if (isEditing !== wasEditing) {
+    setWasEditing(isEditing)
+    if (isEditing) {
+      setText(data.label || '')
+    }
+  }
 
   useEffect(() => {
     if (isEditing && textareaRef.current) {
@@ -127,7 +131,7 @@ function TextNodeComponent({ id, data, selected }: NodeProps<CanvasNode>) {
           )}
           style={{ color: textColor }}
         >
-          {text || <span className="opacity-30 italic text-text-muted">Text</span>}
+          {data.label || <span className="opacity-30 italic text-text-muted">Text</span>}
         </span>
       )}
     </div>

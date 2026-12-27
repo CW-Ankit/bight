@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useMutation } from 'convex/react'
 import { useUser } from '@clerk/nextjs'
 import { Check, Loader2, Sparkles } from 'lucide-react'
@@ -51,16 +51,19 @@ export function WaitlistDialog({
   const [note, setNote] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submittedState, setSubmittedState] = useState<'idle' | 'new' | 'updated'>('idle')
+  const [prevOpen, setPrevOpen] = useState(open)
 
-  useEffect(() => {
-    if (!open) return
-    setPlanInterest(defaultPlan)
-    setSubmittedState('idle')
-    const userEmail = user?.primaryEmailAddress?.emailAddress
-    if (userEmail) {
-      setEmail((prev) => prev || userEmail)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setPlanInterest(defaultPlan)
+      setSubmittedState('idle')
+      const userEmail = user?.primaryEmailAddress?.emailAddress
+      if (userEmail && !email) {
+        setEmail(userEmail)
+      }
     }
-  }, [open, defaultPlan, user])
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

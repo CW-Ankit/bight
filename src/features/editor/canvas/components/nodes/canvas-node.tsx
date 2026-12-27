@@ -141,6 +141,7 @@ function CanvasNodeComponent({ id, data, selected, width, height }: NodeProps<Ca
   const { setNodes } = useReactFlow<CanvasNodeType>()
   const isReadOnly = useEditorRoomReadOnly()
   const [text, setText] = useState(data.label)
+  const [wasEditing, setWasEditing] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const shape: NodeShape = data.shape || 'rectangle'
@@ -158,14 +159,17 @@ function CanvasNodeComponent({ id, data, selected, width, height }: NodeProps<Ca
   const [isEditing, setIsEditing] = useNodeLabelEditing({ id, isReadOnly, locked })
   const shiftHeld = useShiftKeyHeld(selected)
 
+  if (isEditing !== wasEditing) {
+    setWasEditing(isEditing)
+    if (isEditing) {
+      setText(data.label)
+    }
+  }
+
   const boxWidth =
     typeof width === 'number' && width > 0 ? width : shape === 'circle' ? 96 : 160
   const boxHeight =
     typeof height === 'number' && height > 0 ? height : shape === 'circle' ? 96 : 76
-
-  useEffect(() => {
-    setText(data.label)
-  }, [data.label])
 
   useEffect(() => {
     if (isEditing && textareaRef.current) {

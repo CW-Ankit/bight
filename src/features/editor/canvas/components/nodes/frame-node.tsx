@@ -25,6 +25,7 @@ function FrameNodeComponent({ id, data, selected, width, height }: NodeProps<Can
   const { setNodes } = useReactFlow<CanvasNode>()
   const isReadOnly = useEditorRoomReadOnly()
   const [label, setLabel] = useState<string>(data.label || 'Frame')
+  const [wasEditing, setWasEditing] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const color = NODE_COLORS[data.color] || NODE_COLORS.teal
@@ -39,12 +40,15 @@ function FrameNodeComponent({ id, data, selected, width, height }: NodeProps<Can
   const [isEditing, setIsEditing] = useNodeLabelEditing({ id, isReadOnly, locked })
   const shiftHeld = useShiftKeyHeld(selected)
 
+  if (isEditing !== wasEditing) {
+    setWasEditing(isEditing)
+    if (isEditing) {
+      setLabel(data.label || 'Frame')
+    }
+  }
+
   const boxWidth = typeof width === 'number' && width > 0 ? width : 420
   const boxHeight = typeof height === 'number' && height > 0 ? height : 280
-
-  useEffect(() => {
-    setLabel(data.label || 'Frame')
-  }, [data.label])
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -136,7 +140,7 @@ function FrameNodeComponent({ id, data, selected, width, height }: NodeProps<Can
             className={cn('font-mono font-medium tracking-tight select-none', LABEL_SIZE[fontSize])}
             style={{ color: color.text }}
           >
-            {label}
+            {data.label || 'Frame'}
           </span>
         )}
       </div>

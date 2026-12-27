@@ -58,11 +58,13 @@ export function ShareDialog({
   const [isFetching, setIsFetching] = useState(false)
   const [copied, setCopied] = useState(false)
   const [isPublic, setIsPublic] = useState(initialPublicAccess === 'VIEW_ONLY')
+  const [prevInitialPublicAccess, setPrevInitialPublicAccess] = useState(initialPublicAccess)
   const [isUpdatingAccess, setIsUpdatingAccess] = useState(false)
 
-  useEffect(() => {
+  if (initialPublicAccess !== prevInitialPublicAccess) {
+    setPrevInitialPublicAccess(initialPublicAccess)
     setIsPublic(initialPublicAccess === 'VIEW_ONLY')
-  }, [initialPublicAccess])
+  }
 
   const fetchCollaborators = React.useCallback(async () => {
     // The collaborators endpoint is owner/manage-only; view-only users get a
@@ -83,9 +85,11 @@ export function ShareDialog({
   }, [projectId, isOwner])
 
   useEffect(() => {
-    if (open && isOwner) {
-      fetchCollaborators()
-    }
+    if (!open || !isOwner) return
+    const timer = window.setTimeout(() => {
+      void fetchCollaborators()
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [open, isOwner, fetchCollaborators])
 
   async function handleTogglePublicAccess(checked: boolean) {

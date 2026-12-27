@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useMutation } from 'convex/react'
 import { useUser } from '@clerk/nextjs'
 import { Bug, Check, Lightbulb, Loader2, MessageSquare } from 'lucide-react'
@@ -45,16 +45,19 @@ export function FeedbackDialog({
   const [email, setEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [prevOpen, setPrevOpen] = useState(open)
 
-  useEffect(() => {
-    if (!open) return
-    setCategory(defaultCategory)
-    setSubmitted(false)
-    const userEmail = user?.primaryEmailAddress?.emailAddress
-    if (userEmail) {
-      setEmail((prev) => prev || userEmail)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setCategory(defaultCategory)
+      setSubmitted(false)
+      const userEmail = user?.primaryEmailAddress?.emailAddress
+      if (userEmail && !email) {
+        setEmail(userEmail)
+      }
     }
-  }, [open, defaultCategory, user])
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

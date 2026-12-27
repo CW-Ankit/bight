@@ -77,7 +77,23 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
   const reduce = useReducedMotion();
   const [autoSettled, setAutoSettled] = useState(false);
   const [open, setOpen] = useState(true);
+  const [prevWorkingProp, setPrevWorkingProp] = useState(working);
+  if (working !== prevWorkingProp) {
+    setPrevWorkingProp(working);
+    if (working) setAutoSettled(false);
+  }
   const isWorking = working && !autoSettled;
+  const [prevIsWorkingState, setPrevIsWorkingState] = useState(isWorking);
+  const [announce, setAnnounce] = useState(label);
+  if (isWorking !== prevIsWorkingState) {
+    setPrevIsWorkingState(isWorking);
+    if (isWorking) {
+      setOpen(true);
+      setAnnounce(label);
+    } else if (collapseOnSettle) {
+      setOpen(false);
+    }
+  }
   const doneText = doneLabel || (showTimer ? 'Thought for' : 'Done thinking');
   const hasTrace = steps.length > 0;
   const depth = reduce ? Math.min(breathDepth, 0.2) : breathDepth;
@@ -94,19 +110,10 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
   const dsRef = useRef(0);
   const prevWorking = useRef(isWorking);
   const latest = useRef<{ onSettle?: (seconds: number) => void }>({});
-  const [announce, setAnnounce] = useState(label);
 
   useEffect(() => {
     latest.current = { onSettle };
   });
-
-  useEffect(() => {
-    if (working) setAutoSettled(false);
-  }, [working]);
-  useEffect(() => {
-    if (isWorking) setOpen(true);
-    else if (collapseOnSettle) setOpen(false);
-  }, [isWorking, collapseOnSettle]);
 
   useEffect(() => {
     const glyphEl = glyphRef.current;
@@ -189,12 +196,13 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
   }, [isWorking, label, doneText, fontSize, showTimer]);
 
   useEffect(() => {
-    if (isWorking) {
-      setAnnounce(label);
-      return;
+    if (!isWorking) {
+      const msg = showTimer ? `${doneText} ${spoken(dsRef.current)}` : doneText;
+      const timer = window.setTimeout(() => setAnnounce(msg), 0);
+      latest.current.onSettle?.(dsRef.current / 10);
+      return () => window.clearTimeout(timer);
     }
-    setAnnounce(showTimer ? `${doneText} ${spoken(dsRef.current)}` : doneText);
-    latest.current.onSettle?.(dsRef.current / 10);
+    return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isWorking]);
 

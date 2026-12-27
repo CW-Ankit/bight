@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
 export type GridStyle = 'dots' | 'lines' | 'crosses' | 'none'
 export type CanvasTheme = 'obsidian' | 'blueprint' | 'midnight'
@@ -144,83 +144,89 @@ function sanitizeStoredSettings(parsed: unknown): AppSettings {
   return next
 }
 
+let cachedRawSettings: string | null | undefined = undefined
+let cachedSettingsSnapshot: AppSettings = DEFAULT_APP_SETTINGS
+
 export function getStoredSettings(): AppSettings {
   if (typeof window === 'undefined') return DEFAULT_APP_SETTINGS
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY)
-    if (!raw) return DEFAULT_APP_SETTINGS
-    return sanitizeStoredSettings(JSON.parse(raw))
+    if (raw === cachedRawSettings) return cachedSettingsSnapshot
+    cachedRawSettings = raw
+    cachedSettingsSnapshot = raw ? sanitizeStoredSettings(JSON.parse(raw)) : DEFAULT_APP_SETTINGS
+    return cachedSettingsSnapshot
   } catch {
+    cachedRawSettings = undefined
+    cachedSettingsSnapshot = DEFAULT_APP_SETTINGS
     return DEFAULT_APP_SETTINGS
   }
 }
 
+function getServerSettingsSnapshot(): AppSettings {
+  return DEFAULT_APP_SETTINGS
+}
+
+function subscribeToSettings(onStoreChange: () => void): () => void {
+  const handleChange = (event: Event) => {
+    if (event.type === 'storage') {
+      const storageEvent = event as StorageEvent
+      if (storageEvent.key && storageEvent.key !== SETTINGS_STORAGE_KEY) return
+    }
+    // Invalidate cache on any external/internal write before notifying React.
+    cachedRawSettings = undefined
+    onStoreChange()
+  }
+
+  window.addEventListener('storage', handleChange)
+  window.addEventListener(SETTINGS_CHANGE_EVENT, handleChange)
+  return () => {
+    window.removeEventListener('storage', handleChange)
+    window.removeEventListener(SETTINGS_CHANGE_EVENT, handleChange)
+  }
+}
+
+function writeStoredSettings(next: AppSettings): void {
+  try {
+    const serialized = JSON.stringify(next)
+    localStorage.setItem(SETTINGS_STORAGE_KEY, serialized)
+    cachedRawSettings = serialized
+    cachedSettingsSnapshot = next
+    window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT, { detail: next }))
+  } catch (err) {
+    console.error('Failed to save settings:', err)
+  }
+}
+
 export function useAppSettings() {
-  const [settings, setSettingsState] = useState<AppSettings>(DEFAULT_APP_SETTINGS)
-
-  useEffect(() => {
-    setSettingsState(getStoredSettings())
-
-    const handleStorage = (event: StorageEvent | CustomEvent<AppSettings>) => {
-      if ('detail' in event && event.detail) {
-        setSettingsState(event.detail)
-      } else if ('key' in event && event.key === SETTINGS_STORAGE_KEY) {
-        setSettingsState(getStoredSettings())
-      }
-    }
-
-    window.addEventListener('storage', handleStorage as EventListener)
-    window.addEventListener(SETTINGS_CHANGE_EVENT, handleStorage as EventListener)
-
-    return () => {
-      window.removeEventListener('storage', handleStorage as EventListener)
-      window.removeEventListener(SETTINGS_CHANGE_EVENT, handleStorage as EventListener)
-    }
-  }, [])
+  const settings = useSyncExternalStore(
+    subscribeToSettings,
+    getStoredSettings,
+    getServerSettingsSnapshot
+  )
 
   const updateSetting = useCallback(
     <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
-      setSettingsState((prev) => {
-        const next = { ...prev, [key]: value }
-        if (key === 'exportScale') {
-          next.highDpiExport = (value as number) >= 2
-        }
-        try {
-          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next))
-          window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT, { detail: next }))
-        } catch (err) {
-          console.error('Failed to save settings:', err)
-        }
-        return next
-      })
+      const prev = getStoredSettings()
+      const next = { ...prev, [key]: value }
+      if (key === 'exportScale') {
+        next.highDpiExport = (value as number) >= 2
+      }
+      writeStoredSettings(next)
     },
     []
   )
 
   const batchUpdateSettings = useCallback((updates: Partial<AppSettings>) => {
-    setSettingsState((prev) => {
-      const next = { ...prev, ...updates }
-      if (updates.exportScale !== undefined) {
-        next.highDpiExport = updates.exportScale >= 2
-      }
-      try {
-        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next))
-        window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT, { detail: next }))
-      } catch (err) {
-        console.error('Failed to batch save settings:', err)
-      }
-      return next
-    })
+    const prev = getStoredSettings()
+    const next = { ...prev, ...updates }
+    if (updates.exportScale !== undefined) {
+      next.highDpiExport = updates.exportScale >= 2
+    }
+    writeStoredSettings(next)
   }, [])
 
   const resetSettings = useCallback(() => {
-    setSettingsState(DEFAULT_APP_SETTINGS)
-    try {
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_APP_SETTINGS))
-      window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT, { detail: DEFAULT_APP_SETTINGS }))
-    } catch (err) {
-      console.error('Failed to reset settings:', err)
-    }
+    writeStoredSettings(DEFAULT_APP_SETTINGS)
   }, [])
 
   const clearLocalCache = useCallback(() => {

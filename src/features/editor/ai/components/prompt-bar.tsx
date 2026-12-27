@@ -330,7 +330,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
       void glow.offsetHeight;
       glow.style.transition = '';
     }
-  }, [open, cursor, list]);
+  }, [open, cursor, list.length]);
   useEffect(() => {
     if (!open) lastOpen.current = null;
   }, [open]);
