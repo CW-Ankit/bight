@@ -13,6 +13,9 @@ export const templateNodeValidator = v.object({
     x: v.number(),
     y: v.number(),
   }),
+  zIndex: v.optional(v.number()),
+  width: v.optional(v.number()),
+  height: v.optional(v.number()),
   data: v.object({
     label: v.string(),
     shape: v.string(),
@@ -20,8 +23,14 @@ export const templateNodeValidator = v.object({
     fontSize: v.optional(v.string()),
     textAlign: v.optional(v.string()),
     borderStyle: v.optional(v.string()),
+    fillStyle: v.optional(v.string()),
+    roughness: v.optional(v.number()),
+    roundness: v.optional(v.string()),
     opacity: v.optional(v.number()),
     strokeColor: v.optional(v.string()),
+    strokeWidth: v.optional(v.number()),
+    seed: v.optional(v.number()),
+    locked: v.optional(v.boolean()),
   }),
   style: v.optional(
     v.object({
@@ -50,6 +59,8 @@ export const templateEdgeValidator = v.object({
       lineType: v.optional(v.string()),
       arrowType: v.optional(v.string()),
       strokeColor: v.optional(v.string()),
+      strokeWidth: v.optional(v.number()),
+      animated: v.optional(v.boolean()),
     })
   ),
 })

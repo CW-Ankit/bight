@@ -1,0 +1,488 @@
+{
+  "slug": "video-transcoding-cdn",
+  "name": "Adaptive Video Streaming",
+  "category": "Media & Streaming",
+  "complexity": "intermediate",
+  "featured": false,
+  "order": 13,
+  "useCase": "Scalable media platform for chunked uploads, parallel FFmpeg HLS/DASH transcoding, thumbnailing, DRM checks, and global CDN playback.",
+  "description": "Asynchronous video ingest and delivery architecture with multipart S3 uploads, job queues, GPU transcoding workers, adaptive manifests, and signed CDN streams.",
+  "tags": [
+    "video",
+    "streaming",
+    "ffmpeg",
+    "cdn",
+    "hls"
+  ],
+  "nodes": [
+    {
+      "id": "f-up",
+      "type": "frameNode",
+      "position": {
+        "x": 21,
+        "y": 12
+      },
+      "zIndex": -10,
+      "width": 243,
+      "height": 436,
+      "style": {
+        "width": 243,
+        "height": 436
+      },
+      "data": {
+        "label": "Upload & Ingest",
+        "shape": "frame",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-proc",
+      "type": "frameNode",
+      "position": {
+        "x": 296,
+        "y": 12
+      },
+      "zIndex": -10,
+      "width": 263,
+      "height": 431,
+      "style": {
+        "width": 263,
+        "height": 431
+      },
+      "data": {
+        "label": "Transcode Pipeline",
+        "shape": "frame",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-del",
+      "type": "frameNode",
+      "position": {
+        "x": 596,
+        "y": 82
+      },
+      "zIndex": -10,
+      "width": 253,
+      "height": 433,
+      "style": {
+        "width": 253,
+        "height": 433
+      },
+      "data": {
+        "label": "Storage & Delivery",
+        "shape": "frame",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "creator",
+      "type": "canvasNode",
+      "position": {
+        "x": 55,
+        "y": 50
+      },
+      "width": 175,
+      "height": 62,
+      "style": {
+        "width": 175,
+        "height": 62
+      },
+      "data": {
+        "label": "Creator Uploader",
+        "shape": "rectangle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "ingest",
+      "type": "canvasNode",
+      "position": {
+        "x": 55,
+        "y": 200
+      },
+      "width": 175,
+      "height": 60,
+      "style": {
+        "width": 175,
+        "height": 60
+      },
+      "data": {
+        "label": "Upload API (Tus)",
+        "shape": "pill",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "raw-s3",
+      "type": "canvasNode",
+      "position": {
+        "x": 55,
+        "y": 350
+      },
+      "width": 175,
+      "height": 70,
+      "style": {
+        "width": 175,
+        "height": 70
+      },
+      "data": {
+        "label": "Raw Video Bucket",
+        "shape": "cylinder",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "queue",
+      "type": "canvasNode",
+      "position": {
+        "x": 330,
+        "y": 50
+      },
+      "width": 195,
+      "height": 62,
+      "style": {
+        "width": 195,
+        "height": 62
+      },
+      "data": {
+        "label": "Transcode Job Queue",
+        "shape": "rectangle",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "ffmpeg",
+      "type": "canvasNode",
+      "position": {
+        "x": 330,
+        "y": 200
+      },
+      "width": 195,
+      "height": 60,
+      "style": {
+        "width": 195,
+        "height": 60
+      },
+      "data": {
+        "label": "FFmpeg Worker Pool",
+        "shape": "pill",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "meta",
+      "type": "canvasNode",
+      "position": {
+        "x": 330,
+        "y": 355
+      },
+      "width": 195,
+      "height": 60,
+      "style": {
+        "width": 195,
+        "height": 60
+      },
+      "data": {
+        "label": "Thumb & Caption AI",
+        "shape": "pill",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "hls-s3",
+      "type": "canvasNode",
+      "position": {
+        "x": 630,
+        "y": 120
+      },
+      "width": 185,
+      "height": 70,
+      "style": {
+        "width": 185,
+        "height": 70
+      },
+      "data": {
+        "label": "HLS / DASH Bucket",
+        "shape": "cylinder",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "cdn",
+      "type": "canvasNode",
+      "position": {
+        "x": 630,
+        "y": 275
+      },
+      "width": 185,
+      "height": 62,
+      "style": {
+        "width": 185,
+        "height": 62
+      },
+      "data": {
+        "label": "Global Video CDN",
+        "shape": "hexagon",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "viewer",
+      "type": "canvasNode",
+      "position": {
+        "x": 630,
+        "y": 425
+      },
+      "width": 185,
+      "height": 62,
+      "style": {
+        "width": 185,
+        "height": 62
+      },
+      "data": {
+        "label": "Web / Mobile Players",
+        "shape": "rectangle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "v1",
+      "source": "creator",
+      "target": "ingest",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Chunked PUT",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "v2",
+      "source": "ingest",
+      "target": "raw-s3",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Multipart Store",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "v3",
+      "source": "raw-s3",
+      "target": "queue",
+      "sourceHandle": "top-source",
+      "targetHandle": "bottom-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Object Event",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "v4",
+      "source": "queue",
+      "target": "ffmpeg",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "ABR Ladder",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "v5",
+      "source": "ffmpeg",
+      "target": "meta",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Audio / Keyframe",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "v6",
+      "source": "ffmpeg",
+      "target": "hls-s3",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Segments + m3u8",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "v7",
+      "source": "meta",
+      "target": "hls-s3",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "VTT & Posters",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "v8",
+      "source": "hls-s3",
+      "target": "cdn",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Origin Pull",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "v9",
+      "source": "cdn",
+      "target": "viewer",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Adaptive Stream",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    }
+  ]
+}

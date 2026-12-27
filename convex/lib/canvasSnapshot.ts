@@ -15,12 +15,15 @@ export const canvasSnapshotNodeValidator = v.object({
   shape: v.string(),
   color: v.string(),
   label: v.optional(v.string()),
+  width: v.optional(v.number()),
+  height: v.optional(v.number()),
 })
 
 export const canvasSnapshotEdgeValidator = v.object({
   source: v.string(),
   target: v.string(),
   label: v.optional(v.string()),
+  lineStyle: v.optional(v.string()),
 })
 
 export const canvasSnapshotValidator = v.object({
@@ -35,12 +38,15 @@ export interface CanvasSnapshotNode {
   shape: string
   color: string
   label?: string
+  width?: number
+  height?: number
 }
 
 export interface CanvasSnapshotEdge {
   source: string
   target: string
   label?: string
+  lineStyle?: string
 }
 
 export interface CanvasSnapshot {
@@ -65,12 +71,34 @@ export function toCanvasSnapshot(nodes: readonly unknown[], edges: readonly unkn
     if (!node || typeof node.id !== 'string' || !node.id) continue
     const pos = asRecord(node.position)
     const data = asRecord(node.data)
+    const style = asRecord(node.style)
     const x = typeof pos?.x === 'number' && Number.isFinite(pos.x) ? pos.x : 0
     const y = typeof pos?.y === 'number' && Number.isFinite(pos.y) ? pos.y : 0
     const shape = typeof data?.shape === 'string' && data.shape ? data.shape : 'rectangle'
     const color = typeof data?.color === 'string' && data.color ? data.color : 'default'
     const label = typeof data?.label === 'string' ? data.label : undefined
-    snapshotNodes.push({ id: node.id, x, y, shape, color, label })
+    const width =
+      typeof node.width === 'number' && Number.isFinite(node.width)
+        ? node.width
+        : typeof style?.width === 'number' && Number.isFinite(style.width)
+          ? style.width
+          : undefined
+    const height =
+      typeof node.height === 'number' && Number.isFinite(node.height)
+        ? node.height
+        : typeof style?.height === 'number' && Number.isFinite(style.height)
+          ? style.height
+          : undefined
+    snapshotNodes.push({
+      id: node.id,
+      x,
+      y,
+      shape,
+      color,
+      ...(label !== undefined ? { label } : {}),
+      ...(width !== undefined ? { width } : {}),
+      ...(height !== undefined ? { height } : {}),
+    })
   }
 
   const snapshotEdges: CanvasSnapshotEdge[] = []
@@ -80,7 +108,13 @@ export function toCanvasSnapshot(nodes: readonly unknown[], edges: readonly unkn
     if (typeof edge.target !== 'string' || !edge.target) continue
     const data = asRecord(edge.data)
     const label = typeof data?.label === 'string' ? data.label : undefined
-    snapshotEdges.push({ source: edge.source, target: edge.target, label })
+    const lineStyle = typeof data?.lineStyle === 'string' ? data.lineStyle : undefined
+    snapshotEdges.push({
+      source: edge.source,
+      target: edge.target,
+      ...(label !== undefined ? { label } : {}),
+      ...(lineStyle !== undefined ? { lineStyle } : {}),
+    })
   }
 
   return { nodes: snapshotNodes, edges: snapshotEdges }

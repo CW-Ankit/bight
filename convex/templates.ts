@@ -103,7 +103,11 @@ export const listPreviewSummaries = query({
         edgeCount: doc.edgeCount,
         nodes: doc.nodes.map((n) => ({
           id: n.id,
+          type: n.type,
           position: n.position,
+          ...(n.zIndex !== undefined ? { zIndex: n.zIndex } : {}),
+          ...(n.width !== undefined ? { width: n.width } : {}),
+          ...(n.height !== undefined ? { height: n.height } : {}),
           ...(n.style?.width !== undefined || n.style?.height !== undefined
             ? {
                 style: {
@@ -116,6 +120,9 @@ export const listPreviewSummaries = query({
             label: n.data?.label ?? '',
             ...(n.data?.shape ? { shape: n.data.shape } : {}),
             ...(n.data?.color ? { color: n.data.color } : {}),
+            ...(n.data?.borderStyle ? { borderStyle: n.data.borderStyle } : {}),
+            ...(n.data?.strokeColor ? { strokeColor: n.data.strokeColor } : {}),
+            ...(n.data?.fontSize ? { fontSize: n.data.fontSize } : {}),
           },
         })),
         edges: doc.edges.map((e) => ({
@@ -124,7 +131,18 @@ export const listPreviewSummaries = query({
           target: e.target,
           ...(e.sourceHandle ? { sourceHandle: e.sourceHandle } : {}),
           ...(e.targetHandle ? { targetHandle: e.targetHandle } : {}),
-          ...(e.data?.label ? { data: { label: e.data.label } } : {}),
+          ...(e.data
+            ? {
+                data: {
+                  ...(e.data.label ? { label: e.data.label } : {}),
+                  ...(e.data.lineStyle ? { lineStyle: e.data.lineStyle } : {}),
+                  ...(e.data.lineType ? { lineType: e.data.lineType } : {}),
+                  ...(e.data.arrowType ? { arrowType: e.data.arrowType } : {}),
+                  ...(e.data.strokeColor ? { strokeColor: e.data.strokeColor } : {}),
+                  ...(e.data.animated ? { animated: e.data.animated } : {}),
+                },
+              }
+            : {}),
         })),
       }))
   },

@@ -1,0 +1,540 @@
+{
+  "slug": "streaming-data-lakehouse",
+  "name": "CDC & Streaming Lakehouse",
+  "category": "Data & Analytics",
+  "complexity": "advanced",
+  "featured": true,
+  "order": 7,
+  "useCase": "Real-time analytics pipeline capturing OLTP database changes into Kafka, transforming via Flink into Iceberg/Delta lakehouse tiers.",
+  "description": "Medallion lakehouse architecture using Debezium CDC, Kafka event streams, Flink stateful processing, Bronze/Silver/Gold object tables, and OLAP serving.",
+  "tags": [
+    "data-engineering",
+    "cdc",
+    "kafka",
+    "lakehouse",
+    "iceberg"
+  ],
+  "nodes": [
+    {
+      "id": "f-src",
+      "type": "frameNode",
+      "position": {
+        "x": 16,
+        "y": 12
+      },
+      "zIndex": -10,
+      "width": 243,
+      "height": 268,
+      "style": {
+        "width": 243,
+        "height": 268
+      },
+      "data": {
+        "label": "Sources",
+        "shape": "frame",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-stream",
+      "type": "frameNode",
+      "position": {
+        "x": 276,
+        "y": 17
+      },
+      "zIndex": -10,
+      "width": 243,
+      "height": 396,
+      "style": {
+        "width": 243,
+        "height": 396
+      },
+      "data": {
+        "label": "Capture & Stream",
+        "shape": "frame",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-lake",
+      "type": "frameNode",
+      "position": {
+        "x": 541,
+        "y": 12
+      },
+      "zIndex": -10,
+      "width": 243,
+      "height": 406,
+      "style": {
+        "width": 243,
+        "height": 406
+      },
+      "data": {
+        "label": "Medallion Lakehouse",
+        "shape": "frame",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-serve",
+      "type": "frameNode",
+      "position": {
+        "x": 801,
+        "y": 82
+      },
+      "zIndex": -10,
+      "width": 248,
+      "height": 278,
+      "style": {
+        "width": 248,
+        "height": 278
+      },
+      "data": {
+        "label": "Serving & BI",
+        "shape": "frame",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "oltp",
+      "type": "canvasNode",
+      "position": {
+        "x": 50,
+        "y": 50
+      },
+      "width": 175,
+      "height": 70,
+      "style": {
+        "width": 175,
+        "height": 70
+      },
+      "data": {
+        "label": "OLTP Postgres",
+        "shape": "cylinder",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "events",
+      "type": "canvasNode",
+      "position": {
+        "x": 50,
+        "y": 190
+      },
+      "width": 175,
+      "height": 62,
+      "style": {
+        "width": 175,
+        "height": 62
+      },
+      "data": {
+        "label": "App Telemetry SDK",
+        "shape": "rectangle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "debezium",
+      "type": "canvasNode",
+      "position": {
+        "x": 310,
+        "y": 55
+      },
+      "width": 175,
+      "height": 60,
+      "style": {
+        "width": 175,
+        "height": 60
+      },
+      "data": {
+        "label": "Debezium CDC",
+        "shape": "pill",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "kafka",
+      "type": "canvasNode",
+      "position": {
+        "x": 310,
+        "y": 190
+      },
+      "width": 175,
+      "height": 62,
+      "style": {
+        "width": 175,
+        "height": 62
+      },
+      "data": {
+        "label": "Kafka / Redpanda",
+        "shape": "rectangle",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "flink",
+      "type": "canvasNode",
+      "position": {
+        "x": 310,
+        "y": 325
+      },
+      "width": 175,
+      "height": 60,
+      "style": {
+        "width": 175,
+        "height": 60
+      },
+      "data": {
+        "label": "Flink Stream Engine",
+        "shape": "pill",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "bronze",
+      "type": "canvasNode",
+      "position": {
+        "x": 575,
+        "y": 50
+      },
+      "width": 175,
+      "height": 68,
+      "style": {
+        "width": 175,
+        "height": 68
+      },
+      "data": {
+        "label": "Bronze (Raw)",
+        "shape": "cylinder",
+        "color": "default",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "silver",
+      "type": "canvasNode",
+      "position": {
+        "x": 575,
+        "y": 188
+      },
+      "width": 175,
+      "height": 68,
+      "style": {
+        "width": 175,
+        "height": 68
+      },
+      "data": {
+        "label": "Silver (Cleaned)",
+        "shape": "cylinder",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "gold",
+      "type": "canvasNode",
+      "position": {
+        "x": 575,
+        "y": 322
+      },
+      "width": 175,
+      "height": 68,
+      "style": {
+        "width": 175,
+        "height": 68
+      },
+      "data": {
+        "label": "Gold (Iceberg)",
+        "shape": "cylinder",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "olap",
+      "type": "canvasNode",
+      "position": {
+        "x": 835,
+        "y": 120
+      },
+      "width": 180,
+      "height": 70,
+      "style": {
+        "width": 180,
+        "height": 70
+      },
+      "data": {
+        "label": "ClickHouse / Trino",
+        "shape": "cylinder",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "bi",
+      "type": "canvasNode",
+      "position": {
+        "x": 835,
+        "y": 270
+      },
+      "width": 180,
+      "height": 62,
+      "style": {
+        "width": 180,
+        "height": 62
+      },
+      "data": {
+        "label": "BI & Feature API",
+        "shape": "rectangle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "d1",
+      "source": "oltp",
+      "target": "debezium",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "WAL Stream",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "d2",
+      "source": "debezium",
+      "target": "kafka",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Change Events",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "d3",
+      "source": "events",
+      "target": "kafka",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Clickstream",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "d4",
+      "source": "kafka",
+      "target": "flink",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Window & Join",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "d5",
+      "source": "kafka",
+      "target": "bronze",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Raw Sink",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "d6",
+      "source": "flink",
+      "target": "silver",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Dedupe / Schema",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "d7",
+      "source": "silver",
+      "target": "gold",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Aggregate",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "d8",
+      "source": "gold",
+      "target": "olap",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Partition Scan",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "d9",
+      "source": "olap",
+      "target": "bi",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Sub-sec SQL",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    }
+  ]
+}

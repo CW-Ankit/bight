@@ -46,16 +46,30 @@ describe('System Design Template Files', () => {
         expect(['starter', 'intermediate', 'advanced']).toContain(template.complexity)
       })
 
-      it('has well-structured nodes and edges with zero isolated nodes', () => {
-        expect(template.nodes.length).toBeGreaterThanOrEqual(8)
+      it('has well-structured layered frames, connected component nodes, and clean edges', () => {
+        const frames = template.nodes.filter((n) => n.data.shape === 'frame')
+        const components = template.nodes.filter(
+          (n) => n.data.shape !== 'frame' && n.data.shape !== 'text' && n.data.shape !== 'freehand'
+        )
+        const frameIds = new Set(frames.map((f) => f.id))
+
+        expect(frames.length).toBeGreaterThanOrEqual(2)
+        for (const frame of frames) {
+          expect(frame.type).toBe('frameNode')
+          expect(frame.zIndex ?? 0).toBeLessThan(0)
+        }
+
+        expect(components.length).toBeGreaterThanOrEqual(8)
         expect(template.edges.length).toBeGreaterThanOrEqual(8)
 
         const connectedIds = new Set<string>()
         for (const edge of template.edges) {
+          expect(frameIds.has(edge.source)).toBe(false)
+          expect(frameIds.has(edge.target)).toBe(false)
           connectedIds.add(edge.source)
           connectedIds.add(edge.target)
         }
-        for (const node of template.nodes) {
+        for (const node of components) {
           expect(connectedIds.has(node.id)).toBe(true)
         }
       })

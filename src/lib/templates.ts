@@ -1,4 +1,5 @@
 import { MarkerType } from '@xyflow/react'
+import { getNodeTypeForShape } from '@/convex/lib/canvasGraph'
 import {
   CanvasEdge,
   CanvasNode,
@@ -135,13 +136,34 @@ export function validateTemplatePayload(raw: unknown, sourceName = 'template'): 
     }
 
     const style = n.style as Record<string, unknown> | undefined
-    const width = typeof style?.width === 'number' ? style.width : undefined
-    const height = typeof style?.height === 'number' ? style.height : undefined
+    const width =
+      typeof n.width === 'number'
+        ? n.width
+        : typeof style?.width === 'number'
+          ? style.width
+          : undefined
+    const height =
+      typeof n.height === 'number'
+        ? n.height
+        : typeof style?.height === 'number'
+          ? style.height
+          : undefined
+    const zIndex =
+      typeof n.zIndex === 'number' && Number.isFinite(n.zIndex)
+        ? n.zIndex
+        : shape === 'frame'
+          ? -10
+          : undefined
+    const nodeType =
+      typeof n.type === 'string' && n.type.trim() ? n.type.trim() : getNodeTypeForShape(shape)
 
     return {
       id,
-      type: typeof n.type === 'string' && n.type.trim() ? n.type : 'canvasNode',
+      type: nodeType,
       position: { x: pos.x, y: pos.y },
+      ...(zIndex !== undefined ? { zIndex } : {}),
+      ...(width ? { width } : {}),
+      ...(height ? { height } : {}),
       data: {
         label: data.label.trim(),
         shape: shape as NodeShape,
@@ -155,8 +177,20 @@ export function validateTemplatePayload(raw: unknown, sourceName = 'template'): 
         ...(typeof data.borderStyle === 'string'
           ? { borderStyle: data.borderStyle as CanvasNode['data']['borderStyle'] }
           : {}),
+        ...(typeof data.fillStyle === 'string'
+          ? { fillStyle: data.fillStyle as CanvasNode['data']['fillStyle'] }
+          : {}),
+        ...(typeof data.roughness === 'number'
+          ? { roughness: data.roughness as CanvasNode['data']['roughness'] }
+          : {}),
+        ...(typeof data.roundness === 'string'
+          ? { roundness: data.roundness as CanvasNode['data']['roundness'] }
+          : {}),
         ...(typeof data.opacity === 'number' ? { opacity: data.opacity } : {}),
         ...(typeof data.strokeColor === 'string' ? { strokeColor: data.strokeColor } : {}),
+        ...(typeof data.strokeWidth === 'number' ? { strokeWidth: data.strokeWidth } : {}),
+        ...(typeof data.seed === 'number' ? { seed: data.seed } : {}),
+        ...(typeof data.locked === 'boolean' ? { locked: data.locked } : {}),
       },
       ...(width && height ? { style: { width, height } } : {}),
     }
@@ -195,10 +229,12 @@ export function validateTemplatePayload(raw: unknown, sourceName = 'template'): 
     }
 
     const data = (e.data && typeof e.data === 'object' ? e.data : {}) as Record<string, unknown>
+    const arrowType = typeof data.arrowType === 'string' ? data.arrowType : undefined
     const markerEndObj =
       e.markerEnd && typeof e.markerEnd === 'object'
         ? (e.markerEnd as Record<string, unknown>)
         : null
+    const omitMarkerEnd = arrowType === 'none' || arrowType === 'open' || arrowType === 'dot'
 
     return {
       id,
@@ -207,17 +243,23 @@ export function validateTemplatePayload(raw: unknown, sourceName = 'template'): 
       sourceHandle,
       targetHandle,
       type: typeof e.type === 'string' && e.type.trim() ? e.type : 'canvasEdge',
-      markerEnd: {
-        type: (typeof markerEndObj?.type === 'string'
-          ? markerEndObj.type
-          : MarkerType.ArrowClosed) as MarkerType,
-      },
+      ...(omitMarkerEnd
+        ? {}
+        : {
+            markerEnd: {
+              type: (typeof markerEndObj?.type === 'string'
+                ? markerEndObj.type
+                : MarkerType.ArrowClosed) as MarkerType,
+            },
+          }),
       data: {
         label: typeof data.label === 'string' ? data.label : '',
         ...(typeof data.lineStyle === 'string' ? { lineStyle: data.lineStyle } : {}),
         ...(typeof data.lineType === 'string' ? { lineType: data.lineType } : {}),
-        ...(typeof data.arrowType === 'string' ? { arrowType: data.arrowType } : {}),
+        ...(arrowType ? { arrowType } : {}),
         ...(typeof data.strokeColor === 'string' ? { strokeColor: data.strokeColor } : {}),
+        ...(typeof data.strokeWidth === 'number' ? { strokeWidth: data.strokeWidth } : {}),
+        ...(typeof data.animated === 'boolean' ? { animated: data.animated } : {}),
       },
     }
   })
@@ -241,27 +283,47 @@ export function validateTemplatePayload(raw: unknown, sourceName = 'template'): 
 }
 
 /**
- * Checks whether any two nodes in a template have overlapping bounding boxes.
- * Returns human-readable collision descriptions when overlap occurs.
+ * Checks whether any two sibling nodes in a template have overlapping bounding boxes.
+ * Frames are allowed to enclose foreground nodes, while non-frame nodes are checked
+ * against each other and frames are checked against other frames.
  */
 export function findOverlappingNodes(nodes: CanvasNode[], minGap = 12): string[] {
   const collisions: string[] = []
-  const boxes = nodes.map((n) => {
-    const w = typeof n.style?.width === 'number' ? n.style.width : 160
-    const h = typeof n.style?.height === 'number' ? n.style.height : 64
-    return {
-      id: n.id,
-      x1: n.position.x,
-      y1: n.position.y,
-      x2: n.position.x + w,
-      y2: n.position.y + h,
-    }
-  })
+  const boxes = nodes
+    .filter((n) => n.data?.shape !== 'freehand')
+    .map((n) => {
+      const shape = n.data?.shape || 'rectangle'
+      const w =
+        typeof n.width === 'number'
+          ? n.width
+          : typeof n.style?.width === 'number'
+            ? n.style.width
+            : shape === 'frame'
+              ? 420
+              : 160
+      const h =
+        typeof n.height === 'number'
+          ? n.height
+          : typeof n.style?.height === 'number'
+            ? n.style.height
+            : shape === 'frame'
+              ? 280
+              : 64
+      return {
+        id: n.id,
+        isFrame: shape === 'frame',
+        x1: n.position.x,
+        y1: n.position.y,
+        x2: n.position.x + w,
+        y2: n.position.y + h,
+      }
+    })
 
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i]
       const b = boxes[j]
+      if (a.isFrame !== b.isFrame) continue
       const overlapX = a.x1 < b.x2 + minGap && a.x2 + minGap > b.x1
       const overlapY = a.y1 < b.y2 + minGap && a.y2 + minGap > b.y1
       if (overlapX && overlapY) {

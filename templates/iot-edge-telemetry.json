@@ -1,0 +1,488 @@
+{
+  "slug": "iot-edge-telemetry",
+  "name": "IoT Edge Telemetry & Fleet",
+  "category": "Real-Time",
+  "complexity": "intermediate",
+  "featured": false,
+  "order": 14,
+  "useCase": "Connected device fleet sending MQTT telemetry at scale with anomaly rule routing, time-series storage, digital twin state, and OTA updates.",
+  "description": "High-volume IoT backend featuring edge gateways, mutual-TLS MQTT broker, rules engine, TimescaleDB storage, twin shadow state, and fleet OTA rollouts.",
+  "tags": [
+    "iot",
+    "mqtt",
+    "telemetry",
+    "timeseries",
+    "edge"
+  ],
+  "nodes": [
+    {
+      "id": "f-fleet",
+      "type": "frameNode",
+      "position": {
+        "x": 16,
+        "y": 2
+      },
+      "zIndex": -10,
+      "width": 248,
+      "height": 446,
+      "style": {
+        "width": 248,
+        "height": 446
+      },
+      "data": {
+        "label": "Edge Fleet",
+        "shape": "frame",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-ing",
+      "type": "frameNode",
+      "position": {
+        "x": 296,
+        "y": 82
+      },
+      "zIndex": -10,
+      "width": 263,
+      "height": 441,
+      "style": {
+        "width": 263,
+        "height": 441
+      },
+      "data": {
+        "label": "Broker & Rules",
+        "shape": "frame",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "f-ops",
+      "type": "frameNode",
+      "position": {
+        "x": 596,
+        "y": 77
+      },
+      "zIndex": -10,
+      "width": 258,
+      "height": 443,
+      "style": {
+        "width": 258,
+        "height": 443
+      },
+      "data": {
+        "label": "Time-Series & Console",
+        "shape": "frame",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "dashed",
+        "fontSize": "sm",
+        "strokeWidth": 1.5,
+        "opacity": 100
+      }
+    },
+    {
+      "id": "devices",
+      "type": "canvasNode",
+      "position": {
+        "x": 90,
+        "y": 40
+      },
+      "width": 96,
+      "height": 96,
+      "style": {
+        "width": 96,
+        "height": 96
+      },
+      "data": {
+        "label": "Sensors & Devices",
+        "shape": "circle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "edge-gw",
+      "type": "canvasNode",
+      "position": {
+        "x": 50,
+        "y": 210
+      },
+      "width": 180,
+      "height": 62,
+      "style": {
+        "width": 180,
+        "height": 62
+      },
+      "data": {
+        "label": "Local Edge Gateway",
+        "shape": "hexagon",
+        "color": "teal",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "ota",
+      "type": "canvasNode",
+      "position": {
+        "x": 50,
+        "y": 360
+      },
+      "width": 180,
+      "height": 60,
+      "style": {
+        "width": 180,
+        "height": 60
+      },
+      "data": {
+        "label": "OTA Update Manager",
+        "shape": "pill",
+        "color": "orange",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "broker",
+      "type": "canvasNode",
+      "position": {
+        "x": 330,
+        "y": 120
+      },
+      "width": 195,
+      "height": 62,
+      "style": {
+        "width": 195,
+        "height": 62
+      },
+      "data": {
+        "label": "MQTT / EMQX Broker",
+        "shape": "rectangle",
+        "color": "blue",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "rules",
+      "type": "canvasNode",
+      "position": {
+        "x": 330,
+        "y": 270
+      },
+      "width": 195,
+      "height": 78,
+      "style": {
+        "width": 195,
+        "height": 78
+      },
+      "data": {
+        "label": "Stream Rules Engine",
+        "shape": "diamond",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "sm",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "twin",
+      "type": "canvasNode",
+      "position": {
+        "x": 330,
+        "y": 425
+      },
+      "width": 195,
+      "height": 70,
+      "style": {
+        "width": 195,
+        "height": 70
+      },
+      "data": {
+        "label": "Device Twin Shadow",
+        "shape": "cylinder",
+        "color": "purple",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "tsdb",
+      "type": "canvasNode",
+      "position": {
+        "x": 630,
+        "y": 115
+      },
+      "width": 190,
+      "height": 70,
+      "style": {
+        "width": 190,
+        "height": 70
+      },
+      "data": {
+        "label": "TimescaleDB / Influx",
+        "shape": "cylinder",
+        "color": "green",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "alert",
+      "type": "canvasNode",
+      "position": {
+        "x": 630,
+        "y": 278
+      },
+      "width": 190,
+      "height": 60,
+      "style": {
+        "width": 190,
+        "height": 60
+      },
+      "data": {
+        "label": "Anomaly Alerting",
+        "shape": "pill",
+        "color": "red",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    },
+    {
+      "id": "dash",
+      "type": "canvasNode",
+      "position": {
+        "x": 630,
+        "y": 430
+      },
+      "width": 190,
+      "height": 62,
+      "style": {
+        "width": 190,
+        "height": 62
+      },
+      "data": {
+        "label": "Fleet Console UI",
+        "shape": "rectangle",
+        "color": "pink",
+        "roughness": 0,
+        "fillStyle": "solid",
+        "borderStyle": "solid",
+        "roundness": "round",
+        "fontSize": "md",
+        "textAlign": "center"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "i1",
+      "source": "devices",
+      "target": "edge-gw",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "BLE / LoRa",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "i2",
+      "source": "edge-gw",
+      "target": "broker",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "MQTT / mTLS",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "i3",
+      "source": "ota",
+      "target": "edge-gw",
+      "sourceHandle": "top-source",
+      "targetHandle": "bottom-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Firmware Push",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "i4",
+      "source": "broker",
+      "target": "rules",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Sensor Topic",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5,
+        "animated": true
+      }
+    },
+    {
+      "id": "i5",
+      "source": "rules",
+      "target": "tsdb",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Batch Write",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "i6",
+      "source": "rules",
+      "target": "alert",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Threshold Hit",
+        "lineStyle": "dashed",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "i7",
+      "source": "rules",
+      "target": "twin",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Sync Shadow",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "both",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "i8",
+      "source": "tsdb",
+      "target": "dash",
+      "sourceHandle": "bottom-source",
+      "targetHandle": "top-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Rollups",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "i9",
+      "source": "twin",
+      "target": "dash",
+      "sourceHandle": "right-source",
+      "targetHandle": "left-target",
+      "type": "canvasEdge",
+      "markerEnd": {
+        "type": "arrowclosed"
+      },
+      "data": {
+        "label": "Live State",
+        "lineStyle": "solid",
+        "lineType": "smooth",
+        "arrowType": "arrow",
+        "strokeWidth": 1.5
+      }
+    }
+  ]
+}

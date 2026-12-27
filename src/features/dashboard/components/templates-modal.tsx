@@ -113,8 +113,15 @@ function computeDiagramLayout(nodes: CanvasTemplate['nodes'], padding = 48) {
   const positions = new Map<string, NodeBox>()
 
   nodes.forEach((n) => {
-    const w = (n.style?.width as number) || 160
-    const h = (n.style?.height as number) || 64
+    const isFrame = n.data?.shape === 'frame'
+    const w =
+      typeof n.width === 'number'
+        ? n.width
+        : (n.style?.width as number) || (isFrame ? 420 : 160)
+    const h =
+      typeof n.height === 'number'
+        ? n.height
+        : (n.style?.height as number) || (isFrame ? 280 : 64)
     const x = n.position.x
     const y = n.position.y
 
@@ -157,11 +164,84 @@ interface DiagramSvgProps {
 function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps) {
   const { nodes, edges } = template
   const { viewBox, nodePositions } = useMemo(
-    () => computeDiagramLayout(nodes, detailed ? 64 : 44),
+    () => computeDiagramLayout(nodes, detailed ? 72 : 48),
     [nodes, detailed]
   )
 
   const arrowId = `${svgIdPrefix}-arrow-${template.slug}`
+  const openArrowId = `${svgIdPrefix}-open-${template.slug}`
+  const dotMarkerId = `${svgIdPrefix}-dot-${template.slug}`
+
+  const sortedFrames = useMemo(
+    () =>
+      nodes
+        .filter((n) => n.data?.shape === 'frame')
+        .sort((a, b) => (a.zIndex ?? -10) - (b.zIndex ?? -10)),
+    [nodes]
+  )
+  const foregroundNodes = useMemo(
+    () =>
+      nodes
+        .filter((n) => n.data?.shape !== 'frame' && n.data?.shape !== 'freehand')
+        .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0)),
+    [nodes]
+  )
+
+  const renderFrame = (node: (typeof nodes)[0]) => {
+    const pos = nodePositions.get(node.id)
+    if (!pos) return null
+    const { x, y, w, h } = pos
+    const colorKey = node.data?.color || 'default'
+    const colors = NODE_COLORS[colorKey] || NODE_COLORS.default
+    const rawLabel = node.data?.label || 'Layer'
+    const tabWidth = Math.min(w - 16, Math.max(68, rawLabel.length * 6.8 + 20))
+    const borderStyle = node.data?.borderStyle || 'dashed'
+    const dashArray =
+      borderStyle === 'dotted' ? '2 5' : borderStyle === 'solid' ? undefined : '7 5'
+
+    return (
+      <g key={node.id}>
+        <rect
+          x={x}
+          y={y}
+          width={w}
+          height={h}
+          rx={10}
+          ry={10}
+          fill={`${colors.fill}38`}
+          stroke={colors.stroke}
+          strokeOpacity={0.48}
+          strokeWidth={detailed ? '1.5' : '1.4'}
+          strokeDasharray={dashArray}
+        />
+        {detailed && (
+          <g>
+            <rect
+              x={x}
+              y={y - 21}
+              width={tabWidth}
+              height={21}
+              rx={5}
+              fill="var(--bg-surface)"
+              stroke={colors.stroke}
+              strokeOpacity={0.42}
+              strokeWidth="1"
+            />
+            <text
+              x={x + 10}
+              y={y - 7}
+              fill={colors.text}
+              fontSize="10.5"
+              fontWeight="600"
+              className="select-none pointer-events-none font-mono"
+            >
+              {rawLabel}
+            </text>
+          </g>
+        )}
+      </g>
+    )
+  }
 
   const renderShape = (node: (typeof nodes)[0]) => {
     const pos = nodePositions.get(node.id)
@@ -175,8 +255,25 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
     const displayLabel =
       rawLabel.length > maxChars ? `${rawLabel.slice(0, maxChars - 1)}…` : rawLabel
     const fontSize = detailed ? '12' : '11'
+    const strokeColor = colors.stroke || 'rgba(229, 229, 229, 0.28)'
 
-    const commonStroke = 'rgba(255, 255, 255, 0.14)'
+    if (shape === 'text') {
+      if (!detailed) return null
+      return (
+        <text
+          key={node.id}
+          x={cx}
+          y={cy + 4}
+          fill={colorKey === 'default' ? 'var(--text-muted)' : colors.text}
+          fontSize="11.5"
+          fontWeight="500"
+          textAnchor="middle"
+          className="select-none pointer-events-none font-sans"
+        >
+          {rawLabel}
+        </text>
+      )
+    }
 
     switch (shape) {
       case 'circle': {
@@ -188,16 +285,9 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
               cy={cy}
               r={r}
               fill={colors.fill}
-              stroke={commonStroke}
-              strokeWidth="1.75"
-            />
-            <circle
-              cx={cx}
-              cy={cy}
-              r={Math.max(r - 2, 1)}
-              fill="none"
-              stroke="rgba(255,255,255,0.08)"
-              strokeWidth="1"
+              stroke={strokeColor}
+              strokeOpacity={0.85}
+              strokeWidth="1.6"
             />
             <text
               x={cx}
@@ -224,17 +314,9 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
               rx={h / 2}
               ry={h / 2}
               fill={colors.fill}
-              stroke={commonStroke}
-              strokeWidth="1.75"
-            />
-            <line
-              x1={x + h * 0.45}
-              y1={y + 1.5}
-              x2={x + w - h * 0.45}
-              y2={y + 1.5}
-              stroke="rgba(255,255,255,0.22)"
-              strokeWidth="1"
-              strokeLinecap="round"
+              stroke={strokeColor}
+              strokeOpacity={0.85}
+              strokeWidth="1.6"
             />
             <text
               x={cx}
@@ -257,8 +339,9 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
             <polygon
               points={points}
               fill={colors.fill}
-              stroke={commonStroke}
-              strokeWidth="1.75"
+              stroke={strokeColor}
+              strokeOpacity={0.85}
+              strokeWidth="1.6"
               strokeLinejoin="round"
             />
             <text
@@ -282,8 +365,9 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
             <path
               d={`M ${x} ${y + ry} A ${w / 2} ${ry} 0 0 0 ${x + w} ${y + ry} v ${h - 2 * ry} A ${w / 2} ${ry} 0 0 1 ${x} ${y + h - ry} Z`}
               fill={colors.fill}
-              stroke={commonStroke}
-              strokeWidth="1.75"
+              stroke={strokeColor}
+              strokeOpacity={0.85}
+              strokeWidth="1.6"
             />
             <ellipse
               cx={cx}
@@ -291,8 +375,9 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
               rx={w / 2}
               ry={ry}
               fill={colors.fill}
-              stroke="rgba(255,255,255,0.22)"
-              strokeWidth="1.5"
+              stroke={strokeColor}
+              strokeOpacity={0.85}
+              strokeWidth="1.4"
             />
             <text
               x={cx}
@@ -316,8 +401,9 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
             <polygon
               points={pts}
               fill={colors.fill}
-              stroke={commonStroke}
-              strokeWidth="1.75"
+              stroke={strokeColor}
+              strokeOpacity={0.85}
+              strokeWidth="1.6"
               strokeLinejoin="round"
             />
             <text
@@ -346,17 +432,9 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
               rx="10"
               ry="10"
               fill={colors.fill}
-              stroke={commonStroke}
-              strokeWidth="1.75"
-            />
-            <line
-              x1={x + 12}
-              y1={y + 1.5}
-              x2={x + w - 12}
-              y2={y + 1.5}
-              stroke="rgba(255,255,255,0.22)"
-              strokeWidth="1"
-              strokeLinecap="round"
+              stroke={strokeColor}
+              strokeOpacity={0.85}
+              strokeWidth="1.6"
             />
             <text
               x={cx}
@@ -381,15 +459,47 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
         <marker
           id={arrowId}
           viewBox="0 0 10 10"
-          refX="7"
+          refX="8"
           refY="5"
           markerWidth="6"
           markerHeight="6"
           orient="auto-start-reverse"
         >
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="rgba(142, 224, 234, 0.72)" />
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="rgba(229, 229, 229, 0.58)" />
+        </marker>
+        <marker
+          id={openArrowId}
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <polyline
+            points="1 1.5, 8.5 5, 1 8.5"
+            fill="none"
+            stroke="rgba(229, 229, 229, 0.58)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </marker>
+        <marker
+          id={dotMarkerId}
+          viewBox="0 0 8 8"
+          refX="4"
+          refY="4"
+          markerWidth="5"
+          markerHeight="5"
+          orient="auto"
+        >
+          <circle cx="4" cy="4" r="2.8" fill="rgba(229, 229, 229, 0.62)" />
         </marker>
       </defs>
+
+      {/* Background frames always render first */}
+      {sortedFrames.map((frame) => renderFrame(frame))}
 
       {edges.map((edge) => {
         const from = nodePositions.get(edge.source)
@@ -402,28 +512,61 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
           edge.sourceHandle ?? undefined,
           edge.targetHandle ?? undefined
         )
-        const edgeLabel = typeof edge.data?.label === 'string' ? edge.data.label : ''
+        const edgeData = (edge.data ?? {}) as Record<string, unknown>
+        const edgeLabel = typeof edgeData.label === 'string' ? edgeData.label : ''
+        const lineStyle = typeof edgeData.lineStyle === 'string' ? edgeData.lineStyle : 'solid'
+        const arrowType = typeof edgeData.arrowType === 'string' ? edgeData.arrowType : 'arrow'
+        const isAnimated = Boolean(edgeData.animated)
+        const dashArray =
+          isAnimated && lineStyle === 'solid'
+            ? '6 4'
+            : lineStyle === 'dashed'
+              ? '6 4'
+              : lineStyle === 'dotted'
+                ? '2 4'
+                : undefined
+        const markerEnd =
+          arrowType === 'none'
+            ? undefined
+            : arrowType === 'open'
+              ? `url(#${openArrowId})`
+              : arrowType === 'dot'
+                ? `url(#${dotMarkerId})`
+                : `url(#${arrowId})`
+        const markerStart = arrowType === 'both' ? `url(#${arrowId})` : undefined
 
         return (
           <g key={edge.id}>
             <path
               d={d}
               fill="none"
-              stroke="rgba(142, 224, 234, 0.34)"
-              strokeWidth={detailed ? '2.2' : '1.8'}
+              stroke="rgba(229, 229, 229, 0.34)"
+              strokeWidth={detailed ? '2' : '1.7'}
+              strokeDasharray={dashArray}
               strokeLinecap="round"
-              markerEnd={`url(#${arrowId})`}
-            />
+              markerEnd={markerEnd}
+              markerStart={markerStart}
+            >
+              {detailed && isAnimated && (
+                <animate
+                  attributeName="stroke-dashoffset"
+                  from="20"
+                  to="0"
+                  dur="0.9s"
+                  repeatCount="indefinite"
+                />
+              )}
+            </path>
             {detailed && edgeLabel && (
               <g transform={`translate(${midX}, ${midY})`}>
                 <rect
-                  x={-Math.min(edgeLabel.length * 3.6 + 10, 72)}
-                  y={-10}
-                  width={Math.min(edgeLabel.length * 7.2 + 20, 144)}
-                  height={20}
-                  rx={6}
+                  x={-Math.min(edgeLabel.length * 3.5 + 8, 72)}
+                  y={-9.5}
+                  width={Math.min(edgeLabel.length * 7 + 16, 144)}
+                  height={19}
+                  rx={5}
                   fill="var(--bg-surface)"
-                  stroke="rgba(91, 168, 220, 0.25)"
+                  stroke="rgba(255, 255, 255, 0.14)"
                   strokeWidth="1"
                 />
                 <text
@@ -435,7 +578,7 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
                   textAnchor="middle"
                   className="select-none pointer-events-none font-mono"
                 >
-                  {edgeLabel.length > 18 ? `${edgeLabel.slice(0, 16)}…` : edgeLabel}
+                  {edgeLabel.length > 20 ? `${edgeLabel.slice(0, 18)}…` : edgeLabel}
                 </text>
               </g>
             )}
@@ -443,7 +586,7 @@ function DiagramSvg({ template, detailed = false, svgIdPrefix }: DiagramSvgProps
         )
       })}
 
-      {nodes.map((node) => renderShape(node))}
+      {foregroundNodes.map((node) => renderShape(node))}
     </svg>
   )
 }
@@ -1018,7 +1161,17 @@ export function StarterTemplatesModal({
                           >
                             <span className="text-[11px] text-text-muted">
                               {COMPLEXITY_LABELS[template.complexity] || template.complexity} ·{' '}
-                              <span className="tabular-nums">{template.nodes.length}</span> nodes
+                              <span className="tabular-nums">
+                                {
+                                  template.nodes.filter(
+                                    (n) =>
+                                      n.data?.shape !== 'frame' &&
+                                      n.data?.shape !== 'text' &&
+                                      n.data?.shape !== 'freehand'
+                                  ).length
+                                }
+                              </span>{' '}
+                              nodes
                             </span>
                             <div className="flex items-center gap-2">
                               <EditorButton
