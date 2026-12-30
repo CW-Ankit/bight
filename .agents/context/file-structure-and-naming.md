@@ -1,13 +1,13 @@
 # File Structure & Naming Conventions
 
-Canonical repository layout, file naming standards, and architectural boundaries for **Ghost AI**. All new code, refactors, and AI-assisted changes must adhere to this specification.
+Canonical repository layout, file naming standards, and architectural boundaries for **Bight**. All new code, refactors, and AI-assisted changes must adhere to this specification.
 
 ---
 
 ## 1. Repository Layout
 
 ```text
-ghost-ai/
+bight/
 ├── .agents/                       # Agent configuration, skills, & context
 │   ├── context/                   # Project memory, architecture context, & specs
 │   │   ├── feature-specs/         # Feature specifications (NN-name.md / NNN-name.md)
@@ -34,7 +34,7 @@ ghost-ai/
 │   │   └── globals.css            # Tailwind & design tokens
 │   ├── components/                # App-wide, domain-agnostic UI ONLY
 │   │   ├── ui/                    # Design-system primitives (shadcn/ui, buttons, dialogs)
-│   │   ├── illustrations/         # Brand & Ghost SVG components
+│   │   ├── illustrations/         # Brand & Bight geometric arc SVG components
 │   │   └── layouts/               # Shared structural chrome (when shared across features)
 │   ├── config/                    # App configuration & validated env (optional/planned)
 │   ├── features/                  # Domain-driven vertical slices (see Section 2)
@@ -92,7 +92,7 @@ All filenames outside `convex/` use **`kebab-case`** to avoid case-sensitivity b
 
 | Category | Pattern | Examples |
 | :--- | :--- | :--- |
-| **React Components** | `kebab-case.tsx` | `canvas-node.tsx`, `ai-sidebar.tsx`, `ghost-user-button.tsx` |
+| **React Components** | `kebab-case.tsx` | `canvas-node.tsx`, `ai-sidebar.tsx`, `user-button.tsx` |
 | **React Hooks** | `use-[name].ts` | `use-canvas-autosave.ts`, `use-keyboard-shortcuts.ts` |
 | **Contexts & Providers** | `[name]-context.tsx` / `[name]-provider.tsx` | `canvas-context.tsx`, `convex-client-provider.tsx` |
 | **Server-Only Modules** | `[name].server.ts` (or inside `lib/server/`) | `api-auth.server.ts`, `project-access.server.ts` |

@@ -16,7 +16,7 @@ Run this checklist before announcing the public beta after pushing Convex functi
 - [ ] **Waitlist (signed out)**: Open `/#pricing`, click **Join Pro waitlist**, submit email -> confirm success state and row appears in Convex `waitlist` table. Re-submit same email with `team` -> confirm deduplication (`alreadyJoined: true`).
 - [ ] **Waitlist (signed in)**: Open AI sidebar usage ring -> click **Join waitlist**; trigger Trash confirm modal -> click **join the waitlist** (confirm dialog stays visible cleanly without unmounting in workspace shell).
 - [ ] **Legal pages**: Open `/privacy` and `/terms` while signed out (no redirect to `/sign-in`). Confirm links work from landing footer and `/sign-in`.
-- [ ] **Beta feedback**: Submit bug report from `GhostUserButton` -> **Send feedback**, and from landing footer -> confirm rows appear in Convex `feedback`.
+- [ ] **Beta feedback**: Submit bug report from `BightUserButton` -> **Send feedback**, and from landing footer -> confirm rows appear in Convex `feedback`.
 - [ ] **Starter chat-history teaser**: On a Starter account, verify the subtle `Chat history is session-only on Starter. Pro waitlist` line appears above the AI Architect prompt bar and opens the waitlist modal.
 - [ ] **Sentry smoke test**: Trigger a test error with `NEXT_PUBLIC_SENTRY_DSN` set and confirm an event arrives in Sentry.
 
