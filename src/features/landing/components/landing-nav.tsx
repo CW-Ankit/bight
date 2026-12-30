@@ -106,7 +106,7 @@ export function LandingNav({ initialSignedIn = false }: LandingNavProps) {
       <div className="pointer-events-auto flex w-full max-w-full items-center justify-center sm:w-auto">
         <PillNav
           logo={<Logo size={20} className="text-accent-primary-text" />}
-          logoAlt="Ghost AI"
+          logoAlt="Bight"
           logoHref="#hero"
           onLogoClick={() => lockActiveHref('#hero')}
           items={NAV_ITEMS}

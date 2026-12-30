@@ -284,7 +284,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({
 
       if (targetEl && targetEl === lastTargetElement) return
 
-      // Ghost AI is dark-only; avoid per-mousemove getComputedStyle ancestor walks
+      // Bight is dark-only; avoid per-mousemove getComputedStyle ancestor walks
       // unless an element explicitly opts into light tone via data-cursor-tone="light".
       const isLightSurface = Boolean(
         targetEl && typeof targetEl.closest === 'function' && targetEl.closest('[data-cursor-tone="light"]')
@@ -684,7 +684,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({
         style={{ zIndex }}
       >
         <svg viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg">
-          {/* 1. Sleek 20px Ghost Pointer (Select / UI) */}
+          {/* 1. Sleek 20px Bight Pointer (Select / UI) */}
           <g className="cc-layer cc-pointer">
             <g transform="translate(-2.2, -0.4) scale(0.088)">
               <path d={POINTER_PATH} className="cc-shape" strokeWidth={13.5} />

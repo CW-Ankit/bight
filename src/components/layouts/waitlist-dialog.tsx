@@ -114,7 +114,7 @@ export function WaitlistDialog({
           </div>
           <DialogDescription className="text-xs text-text-muted leading-relaxed">
             {description ??
-              'Ghost AI is in free public beta. Paid plans with persistent AI chat history, version history, and higher limits are next.'}
+              'Bight is in free public beta. Paid plans with persistent AI chat history, version history, and higher limits are next.'}
           </DialogDescription>
         </DialogHeader>
 

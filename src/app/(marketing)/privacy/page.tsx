@@ -4,8 +4,8 @@ import { ArrowLeft } from 'lucide-react'
 import { Logo } from '@/components/ui/logo'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — Ghost AI',
-  description: 'How Ghost AI collects, uses, and protects your data during the public beta.',
+  title: 'Privacy Policy — Bight',
+  description: 'How Bight collects, uses, and protects your data during the public beta.',
 }
 
 const UPDATED_DATE = 'December 23, 2026'
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
               className="inline-flex items-center gap-2 text-text-primary hover:opacity-90 transition-opacity"
             >
               <Logo size={22} className="text-accent-primary-text" />
-              <span className="font-heading text-base font-bold tracking-tight">Ghost AI</span>
+              <span className="font-heading text-base font-bold tracking-tight">Bight</span>
             </Link>
             <Link
               href="/"
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
               1. Information we collect
             </h2>
             <p>
-              When you sign in to Ghost AI, our authentication provider (Clerk) supplies your
+              When you sign in to Bight, our authentication provider (Clerk) supplies your
               account identifier, email address, display name, profile image, and optional
               organization membership. We also store the projects, canvas snapshots, generated
               technical specifications, collaborator emails, waitlist entries, and feedback messages
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
             <h2 className="font-heading text-lg font-semibold text-text-primary">
               3. Infrastructure &amp; subprocessors
             </h2>
-            <p>Ghost AI relies on the following services to run the workspace:</p>
+            <p>Bight relies on the following services to run the workspace:</p>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>
                 <span className="font-medium text-text-primary">Clerk</span> — authentication,
@@ -138,7 +138,7 @@ export default function PrivacyPage() {
             Terms of Service
           </Link>
           <Link href="/" className="hover:text-text-primary transition-colors">
-            Ghost AI Home
+            Bight Home
           </Link>
         </footer>
       </div>

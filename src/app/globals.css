@@ -163,7 +163,7 @@
     font-family: var(--font-mono);
   }
 
-  /* Custom scrollbar matching GhostScrollArea.
+  /* Custom scrollbar matching BightScrollArea.
      Scope scrollbar-width/color to browsers without ::-webkit-scrollbar so
      Chromium 121+ renders the custom rounded thumb instead of native fallback. */
   @supports not selector(::-webkit-scrollbar) {
@@ -239,13 +239,13 @@
   }
 
   /* Reveal connection ports across unlocked nodes during arrow connection or reconnection */
-  [data-canvas-surface='true'][data-connecting='true'] .ghost-node-handle {
+  [data-canvas-surface='true'][data-connecting='true'] .bight-node-handle {
     opacity: 1 !important;
     pointer-events: auto !important;
   }
 
   /* Reveal source ports on node hover in arrow mode without re-rendering every node */
-  [data-canvas-surface='true'][data-canvas-tool='arrow'] .group:hover .ghost-node-handle-arrow {
+  [data-canvas-surface='true'][data-canvas-tool='arrow'] .group:hover .bight-node-handle-arrow {
     opacity: 1;
     pointer-events: auto;
   }
@@ -264,7 +264,7 @@
     outline: none;
   }
 
-  .ghost-lb-popover {
+  .bight-lb-popover {
     --lb-background: var(--bg-surface);
     --lb-foreground: var(--text-primary);
     --lb-accent: var(--accent-primary);
