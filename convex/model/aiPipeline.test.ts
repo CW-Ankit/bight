@@ -57,7 +57,7 @@ const TEST_ACTIVE_MODELS: CloudflareModelSpec[] = [
   },
 ]
 
-describe('Ghost AI Pipeline & Model Ports', () => {
+describe('Bight Pipeline & Model Ports', () => {
   it('resolves Cloudflare Workers AI models and tier aliases', () => {
     expect(resolveCloudflareModel('@cf/ibm-granite/granite-4.0-h-micro', TEST_ACTIVE_MODELS)).toBe(
       '@cf/ibm-granite/granite-4.0-h-micro'
@@ -73,11 +73,11 @@ describe('Ghost AI Pipeline & Model Ports', () => {
     )
   })
 
-  it('detects Ghost AI fallback HTTP statuses from statusCode or Error messages', () => {
+  it('detects Bight fallback HTTP statuses from statusCode or Error messages', () => {
     const err429 = Object.assign(new Error('Rate limited'), { statusCode: 429 })
     expect(isCloudflareFallbackStatus(err429)).toBe(true)
-    expect(isCloudflareFallbackStatus(new Error('Ghost AI API error (403): forbidden'))).toBe(true)
-    expect(isCloudflareFallbackStatus(new Error('Ghost AI API error (500): server error'))).toBe(
+    expect(isCloudflareFallbackStatus(new Error('Bight API error (403): forbidden'))).toBe(true)
+    expect(isCloudflareFallbackStatus(new Error('Bight API error (500): server error'))).toBe(
       false
     )
   })
@@ -255,7 +255,7 @@ describe('Ghost AI Pipeline & Model Ports', () => {
     const llm: LlmChatPort = {
       complete: vi.fn(async (req) => {
         modelsTried.push(req.model)
-        throw Object.assign(new Error('Ghost AI API error (429): quota'), { statusCode: 429 })
+        throw Object.assign(new Error('Bight API error (429): quota'), { statusCode: 429 })
       }),
     }
 
@@ -274,7 +274,7 @@ describe('Ghost AI Pipeline & Model Ports', () => {
       complete: vi.fn(async (req) => {
         modelsTried.push(req.model)
         if (req.model !== DEFAULT_FAST_CF_MODEL) {
-          throw Object.assign(new Error('Ghost AI API error (404): retired'), {
+          throw Object.assign(new Error('Bight API error (404): retired'), {
             statusCode: 404,
           })
         }

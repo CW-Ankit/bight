@@ -17,7 +17,7 @@ import {
 /**
  * Ultra-compact system prompt (~1260 chars) for Cloudflare Workers AI Architect with Canvas Tools.
  */
-export const ARCHITECT_SYSTEM_PROMPT = `You are Ghost AI, a senior system architect operating a live canvas via tools.
+export const ARCHITECT_SYSTEM_PROMPT = `You are Bight, a senior system architect operating a live canvas via tools.
 SHAPES: rectangle(service), diamond(gateway/router), circle(event/client), pill(worker/microservice), cylinder(db/cache), hexagon(external/3p), frame(VPC/tier container via encloseIds), text(header/note).
 COLORS: default, blue(API), purple(AI/compute), orange(queue/events), red(alerts/cache), pink(UI), green(DB/storage), teal(infra).
 NODE STYLE: fillStyle=solid|hachure|cross-hatch|none, roughness=0|1|2, roundness=sharp|round, borderStyle=solid|dashed|dotted|none, opacity=10-100, layer=front|back.
@@ -33,7 +33,7 @@ RULES:
 /**
  * Ultra-compact system prompt (~715 chars) for Cloudflare Workers AI Technical Spec generation.
  */
-export const COMPACT_SPEC_SYSTEM_PROMPT = `You are Ghost AI, a principal systems architect. Generate a production-grade Markdown technical specification from the architecture graph (including frame boundaries, nodes, and edge protocols).
+export const COMPACT_SPEC_SYSTEM_PROMPT = `You are Bight, a principal systems architect. Generate a production-grade Markdown technical specification from the architecture graph (including frame boundaries, nodes, and edge protocols).
 Include:
 1. Executive Overview (purpose, architecture pattern, tier boundaries)
 2. System Components (Markdown table: Component, Role, Recommended Stack, Scaling)

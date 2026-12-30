@@ -601,7 +601,7 @@ export function extractTopTags(projects: SearchableProject[], limit = 6): string
     .map(([tag]) => tag)
 }
 
-const RECENT_SEARCHES_KEY = 'ghost-ai:recent-searches'
+const RECENT_SEARCHES_KEY = 'bight:recent-searches'
 const MAX_RECENT_SEARCHES = 5
 
 export function getRecentSearches(): string[] {

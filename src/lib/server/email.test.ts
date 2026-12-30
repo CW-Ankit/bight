@@ -37,11 +37,11 @@ describe('email adapter', () => {
         html: '<p>Join us</p>',
       },
       transport,
-      'Ghost AI <test@example.com>'
+      'Bight <test@example.com>'
     )
     expect(ok).toEqual({ sent: true })
     expect(sendMail).toHaveBeenCalledWith({
-      from: 'Ghost AI <test@example.com>',
+      from: 'Bight <test@example.com>',
       to: 'teammate@example.com',
       subject: 'Invite',
       text: 'Join us',
@@ -59,7 +59,7 @@ describe('email adapter', () => {
         html: '<p>Join us</p>',
       },
       failingTransport,
-      'Ghost AI <test@example.com>'
+      'Bight <test@example.com>'
     )
     expect(failed).toEqual({ sent: false, error: 'SMTP auth failed' })
   })
@@ -68,7 +68,7 @@ describe('email adapter', () => {
     const projectEmail = buildProjectInviteEmail({
       projectName: '<script>alert(1)</script>',
       inviterName: 'Alice & Bob',
-      inviteUrl: 'https://ghost.example/editor/room-1',
+      inviteUrl: 'https://bight.example/editor/room-1',
     })
     expect(projectEmail.html).not.toContain('<script>')
     expect(projectEmail.html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
@@ -78,7 +78,7 @@ describe('email adapter', () => {
       orgName: 'Acme <b>Labs</b>',
       inviterName: 'Eve',
       role: 'org:admin',
-      inviteUrl: 'https://ghost.example/invite/tok-1',
+      inviteUrl: 'https://bight.example/invite/tok-1',
     })
     expect(orgEmail.html).not.toContain('<b>Labs</b>')
     expect(orgEmail.html).toContain('Acme &lt;b&gt;Labs&lt;/b&gt;')

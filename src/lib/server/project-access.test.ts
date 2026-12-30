@@ -47,7 +47,7 @@ describe('Clerk claim extraction & identity resolution', () => {
       orgId: null,
       sessionClaims: {
         aud: 'convex',
-        email: 'dev@ghost.ai',
+        email: 'dev@bight.ai',
         o: { id: 'org_v2', rol: 'admin' },
       },
       getToken: vi.fn().mockResolvedValue('convex-jwt-42'),
@@ -57,7 +57,7 @@ describe('Clerk claim extraction & identity resolution', () => {
     expect(identity).toEqual({
       userId: 'user_42',
       token: 'convex-jwt-42',
-      email: 'dev@ghost.ai',
+      email: 'dev@bight.ai',
       orgId: 'org_v2',
     })
   })
