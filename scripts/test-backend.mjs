@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Ghost AI Backend HTTP Test Runner
+ * Bight Backend HTTP Test Runner
  *
  * Usage:
  *   pnpm test:api                    # Auto-mints a temporary Clerk session via CLERK_SECRET_KEY in .env.local
@@ -150,7 +150,7 @@ async function main() {
     return
   }
 
-  console.log(`\nGhost AI Backend Verification against ${BASE_URL}\n${'='.repeat(60)}`)
+  console.log(`\nBight Backend Verification against ${BASE_URL}\n${'='.repeat(60)}`)
 
   // 1. Public & Security Boundary Checks (always run)
   await runCheck('GET /api/health returns 200 or 503 with service flags', async () => {

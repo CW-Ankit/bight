@@ -330,7 +330,7 @@ function buildOfflineArchitecture(
           id: 'llm-provider',
           type: 'canvasNode',
           position: { x: 860, y: 280 },
-          data: { label: 'LLM Engine (Ghost AI)', shape: 'hexagon', color: 'purple' },
+          data: { label: 'LLM Engine (Bight)', shape: 'hexagon', color: 'purple' },
         },
         {
           id: 'cache-svc',
