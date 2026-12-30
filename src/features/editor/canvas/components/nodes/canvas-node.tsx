@@ -135,7 +135,7 @@ function RoughNodeShape({
 }
 
 const HANDLE_BASE_CLASS =
-  'ghost-node-handle !w-3 !h-3 !bg-bg-surface !border-2 !border-accent-primary-text/80 hover:!border-accent-primary-text hover:!bg-accent-primary/35 hover:!scale-125 transition-all duration-150'
+  'bight-node-handle !w-3 !h-3 !bg-bg-surface !border-2 !border-accent-primary-text/80 hover:!border-accent-primary-text hover:!bg-accent-primary/35 hover:!scale-125 transition-all duration-150'
 
 function CanvasNodeComponent({ id, data, selected, width, height }: NodeProps<CanvasNodeType>) {
   const { setNodes } = useReactFlow<CanvasNodeType>()
@@ -213,7 +213,7 @@ function CanvasNodeComponent({ id, data, selected, width, height }: NodeProps<Ca
   const canConnectNode = !isReadOnly && !locked
   const sourceHandleClass = cn(
     HANDLE_BASE_CLASS,
-    canConnectNode && 'ghost-node-handle-arrow',
+    canConnectNode && 'bight-node-handle-arrow',
     'opacity-0 pointer-events-none'
   )
   const legacyTargetHandleClass = '!w-2.5 !h-2.5 !opacity-0 !pointer-events-none'

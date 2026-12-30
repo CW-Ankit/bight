@@ -85,7 +85,7 @@ export function PublicSpecView({
               className="inline-flex items-center gap-2 text-text-primary hover:opacity-90 transition-opacity"
             >
               <Logo size={20} className="text-accent-primary-text" />
-              <span className="font-heading text-sm font-bold tracking-tight">Ghost AI</span>
+              <span className="font-heading text-sm font-bold tracking-tight">Bight</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-1.5">

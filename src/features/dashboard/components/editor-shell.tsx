@@ -50,7 +50,7 @@ export function EditorShell({
   // Sync recipient identity once per browser session per user instead of on every route navigation.
   React.useEffect(() => {
     if (!userId || typeof window === 'undefined') return
-    const sessionKey = `ghost-ai:notifications-synced:${userId}`
+    const sessionKey = `bight:notifications-synced:${userId}`
     try {
       if (window.sessionStorage.getItem(sessionKey) === '1') return
       window.sessionStorage.setItem(sessionKey, '1')

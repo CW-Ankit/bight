@@ -36,7 +36,7 @@ function resolveBaseVisibleColor(strokeColor?: string): string {
 
 function getEdgeMarkerId(kind: EdgeMarkerKind, color: string): string {
   const safeColor = color.replace(/[^a-zA-Z0-9_-]/g, '_')
-  return `ghost-edge-marker-${kind}-${safeColor}`
+  return `bight-edge-marker-${kind}-${safeColor}`
 }
 
 function getEndMarkerKind(arrowType: EdgeArrowType): EdgeMarkerKind | null {

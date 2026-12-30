@@ -12,7 +12,7 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ children, title }: AuthLayoutProps) {
   useEffect(() => {
-    document.title = `${title} | Ghost AI`
+    document.title = `${title} | Bight`
   }, [title])
 
   return (
@@ -25,7 +25,7 @@ export function AuthLayout({ children, title }: AuthLayoutProps) {
           className="inline-flex items-center gap-2.5 text-text-primary hover:opacity-90 transition-opacity"
         >
           <Logo className="text-accent-primary-text" size={30} />
-          <span className="font-heading text-xl font-bold tracking-tighter">GHOST AI</span>
+          <span className="font-heading text-xl font-bold tracking-tighter">BIGHT</span>
         </Link>
 
         <div className="w-full">{children}</div>

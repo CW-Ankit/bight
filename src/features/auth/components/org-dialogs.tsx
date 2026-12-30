@@ -15,19 +15,19 @@ import {
 import { EditorButton } from '@/components/ui/editor-button'
 import {
   extractClerkError,
-  ghostAuthInputClass,
+  bightAuthInputClass,
   slugifyWorkspaceName,
 } from './clerk-shared'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
-interface GhostCreateOrgDialogProps {
+interface BightCreateOrgDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onCreated?: (orgId: string) => void
 }
 
-export function GhostCreateOrgDialog({ open, onOpenChange, onCreated }: GhostCreateOrgDialogProps) {
+export function BightCreateOrgDialog({ open, onOpenChange, onCreated }: BightCreateOrgDialogProps) {
   const router = useRouter()
   const { createOrganization, setActive, isLoaded } = useOrganizationList()
 
@@ -114,7 +114,7 @@ export function GhostCreateOrgDialog({ open, onOpenChange, onCreated }: GhostCre
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="e.g. Core Platform Team"
-              className={ghostAuthInputClass}
+              className={bightAuthInputClass}
             />
           </div>
 
@@ -134,7 +134,7 @@ export function GhostCreateOrgDialog({ open, onOpenChange, onCreated }: GhostCre
                 setSlug(slugifyWorkspaceName(e.target.value))
               }}
               placeholder="core-platform-team"
-              className={cn(ghostAuthInputClass, 'font-mono text-xs')}
+              className={cn(bightAuthInputClass, 'font-mono text-xs')}
             />
           </div>
 

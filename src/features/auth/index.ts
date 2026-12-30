@@ -1,5 +1,5 @@
 export { AuthLayout } from './components/auth-layout'
-export { GhostSignIn, GhostSignUp } from './components/auth-forms'
-export { GhostUserButton } from './components/user-button'
-export { GhostOrgSwitcher } from './components/org-switcher'
+export { BightSignIn, BightSignUp } from './components/auth-forms'
+export { BightUserButton } from './components/user-button'
+export { BightOrgSwitcher } from './components/org-switcher'
 export { InviteAcceptView } from './components/invite-accept-view'

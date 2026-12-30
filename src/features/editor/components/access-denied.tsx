@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { GhostLockedRoom } from '@/components/illustrations'
+import { BightLockedRoom } from '@/components/illustrations'
 import { editorButtonClass } from '@/components/ui/editor-button-styles'
 
 export function AccessDenied() {
@@ -10,7 +10,7 @@ export function AccessDenied() {
     <div className="flex flex-col items-center justify-center min-h-screen bg-base text-center p-6">
       <div className="bg-bg-surface p-8 rounded-3xl max-w-md w-full flex flex-col items-center gap-4 shadow-2xl">
         <div className="select-none mb-1">
-          <GhostLockedRoom size={160} theme="dark" accent="alert" />
+          <BightLockedRoom size={160} theme="dark" accent="alert" />
         </div>
         <h1 className="text-2xl font-semibold text-text-primary">
           Access denied

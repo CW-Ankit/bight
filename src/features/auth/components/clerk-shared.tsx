@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * Normalizes any Clerk v7 error shape (ClerkError, Errors<T>, ClerkAPIResponseError, or Error)
- * into a concise, human-readable message for Ghost AI forms and dialogs.
+ * into a concise, human-readable message for Bight forms and dialogs.
  */
 export function extractClerkError(
   err: unknown,
@@ -77,7 +77,7 @@ export function formatOrgRole(role?: string | null): string {
   return normalized.charAt(0).toUpperCase() + normalized.slice(1).replace(/_/g, ' ')
 }
 
-export interface GhostAvatarProps {
+export interface BightAvatarProps {
   imageUrl?: string | null
   hasImage?: boolean
   name?: string | null
@@ -94,7 +94,7 @@ const AVATAR_SIZE_CLASSES = {
   lg: 'h-10 w-10 text-sm',
 } as const
 
-export function GhostAvatar({
+export function BightAvatar({
   imageUrl,
   hasImage,
   name,
@@ -102,7 +102,7 @@ export function GhostAvatar({
   shape = 'rounded',
   isOrg = false,
   className,
-}: GhostAvatarProps) {
+}: BightAvatarProps) {
   const showImage = Boolean(imageUrl && (hasImage === undefined || hasImage))
   const radiusClass = shape === 'circle' ? 'rounded-full' : 'rounded-xl'
 
@@ -139,15 +139,15 @@ export function GhostAvatar({
   )
 }
 
-export const ghostAuthInputClass =
+export const bightAuthInputClass =
   'w-full rounded-xl bg-bg-base/85 border border-white/[0.09] px-3.5 h-10 text-sm text-text-primary placeholder:text-text-faint outline-none transition-colors focus:border-accent-primary-text/65 focus:ring-2 focus:ring-accent-primary-text/25 disabled:opacity-50'
 
-export type GhostOAuthStrategy =
+export type BightOAuthStrategy =
   'oauth_google' | 'oauth_github' | 'oauth_discord' | 'oauth_apple' | 'oauth_microsoft'
 
 export const OAUTH_PROVIDER_META: Record<
-  GhostOAuthStrategy,
-  { label: string; strategy: GhostOAuthStrategy }
+  BightOAuthStrategy,
+  { label: string; strategy: BightOAuthStrategy }
 > = {
   oauth_google: { label: 'Google', strategy: 'oauth_google' },
   oauth_github: { label: 'GitHub', strategy: 'oauth_github' },
@@ -191,7 +191,7 @@ export function OAuthProviderIcon({ strategy }: { strategy: string }) {
   return <ShieldCheck className="h-4 w-4 shrink-0 text-accent-primary-text" />
 }
 
-const LAST_AUTH_STRATEGY_KEY = 'ghostai:last-auth-strategy'
+const LAST_AUTH_STRATEGY_KEY = 'bight:last-auth-strategy'
 
 export function getSavedAuthStrategy(): string | null {
   if (typeof window === 'undefined') return null

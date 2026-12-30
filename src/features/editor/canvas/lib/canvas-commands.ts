@@ -34,8 +34,8 @@ export interface CanvasStoreAdapter {
   }) => void
 }
 
-const EDIT_NODE_LABEL_EVENT = 'ghost:edit-node-label'
-const EDIT_EDGE_LABEL_EVENT = 'ghost:edit-edge-label'
+const EDIT_NODE_LABEL_EVENT = 'bight:edit-node-label'
+const EDIT_EDGE_LABEL_EVENT = 'bight:edit-edge-label'
 
 export function requestEditNodeLabel(nodeId: string): void {
   if (typeof window === 'undefined') return

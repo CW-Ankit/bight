@@ -79,8 +79,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   compactToolbar: false,
 }
 
-const SETTINGS_STORAGE_KEY = 'ghost_ai_app_settings'
-const SETTINGS_CHANGE_EVENT = 'ghost_ai_settings_change'
+const SETTINGS_STORAGE_KEY = 'bight_app_settings'
+const SETTINGS_CHANGE_EVENT = 'bight_settings_change'
 
 const GRID_STYLES: readonly GridStyle[] = ['dots', 'lines', 'crosses', 'none']
 const CANVAS_THEMES: readonly CanvasTheme[] = ['obsidian', 'blueprint', 'midnight']
@@ -235,7 +235,7 @@ export function useAppSettings() {
       const keysToRemove: string[] = []
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i)
-        if (key && (key.startsWith('ghost_ai_') || key.startsWith('ghost-autosave-'))) {
+        if (key && (key.startsWith('bight_') || key.startsWith('bight-autosave-'))) {
           if (key !== SETTINGS_STORAGE_KEY) {
             keysToRemove.push(key)
           }

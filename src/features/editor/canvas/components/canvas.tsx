@@ -49,7 +49,7 @@ import { PropertiesPanel } from './properties-panel'
 import { ShortcutsDialog } from './shortcuts-dialog'
 import { ContextMenu, ContextMenuState } from './context-menu'
 import { EdgeRoutingProvider } from '@/features/editor/canvas/context/edge-routing-context'
-import { GhostConnecting, GhostEmptyCanvas } from '@/components/illustrations'
+import { BightConnecting, BightEmptyCanvas } from '@/components/illustrations'
 import { useAppSettings } from '@/hooks/use-app-settings'
 import {
   CanvasNode as CanvasNodeType,
@@ -181,7 +181,7 @@ function buildPreviewEdgePath(params: {
   })[0]
 }
 
-function GhostConnectionLine({
+function BightConnectionLine({
   fromX,
   fromY,
   toX,
@@ -216,7 +216,7 @@ function GhostConnectionLine({
     <g pointerEvents="none">
       <defs>
         <marker
-          id="ghost-rf-connection-arrow"
+          id="bight-rf-connection-arrow"
           markerWidth="10"
           markerHeight="7"
           refX="8"
@@ -232,7 +232,7 @@ function GhostConnectionLine({
         stroke={stroke}
         strokeWidth={2}
         strokeDasharray={snapped ? undefined : '5 4'}
-        markerEnd="url(#ghost-rf-connection-arrow)"
+        markerEnd="url(#bight-rf-connection-arrow)"
       />
       <circle
         cx={toX}
@@ -299,11 +299,11 @@ function CanvasInner({ projectId }: { projectId: string }) {
       setIsExporting(true)
     }
     const onDone = () => setIsExporting(false)
-    window.addEventListener('ghost:export-prepare', onPrepare)
-    window.addEventListener('ghost:export-done', onDone)
+    window.addEventListener('bight:export-prepare', onPrepare)
+    window.addEventListener('bight:export-done', onDone)
     return () => {
-      window.removeEventListener('ghost:export-prepare', onPrepare)
-      window.removeEventListener('ghost:export-done', onDone)
+      window.removeEventListener('bight:export-prepare', onPrepare)
+      window.removeEventListener('bight:export-done', onDone)
     }
   }, [getNodes])
 
@@ -1283,7 +1283,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
     return (
       <div className="h-full w-full bg-base flex items-center justify-center text-text-secondary">
         <div className="flex flex-col items-center gap-2 select-none">
-          <GhostConnecting size={140} theme="dark" />
+          <BightConnecting size={140} theme="dark" />
           <p className="text-sm">Loading canvas...</p>
         </div>
       </div>
@@ -1348,7 +1348,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
         connectionRadius={28}
         connectionMode={ConnectionMode.Loose}
         connectionLineType={connectionLineType}
-        connectionLineComponent={GhostConnectionLine}
+        connectionLineComponent={BightConnectionLine}
         onDelete={isReadOnly ? undefined : onDelete}
         onNodeClick={handleNodeClick}
         onEdgeClick={handleEdgeClick}
@@ -1454,11 +1454,11 @@ function CanvasInner({ projectId }: { projectId: string }) {
       {/* Empty canvas hint */}
       {nodes.length === 0 && edges.length === 0 && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6 select-none">
-          <GhostEmptyCanvas size={160} theme="dark" className="mb-2 opacity-90" />
+          <BightEmptyCanvas size={160} theme="dark" className="mb-2 opacity-90" />
           <p className="text-xs font-medium text-text-secondary">
             {isReadOnly
               ? 'Nothing has been mapped on this canvas yet.'
-              : 'Pick a tool below or ask Ghost AI on the right to start mapping.'}
+              : 'Pick a tool below or ask Bight on the right to start mapping.'}
           </p>
         </div>
       )}
@@ -1615,7 +1615,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
             <svg className="pointer-events-none absolute inset-0 w-full h-full z-40 overflow-hidden">
               <defs>
                 <marker
-                  id="ghost-arrow-preview"
+                  id="bight-arrow-preview"
                   markerWidth="10"
                   markerHeight="7"
                   refX="8"
@@ -1631,7 +1631,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
                 stroke={stroke}
                 strokeWidth={2}
                 strokeDasharray={targetNode ? undefined : '5 4'}
-                markerEnd="url(#ghost-arrow-preview)"
+                markerEnd="url(#bight-arrow-preview)"
               />
               <circle cx={sx} cy={sy} r={4.5} fill="var(--bg-surface)" stroke={stroke} strokeWidth={2} />
               <circle

@@ -72,7 +72,7 @@ describe('App Settings and Customizations', () => {
     }
 
     mockStorage.setItem(
-      'ghost_ai_app_settings',
+      'bight_app_settings',
       JSON.stringify({ ...DEFAULT_APP_SETTINGS, ...customSettings })
     )
 
@@ -86,7 +86,7 @@ describe('App Settings and Customizations', () => {
   })
 
   it('recovers gracefully from corrupted localStorage json', () => {
-    mockStorage.setItem('ghost_ai_app_settings', 'INVALID_JSON_CORRUPTED{{{')
+    mockStorage.setItem('bight_app_settings', 'INVALID_JSON_CORRUPTED{{{')
     const stored = getStoredSettings()
     expect(stored).toEqual(DEFAULT_APP_SETTINGS)
   })

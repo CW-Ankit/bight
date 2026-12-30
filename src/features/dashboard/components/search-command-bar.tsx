@@ -7,7 +7,7 @@ import { Command, FileText, LayoutTemplate, Search, Sparkles, X } from 'lucide-r
 import { api } from '@/convex/_generated/api'
 import type { CanvasTemplate } from '@/lib/templates'
 import { CanvasPreview } from './canvas-preview'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
 import { NODE_COLORS, type CanvasEdge, type CanvasNode } from '@/lib/canvas/types'
 import {
   extractTopTags,
@@ -24,7 +24,7 @@ import {
   type SearchableProject,
 } from '@/lib/search/search-engine'
 import { cn } from '@/lib/utils'
-import { GhostEmptySearch } from '@/components/illustrations'
+import { BightEmptySearch } from '@/components/illustrations'
 
 interface SearchCommandBarProps {
   value?: string
@@ -405,7 +405,7 @@ export function SearchCommandBar({
                     ? flatOptions[clampedActiveIndex].id
                     : undefined
                 }
-                aria-label="Search Ghost AI"
+                aria-label="Search Bight"
                 value={query}
                 onFocus={() => setIsOpen(true)}
                 onChange={(e) => {
@@ -450,7 +450,7 @@ export function SearchCommandBar({
             aria-label="Search suggestions and results"
             className="absolute left-1/2 -translate-x-1/2 w-[max(100%,min(92vw,600px))] max-w-[calc(100vw-1.5rem)] top-[calc(100%+8px)] rounded-2xl bg-shell/95 backdrop-blur-2xl shadow-[0_28px_70px_-12px_rgba(0,0,0,0.92)] overflow-hidden max-h-[min(74vh,640px)] flex flex-col animate-in fade-in slide-in-from-top-1 duration-150"
           >
-            <GhostScrollArea
+            <BightScrollArea
               orientation="vertical"
               className="flex-1 min-h-0"
               viewportClassName="max-h-[min(74vh,640px)] p-4"
@@ -477,7 +477,7 @@ export function SearchCommandBar({
               </>
             ) : flatOptions.length === 0 ? (
               <div className="py-6 flex flex-col items-center justify-center text-center space-y-1">
-                <GhostEmptySearch size="sm" theme="dark" className="mb-1" />
+                <BightEmptySearch size="sm" theme="dark" className="mb-1" />
                 <p className="text-xs font-medium text-text-secondary">
                   No results
                 </p>
@@ -697,7 +697,7 @@ export function SearchCommandBar({
               </div>
             )}
               </div>
-            </GhostScrollArea>
+            </BightScrollArea>
           </div>
         )}
       </div>
