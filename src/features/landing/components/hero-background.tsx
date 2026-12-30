@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Pause, Play } from 'lucide-react'
-import GhostFibers from './ghost-fibers'
+import BightFibers from './bight-fibers'
 import { Button } from '@/components/ui/button'
 
 export function HeroBackground() {
@@ -11,7 +11,7 @@ export function HeroBackground() {
   return (
     <>
       <div className="absolute inset-0 z-0 h-full w-full overflow-hidden">
-        <GhostFibers
+        <BightFibers
           glowColor="var(--accent-primary)"
           lineColor="var(--text-primary)"
           secondaryColor="var(--accent-primary-text)"

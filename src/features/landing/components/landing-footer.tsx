@@ -35,7 +35,7 @@ export function LandingFooter() {
         <div className="flex items-center gap-2.5 text-text-secondary">
           <Logo size={18} className="text-accent-primary-text" />
           <span className="font-heading text-sm font-semibold tracking-tight text-text-primary">
-            Ghost AI
+            Bight
           </span>
           <span className="text-xs text-text-faint">Public beta</span>
         </div>

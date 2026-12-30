@@ -4,14 +4,14 @@ import * as React from 'react'
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area'
 import { cn } from '@/lib/utils'
 
-interface GhostScrollAreaProps extends ScrollAreaPrimitive.Root.Props {
+interface BightScrollAreaProps extends ScrollAreaPrimitive.Root.Props {
   orientation?: 'vertical' | 'horizontal' | 'both'
   viewportClassName?: string
   hideScrollbar?: boolean
   edgeFade?: boolean
 }
 
-export function GhostScrollArea({
+export function BightScrollArea({
   className,
   viewportClassName,
   orientation = 'vertical',
@@ -19,7 +19,7 @@ export function GhostScrollArea({
   edgeFade = false,
   children,
   ...props
-}: GhostScrollAreaProps) {
+}: BightScrollAreaProps) {
   const showVertical = !hideScrollbar && (orientation === 'vertical' || orientation === 'both')
   const showHorizontal = !hideScrollbar && (orientation === 'horizontal' || orientation === 'both')
 
@@ -80,13 +80,13 @@ export function GhostScrollArea({
 
   return (
     <ScrollAreaPrimitive.Root
-      data-slot="ghost-scroll-area"
+      data-slot="bight-scroll-area"
       className={cn('relative overflow-hidden', className)}
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
         ref={viewportRef}
-        data-slot="ghost-scroll-area-viewport"
+        data-slot="bight-scroll-area-viewport"
         onScroll={edgeFade ? updateEdgeFade : undefined}
         onWheel={handleWheel}
         style={maskImage ? { maskImage, WebkitMaskImage: maskImage } : undefined}

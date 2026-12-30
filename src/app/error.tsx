@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { GhostErrorTripped, GhostShieldBlocked } from '@/components/illustrations'
+import { BightErrorTripped, BightShieldBlocked } from '@/components/illustrations'
 import { reportError } from '@/lib/error-reporting'
 
 export default function GlobalError({
@@ -34,7 +34,7 @@ export default function GlobalError({
       <div className="min-h-screen bg-bg-base text-text-primary flex items-center justify-center p-6 selection:bg-accent-primary/35">
         <div className="max-w-md w-full bg-bg-surface rounded-3xl p-8 shadow-2xl flex flex-col items-center text-center">
           <div className="select-none mb-3">
-            <GhostShieldBlocked size={160} theme="dark" />
+            <BightShieldBlocked size={160} theme="dark" />
           </div>
 
           <h1 className="text-xl font-semibold font-heading text-text-primary mb-2">
@@ -91,7 +91,7 @@ export default function GlobalError({
     <div className="min-h-screen bg-bg-base text-text-primary flex items-center justify-center p-6">
       <div className="max-w-md w-full bg-bg-surface rounded-3xl p-8 shadow-2xl flex flex-col items-center text-center">
         <div className="select-none mb-2">
-          <GhostErrorTripped size={160} theme="dark" accent="red" />
+          <BightErrorTripped size={160} theme="dark" accent="red" />
         </div>
 
         <h1 className="text-lg font-semibold font-heading text-text-primary mb-2">

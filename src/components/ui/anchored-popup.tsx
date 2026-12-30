@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 
-export const GHOST_POPUP_SURFACE_CLASS =
+export const BIGHT_POPUP_SURFACE_CLASS =
   'rounded-2xl bg-bg-surface/95 backdrop-blur-2xl shadow-[0_24px_64px_-12px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(229,229,229,0.06)] text-text-primary'
 
 interface AnchoredPopupProps {
@@ -176,7 +176,7 @@ export function AnchoredPopup({
       }}
       className={cn(
         'z-[70] overflow-y-auto overflow-x-hidden p-1.5',
-        GHOST_POPUP_SURFACE_CLASS,
+        BIGHT_POPUP_SURFACE_CLASS,
         coords.placement === 'top' ? 'origin-bottom' : 'origin-top',
         'animate-in fade-in-0 zoom-in-95 duration-100',
         className
