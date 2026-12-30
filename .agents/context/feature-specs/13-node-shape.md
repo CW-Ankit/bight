@@ -9,7 +9,7 @@ Replace the placeholder node renderer with proper shape rendering and a drag pre
    - keep borders subtle at rest and brighter when selected
 
 2. Add a shape drag preview.
-   - when dragging a shape from the shape panel, show a ghost preview of that shape
+   - when dragging a shape from the shape panel, show a translucent preview of that shape
    - keep the preview attached to the cursor while dragging
    - use the same shape type and default size that will be used on drop
    - hide the preview after the shape is dropped or the drag is cancelled
@@ -22,12 +22,12 @@ Replace the placeholder node renderer with proper shape rendering and a drag pre
 - don't rebuild shape panel layout
 - don't change how dropped nodes are created
 - don't add resize or label editing yet
-- keep drag/drop changes limited to the ghost preview only
+- keep drag/drop changes limited to the drag preview only
 
 ## Check When Done
 
 - Nodes render the correct shape variant for each type.
 - CSS shapes render correctly for rectangle, pill, and circle.
 - SVG shapes render and scale correctly for diamond, hexagon, and cylinder.
-- Shape dragging shows a ghost preview matching the dragged shape.
+- Shape dragging shows a translucent preview matching the dragged shape.
 - `pnpm run build` passes without type errors.
