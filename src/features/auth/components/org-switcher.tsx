@@ -8,14 +8,14 @@ import { useOrgInviteAcceptance } from '@/hooks/use-org-invite-acceptance'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/layouts/loading-skeleton'
 import { AnchoredPopup } from '@/components/ui/anchored-popup'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
-import { extractClerkError, formatOrgRole, GhostAvatar } from './clerk-shared'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
+import { extractClerkError, formatOrgRole, BightAvatar } from './clerk-shared'
 import { EditorButton } from '@/components/ui/editor-button'
-import { GhostCreateOrgDialog } from './org-dialogs'
+import { BightCreateOrgDialog } from './org-dialogs'
 import { useOrganizationModal } from './org-profile-dialog'
 import { toast } from 'sonner'
 
-export function GhostOrgSwitcher({ className }: { className?: string }) {
+export function BightOrgSwitcher({ className }: { className?: string }) {
   const router = useRouter()
   const { user } = useUser()
   const { organization, membership } = useOrganization()
@@ -80,7 +80,7 @@ export function GhostOrgSwitcher({ className }: { className?: string }) {
       >
         <div className="flex items-center gap-2.5 min-w-0">
           {organization ? (
-            <GhostAvatar
+            <BightAvatar
               imageUrl={organization.imageUrl}
               hasImage={organization.hasImage}
               name={organization.name}
@@ -89,7 +89,7 @@ export function GhostOrgSwitcher({ className }: { className?: string }) {
               isOrg
             />
           ) : (
-            <GhostAvatar
+            <BightAvatar
               imageUrl={user?.imageUrl}
               hasImage={user?.hasImage}
               name={personalLabel}
@@ -136,7 +136,7 @@ export function GhostOrgSwitcher({ className }: { className?: string }) {
             )}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <GhostAvatar
+              <BightAvatar
                 imageUrl={user?.imageUrl}
                 hasImage={user?.hasImage}
                 name={personalLabel}
@@ -157,7 +157,7 @@ export function GhostOrgSwitcher({ className }: { className?: string }) {
 
           {/* Team Organizations */}
           {orgMemberships.length > 0 && (
-            <GhostScrollArea
+            <BightScrollArea
               orientation="vertical"
               className="max-h-48"
               viewportClassName="max-h-48 pr-1"
@@ -180,7 +180,7 @@ export function GhostOrgSwitcher({ className }: { className?: string }) {
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <GhostAvatar
+                      <BightAvatar
                         imageUrl={org.imageUrl}
                         hasImage={org.hasImage}
                         name={org.name}
@@ -213,7 +213,7 @@ export function GhostOrgSwitcher({ className }: { className?: string }) {
                 </button>
               )}
               </div>
-            </GhostScrollArea>
+            </BightScrollArea>
           )}
 
           {/* Pending Invites */}
@@ -293,7 +293,7 @@ export function GhostOrgSwitcher({ className }: { className?: string }) {
         </div>
       </AnchoredPopup>
 
-      <GhostCreateOrgDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <BightCreateOrgDialog open={createOpen} onOpenChange={setCreateOpen} />
       {orgModalPortals}
     </div>
   )

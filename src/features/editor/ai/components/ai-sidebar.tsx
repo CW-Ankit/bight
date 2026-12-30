@@ -20,12 +20,12 @@ import remarkGfm from 'remark-gfm'
 import { AnchoredPopup } from '@/components/ui/anchored-popup'
 import { EditorButton } from '@/components/ui/editor-button'
 import { editorButtonClass } from '@/components/ui/editor-button-styles'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { EmptyStateIllustration } from '@/components/layouts/empty-state-illustration'
 import { Skeleton } from '@/components/layouts/loading-skeleton'
-import { GhostArchitectIdle, GhostThinking } from '@/components/illustrations'
+import { BightArchitectIdle, BightThinking } from '@/components/illustrations'
 import {
   ARCHITECT_COMMANDS,
   ARCHITECT_SOURCES,
@@ -369,12 +369,12 @@ export function AISidebar({ isOpen, onClose, projectId, isReadOnly = false }: AI
 
               {isSomeoneElseThinking && (
                 <div className="flex items-center gap-2 px-2.5 py-1.5 mx-1 mb-2 rounded-xl bg-white/[0.06] text-xs text-text-primary select-none">
-                  <GhostThinking width={36} theme="dark" className="shrink-0" />
+                  <BightThinking width={36} theme="dark" className="shrink-0" />
                   <span>{collaboratorThinkingName} is generating...</span>
                 </div>
               )}
 
-              <GhostScrollArea
+              <BightScrollArea
                 orientation="vertical"
                 className="flex-1 min-h-0"
                 viewportClassName="pr-1.5 space-y-4"
@@ -383,13 +383,13 @@ export function AISidebar({ isOpen, onClose, projectId, isReadOnly = false }: AI
                   <div className="h-full flex flex-col justify-between py-2">
                     <div className="flex flex-col items-center text-center px-2 pt-2">
                       <div className="mb-2 select-none">
-                        <GhostArchitectIdle size={136} theme="dark" />
+                        <BightArchitectIdle size={136} theme="dark" />
                       </div>
                       <h3 className="text-sm font-semibold text-text-primary font-heading">
                         Describe a system
                       </h3>
                       <p className="text-xs text-text-muted mt-1 max-w-[280px] leading-relaxed">
-                        Ghost AI uses canvas tools to build, wire, style, and layout your
+                        Bight uses canvas tools to build, wire, style, and layout your
                         architecture.
                       </p>
                     </div>
@@ -543,7 +543,7 @@ export function AISidebar({ isOpen, onClose, projectId, isReadOnly = false }: AI
                         <ThoughtLine
                           working
                           steps={liveSteps}
-                          label="Architecting with Ghost AI…"
+                          label="Architecting with Bight…"
                           glyph="sparkle"
                           glyphColor="var(--accent-primary-text)"
                           color="var(--text-primary)"
@@ -563,7 +563,7 @@ export function AISidebar({ isOpen, onClose, projectId, isReadOnly = false }: AI
                     <div ref={messagesEndRef} />
                   </div>
                 )}
-              </GhostScrollArea>
+              </BightScrollArea>
 
               {/* PromptBar Dock */}
               <div className="mt-2 flex-shrink-0 space-y-1.5">
@@ -654,7 +654,7 @@ export function AISidebar({ isOpen, onClose, projectId, isReadOnly = false }: AI
                 </div>
               )}
 
-              <GhostScrollArea
+              <BightScrollArea
                 orientation="vertical"
                 className="flex-1 min-h-0"
                 viewportClassName="pr-1.5"
@@ -685,7 +685,7 @@ export function AISidebar({ isOpen, onClose, projectId, isReadOnly = false }: AI
 
                   {isSomeoneElseThinking && !isGeneratingSpec && (
                     <div className="rounded-2xl bg-white/[0.06] px-3 py-2 flex items-center gap-2 text-xs text-text-primary select-none">
-                      <GhostThinking width={32} theme="dark" className="shrink-0" />
+                      <BightThinking width={32} theme="dark" className="shrink-0" />
                       <span>{collaboratorThinkingName} is generating...</span>
                     </div>
                   )}
@@ -822,7 +822,7 @@ export function AISidebar({ isOpen, onClose, projectId, isReadOnly = false }: AI
                     </div>
                   )}
                 </div>
-              </GhostScrollArea>
+              </BightScrollArea>
 
               {/* Spec PromptBar Dock (custom instructions + template picker) */}
               <div className="mt-2 flex-shrink-0">

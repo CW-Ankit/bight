@@ -17,12 +17,12 @@ import { AnchoredPopup } from '@/components/ui/anchored-popup'
 import { FeedbackDialog } from '@/components/layouts/feedback-dialog'
 import { Skeleton } from '@/components/layouts/loading-skeleton'
 import { cn } from '@/lib/utils'
-import { GhostAvatar } from './clerk-shared'
+import { BightAvatar } from './clerk-shared'
 import { useOrganizationModal } from './org-profile-dialog'
-import { GhostWorkspaceSettingsDialog } from './settings-dialog'
+import { BightWorkspaceSettingsDialog } from './settings-dialog'
 
-interface GhostUserButtonProps {
-  /** `sidebar` renders a full-width card matching GhostOrgSwitcher; `header` renders a tactile button; `compact` renders an avatar ring. */
+interface BightUserButtonProps {
+  /** `sidebar` renders a full-width card matching BightOrgSwitcher; `header` renders a tactile button; `compact` renders an avatar ring. */
   variant?: 'header' | 'sidebar' | 'compact'
   className?: string
 }
@@ -58,7 +58,7 @@ function MenuActionRow({
   )
 }
 
-export function GhostUserButton({ variant = 'header', className }: GhostUserButtonProps) {
+export function BightUserButton({ variant = 'header', className }: BightUserButtonProps) {
   const { user, isLoaded, isSignedIn } = useUser()
   const { organization } = useOrganization()
   const clerk = useClerk()
@@ -163,7 +163,7 @@ export function GhostUserButton({ variant = 'header', className }: GhostUserButt
           )}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <GhostAvatar
+            <BightAvatar
               imageUrl={user.imageUrl}
               hasImage={user.hasImage}
               name={displayName}
@@ -194,7 +194,7 @@ export function GhostUserButton({ variant = 'header', className }: GhostUserButt
             open && 'ring-2 ring-accent-primary-text/60'
           )}
         >
-          <GhostAvatar
+          <BightAvatar
             imageUrl={user.imageUrl}
             hasImage={user.hasImage}
             name={displayName}
@@ -220,7 +220,7 @@ export function GhostUserButton({ variant = 'header', className }: GhostUserButt
             open && 'ring-1 ring-accent-primary-text/50'
           )}
         >
-          <GhostAvatar
+          <BightAvatar
             imageUrl={user.imageUrl}
             hasImage={user.hasImage}
             name={displayName}
@@ -256,7 +256,7 @@ export function GhostUserButton({ variant = 'header', className }: GhostUserButt
         <div className="space-y-1">
           {/* Identity summary */}
           <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] px-3 py-2.5">
-            <GhostAvatar
+            <BightAvatar
               imageUrl={user.imageUrl}
               hasImage={user.hasImage}
               name={displayName}
@@ -325,7 +325,7 @@ export function GhostUserButton({ variant = 'header', className }: GhostUserButt
         </div>
       </AnchoredPopup>
 
-      <GhostWorkspaceSettingsDialog
+      <BightWorkspaceSettingsDialog
         open={workspaceOpen}
         onOpenChange={setWorkspaceOpen}
       />

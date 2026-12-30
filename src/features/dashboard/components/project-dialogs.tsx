@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { EditorButton } from '@/components/ui/editor-button'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
 import { Input } from '@/components/ui/input'
 import { ShareDialog } from './share-dialog'
 import { WaitlistDialog } from '@/components/layouts/waitlist-dialog'
@@ -144,7 +144,7 @@ export function ProjectDialogsComponent({ state }: ProjectDialogsProps) {
                 )}
               </div>
 
-              <GhostScrollArea orientation="vertical" className="h-44" viewportClassName="pr-2.5">
+              <BightScrollArea orientation="vertical" className="h-44" viewportClassName="pr-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   <button
                     type="button"
@@ -182,7 +182,7 @@ export function ProjectDialogsComponent({ state }: ProjectDialogsProps) {
                     )
                   })}
                 </div>
-              </GhostScrollArea>
+              </BightScrollArea>
             </div>
           </div>
           <DialogFooter>
