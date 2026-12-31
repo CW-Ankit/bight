@@ -15,11 +15,12 @@
 
 ## System Boundaries
 
-- `src/app/api/` — Authenticated request handlers: input validation, ownership checks, and persistence.
-- `convex/` — Database schema, thin queries/mutations/actions (`convex/*.ts`), domain logic (`convex/model/`), and shared backend utilities (`convex/lib/`).
-- `src/lib/` — Shared infrastructure (`src/lib/server/` with `import 'server-only'`, `src/lib/canvas/types.ts`, `src/lib/search/`, `src/lib/templates.ts`, `src/lib/utils.ts`).
-- `src/components/` — App-wide, domain-agnostic UI (`ui/`, `illustrations/`, `layouts/`).
-- `src/features/` — Vertical feature slices (`auth/`, `landing/`, `dashboard/`, `editor/canvas/`, `editor/ai/`).
+- `src/app/api/` — Authenticated request handlers: input validation, ownership checks, and persistence. `GET /api/specs/[specId]` also handles redacted production Convex `v.id()` validation errors (`401` signed out / `400` signed in) instead of returning `500`, and `handleApiError` matches broadened validator messages.
+- `src/proxy.ts` — Next.js 16 request proxy (Clerk auth middleware, `/__clerk` frontend API proxy, and public route allowlist). Uses `src/lib/clerk-proxy.ts` (`resolveClerkProxyUrl` / `resolveClerkRouteUrl`) to normalize `https://usebight.vercel.app/__clerk` and bypass proxy on preview deployments.
+- `convex/` — Database schema, thin queries/mutations/actions (`convex/*.ts`), domain logic (`convex/model/`), and shared backend utilities (`convex/lib/`, including `convex/lib/canvasGraph.ts` for shared graph layout, cycle breaking, 2D isolated grids, and frame-aware Tidy Up).
+- `src/lib/` — Shared infrastructure (`src/lib/server/` with `import 'server-only'`, `src/lib/canvas/types.ts`, `src/lib/clerk-proxy.ts`, `src/lib/search/`, `src/lib/templates.ts`, `src/lib/utils.ts`).
+- `src/components/` — App-wide, domain-agnostic UI (`ui/` incl. `logo.tsx` & `bight-scroll-area.tsx`, `illustrations/` with 14 `bight-*.tsx` geometric arc SVGs, `layouts/`).
+- `src/features/` — Vertical feature slices (`auth/`, `landing/` incl. `bight-fibers.tsx` & `pill-nav.tsx`, `dashboard/`, `editor/canvas/`, `editor/ai/`).
 - `data/` — Legacy local directory. Not used for new artifacts.
 
 ## Storage Model
@@ -50,8 +51,6 @@
 - Import can occur on project creation (via `templateSlug` on `projects.create`, seeding `canvasSnapshot`, `tags`, and hydrating the empty Liveblocks room on open) or from within the editor at any time.
 - Template data follows the same node/edge schema as user-created canvas content.
 
-## AI Generation Model
-
 ## Notifications
 
 - Notifications are persisted in Convex and addressed to normalized Clerk identity email addresses and/or resolved Clerk user IDs (`recipientUserId`), matching both email-based collaborator invites and Clerk organization invitations.
@@ -62,6 +61,8 @@
 
 - `projects.status` tracks active workflow (`DRAFT`, `REVIEW`) vs `ARCHIVED`. Archived projects are excluded from the main workspace lists and shown in the Archive view.
 - Soft-deleted projects record `trashedAt`, `trashExpiresAt` (default 7 days; plan tiers map Starter=7d, Pro=30d, Team=90d), and `preTrashStatus`. An hourly Convex cron (`purge-expired-trash`) permanently cascade-deletes projects whose `trashExpiresAt` has passed.
+
+## AI Generation Model
 
 ### Design Generation
 

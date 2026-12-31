@@ -39,8 +39,9 @@ Tailwind utility names map to these variables. Use `bg-base`, `bg-surface`, `tex
 | UI & Body text        | Google Sans Flex | `app/fonts/GoogleSansFlex-Variable.woff2` (`--font-sans`)    |
 | Headings & Titles     | Google Sans Flex | `app/fonts/GoogleSansFlex-Variable.woff2` (`--font-heading`) |
 | Code & Technical mono | JetBrains Mono   | `@fontsource/jetbrains-mono` (`--font-mono`)                 |
+| Hero Display wordmark | Big Shoulders    | `next/font/google` (`src/features/landing/components/hero-section.tsx`) |
 
-Google Sans Flex is self-hosted locally via `next/font/local` (`app/fonts/GoogleSansFlex-Variable.woff2`), and JetBrains Mono is self-hosted via `@fontsource`, guaranteeing zero network waterfalls during compilation, maximum rendering crispness, antialiasing, and subpixel rendering.
+Google Sans Flex is self-hosted locally via `next/font/local` (`src/app/fonts/GoogleSansFlex-Variable.woff2`), and JetBrains Mono is self-hosted via `@fontsource`, guaranteeing zero network waterfalls for workspace UI. The landing hero `BIGHT` display wordmark uses `Big_Shoulders` via `next/font/google`.
 
 ## Copy
 
@@ -62,7 +63,7 @@ Radius increases with surface depth — smaller for inner elements, larger for o
 
 ### Node Color Palette
 
-8 defined color pairs. Each pair specifies a dark node fill and a vivid contrasting text color tuned for readability on the dark canvas. Defined in `types/canvas.ts` as `NODE_COLORS`.
+8 defined color pairs. Each pair specifies a dark node fill and a vivid contrasting text color tuned for readability on the dark canvas. Defined in `src/lib/canvas/types.ts` as `NODE_COLORS`.
 
 | Node fill | Text color | Character              |
 | --------- | ---------- | ---------------------- |
@@ -83,7 +84,7 @@ Smooth-step path with an arrow marker. Default edge color: `#f8fafc`. Stroke wid
 
 ### Node Shapes
 
-6 supported shapes, defined in `types/canvas.ts` as `NODE_SHAPES`. Complex shapes (diamond, hexagon, cylinder) are rendered as inline SVGs rather than CSS borders.
+6 supported shapes, defined in `src/lib/canvas/types.ts` as `NODE_SHAPES`. Complex shapes (diamond, hexagon, cylinder) are rendered as inline SVGs rather than CSS borders.
 
 - `rectangle` — default general-purpose node
 - `diamond` — decision / gateway
@@ -102,7 +103,11 @@ React Flow `<Background>` component. Canvas sits on the base background color.
 
 ## Component Library
 
-shadcn/ui on top of Tailwind. No custom design system. Components live in `components/ui/`. Use the `shadcn` CLI to add new components rather than writing them from scratch.
+shadcn/ui on top of Tailwind. No custom design system. Components live in `src/components/ui/` (including `logo.tsx` with the Concept B Node-Arc "B" geometric monogram and `bight-scroll-area.tsx`). Use the `shadcn` CLI to add new components rather than writing them from scratch.
+
+Brand illustrations live in `src/components/illustrations/` (14 geometric arc/rope-curve `bight-*.tsx` SVG components; the former hero mascot was removed in the Bight rebrand).
+
+Global toast notifications use `sonner`'s `<Toaster />` mounted in `src/app/layout.tsx` styled with Bight's dark theme tokens, paired with inline error alerts where dialogs stay open on failure (e.g., `ProjectDialogsComponent` create flow).
 
 ### No Unsolicited Pills
 

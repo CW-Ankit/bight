@@ -4,6 +4,9 @@
 
 Bight (*The Agentic Way to Design your Systems*) is a real-time collaborative system design workspace. Users describe a system in plain English, an AI agent maps that system onto a shared canvas, collaborators refine the architecture, and the app generates a technical specification from the resulting graph.
 
+- **Repository**: `CW-Ankit/bight` (`https://github.com/CW-Ankit/bight.git`, folder `bight/`)
+- **Production URL**: `https://usebight.vercel.app`
+
 ## Goals
 
 1. Let authenticated users create and manage architecture projects.

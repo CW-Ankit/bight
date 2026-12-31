@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- All 3 Free Public Beta MVP milestones implemented on feature branches; ready for interactive multi-user QA ([031-beta-e2e-checklist.md](./feature-specs/031-beta-e2e-checklist.md)), Convex sync (`npx convex dev --once`), push, and merge to `main`.
+- `main` is synced and merged cleanly at `791f387` (`origin/main` Bight rebrand + `usebight.vercel.app` + `104daca` fixes combined with local `fix/project-create-errors-and-toaster` + `fix/tidy-auto-layout`). Ready for local directory rename (`ghost-ai` → `bight`), `.vercel/project.json` re-link to `usebight`, pushing `main` to deploy the merged local fixes, Convex sync (`npx convex dev --once`), and interactive multi-user QA ([031-beta-e2e-checklist.md](./feature-specs/031-beta-e2e-checklist.md)).
 
 ## In Progress
 
@@ -23,6 +23,13 @@ Update this file whenever the current phase, active feature, or implementation s
   - [x] Canvas QA & UX Refinements (`feat/canvas-overhaul`): disabled React Flow `zoomOnDoubleClick` so double-clicking empty canvas creates quick nodes cleanly, hid React Flow attribution (`proOptions={{ hideAttribution: true }}`), made `MiniMap` frames translucent and shifted clear of the Liveblocks badge, removed selection drop-shadow glow on shapes, kept basic shapes handle-free unless the Arrow tool (`A`/`9`) is active, fixed `CustomCursor` `getResizeAngle` (`classList` split classes) so all 4 resize arrow orientations render accurately, added scrollable `overflow-y-auto` body to `ShortcutsDialog`, enabled inline double-click renaming on the workspace canvas title, wired `<ReactFlow onEdgeDoubleClick>` + `.react-flow__edge-interaction` CSS pointer-events for full-length edge double-click label editing, and restored explicit `draggable`/`deletable` flags in `interactiveNodes` so unlocking a locked node immediately restores dragging.
 
 ## Completed
+
+- [x] Repo Sync & Merge with `origin/main` (`791f387`):
+  - Updated git remote `origin` URL to `https://github.com/CW-Ankit/bight.git` (verified via `git ls-remote --heads origin` at `104daca`).
+  - Restored CRLF-only unstaged diff on `.agents/context/issues/01-clerk-theme.md`.
+  - Merged `origin/main` (`25bf4b4` rebrand PR #4, `fb4c708` `usebight.vercel.app` domain update, `104daca` invalid `specId` + `PillNav` fixes) with local `main` (`d1a96a4`/`6cb25a0` `<Toaster />` + `ConvexError` + inline create errors, `f29158f`/`e3095c0` Tidy Up auto-layout overhaul).
+  - Verified merge health: `pnpm exec tsc --noEmit` (0 errors), `pnpm test` (27/27 files, 216/216 tests), `pnpm lint` (0 errors, 2 pre-existing `@next/next/no-img-element` warnings in `live-cursors.tsx:123` and `presence-avatars.tsx:142`).
+  - **Pending deploy/ops**: push `main` when ready (local merge commit `791f387` + context doc updates are not yet pushed to `origin`), rename local folder `/home/ankit/Projects/ghost-ai` → `/home/ankit/Projects/bight`, and re-link local `.vercel/project.json` from old `ghost-ai` project to `usebight`.
 
 - [x] Full Rebrand to **Bight** (`rebrand/bight`):
   - Rebranded product identity, copy, metadata, docs, and historical `.agents/` context/issue/spec logs to **Bight** (`BIGHT` hero display), tagline *The Agentic Way to Design your Systems*, repository slug `CW-Ankit/bight`, and target production URL `https://usebight.vercel.app` (`bight.vercel.app` was already claimed on another Vercel team).
@@ -44,7 +51,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - [x] Fix Silent Project Creation Errors & Missing `<Toaster />` (`fix/project-create-errors-and-toaster`):
   - Root cause: `<Toaster />` from `sonner` was never mounted anywhere in `src/app/layout.tsx`, causing all 15 files calling `toast.error`/`toast.success` (including `Project limit reached (X/3 active projects on the Starter plan)` when Starter accounts exceed 3 active projects) to fail completely silently.
-  - Mounted `<Toaster />` globally in `src/app/layout.tsx` styled with Ghost AI's dark theme tokens.
+  - Mounted `<Toaster />` globally in `src/app/layout.tsx` styled with Bight's dark theme tokens.
   - Updated `useProjectActions` (`src/hooks/use-project-actions.ts`) to unwrap `ConvexError` payloads cleanly, expose `createError` / `setCreateError`, and return `Promise<boolean>` from `handleCreateProject`.
   - Added an inline error alert inside the `New project` dialog (`src/features/dashboard/components/project-dialogs.tsx`) and kept `StarterTemplatesModal` (`src/features/dashboard/components/templates-modal.tsx`, `src/features/dashboard/components/editor-layout.tsx`) open on failed creation (`result === false`).
 
@@ -179,7 +186,7 @@ Update this file whenever the current phase, active feature, or implementation s
   - **Full-Tree Canvas Re-render Elimination**: Added `EditorRoomReadOnlyContext` / `useEditorRoomReadOnly()` and isolated the volatile Liveblocks `useStorage(readRoomFlowSnapshot, shallow)` subscription and `useCanvasAutosave` loop inside a headless `<EditorRoomStorageBridge />` leaf in `src/features/editor/context/editor-room-context.tsx` (replacing `canvasSnapshot` in context with `getCanvasSnapshot()`). Removed `useNodes()`/`useEdges()` from `WorkspaceShell` in favor of `getCanvasGraph`, added custom equality comparators to `PropertiesPanel` `useStore` selectors (fetching live frame nodes on demand), removed `useCanvasTool()` from `CanvasNode` using CSS `[data-canvas-tool='arrow']` hover rules in `src/app/globals.css`, and replaced bare `useOthers()` calls in `useAiArchitectSession`, `PresenceAvatars` (using `room.getOthers()` on click), and `CollaboratorSelections` (early-returning before `useNodes()` and memoizing `nodeMap`).
   - **Edge Routing O(E³) Fix, Single-Pass Cache & SVG Marker Deduplication**: Replaced the `while (changed)` fixpoint clustering loop in `src/features/editor/canvas/lib/edge-routing.ts` with Union-Find over the sorted sliding window, shared `obstacles` and progressively-indexed `occupiedLabels` (`occupiedLabelCount`) by reference to remove O(E×N) and O(E²) array copying, cached single-pass `resolvedGeometry` on `EdgeRoutePlan` (reused by `CanvasEdge` and `computeGraphEdgeRoutes`), preserved unchanged node object references in `CanvasInner`'s `interactiveNodes`, and moved per-edge `<defs><marker>` tags into a single deduplicated `<CanvasEdgeMarkerDefs />` component in `canvas-edge.tsx` / `canvas.tsx`.
 
-- [x] Landing Page Hero Overhaul (`BightHeroMascot` & `HeroSection`):
+- [x] Landing Page Hero Overhaul (`BightHeroMascot` & `HeroSection`) *[Note: `BightHeroMascot` / `bight-hero-mascot.tsx` was later removed during `rebrand/bight` PR #4; `HeroSection` now displays the `BIGHT` wordmark over `BightFibers`]*:
   - Added `BightHeroMascot` (`src/components/illustrations/bight-hero-mascot.tsx`, exported from `src/components/illustrations/index.ts`) with interactive cursor-tracking eyes, subtle body lean, hover halo, click hop/ripple reaction, and `prefers-reduced-motion` support.
   - Built `HeroSection` (`src/features/landing/components/hero-section.tsx`, exported via `src/features/landing/index.ts`) and wired it into `src/app/(marketing)/page.tsx` with top-centered `BIGHT` heading, centered mascot, and balanced hero description using the app's font layout (`--font-heading`, `--font-sans`) and CSS design tokens.
 
@@ -452,15 +459,15 @@ Update this file whenever the current phase, active feature, or implementation s
   - Scoped `projects.list` and `projects.create` by active Clerk organization (`orgId`) vs personal profile (`null`), and updated `bulkUpdateStatus`, `bulkDelete`, and `specs.remove` to support organization admins.
   - Exposed `orgId` and `orgRole` in `lib/api-auth.ts` and `POST /api/projects`, aligned server token resolution (`resolveConvexToken` across `lib/api-auth.ts`, `lib/project-access.ts`, and `/api/liveblocks-auth`) with Clerk's native Convex integration (`sessionClaims.aud === 'convex'`), and added unit/Convex tests for personal vs organization isolation and role boundaries.
 
-## Current Phase
+## Historical Phase 2 Log
 
-- Phase 2: AI Workflows & Artifact Generation
+*Superseded by Phase 3 above; retained for step-by-step history.*
 
-## Current Goal
+### Phase 2 Goal
 
-- Next feature implementation: Advanced Canvas Export (PNG / SVG diagram export) and Interactive Canvas enhancements.
+- Advanced Canvas Export (PNG / SVG diagram export) and Interactive Canvas enhancements.
 
-## In Progress
+### Phase 2 Steps
 
 - UI & Landing Page Overhaul:
   - [x] Step 1: Added public `/` landing page placeholder with centered `Bight` heading (`app/page.tsx`) and whitelisted `/` in `proxy.ts`.

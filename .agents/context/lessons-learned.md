@@ -414,3 +414,14 @@ This document serves as the project's engineering memory, recording mistakes, bu
 - **Mistake**: 15 modules across the app called `toast.error(...)` / `toast.success(...)` from `sonner`, but `<Toaster />` was never mounted in `src/app/layout.tsx`, and `StarterTemplatesModal` closed unconditionally on create failure.
 - **Symptom**: When `api.projects.create` threw a `ConvexError` (such as hitting the Starter 3-project limit), clicking "Create project" flashed briefly and appeared to do nothing visually with zero error feedback.
 - **Solution**: Mounted `<Toaster />` globally in `src/app/layout.tsx` using dark theme tokens, unwrapped `ConvexError` messages cleanly in `useProjectActions`, added an inline error banner inside `ProjectDialogsComponent`'s create dialog, and returned `boolean` from `handleCreateProject` so `StarterTemplatesModal` stays open when creation fails.
+
+### 16.12 Convex `v.id()` Validation Errors Redacted as `"Server Error"` in Production
+
+- **Mistake**: `GET /api/specs/[specId]` passed raw path parameters directly into `convex.query(api.specs.getById, { specId })` without catching production-redacted Convex argument validation errors.
+- **Symptom**: Requesting `/api/specs/invalid-id` returned HTTP `500` in production because Convex redacts `v.id()` validator failures as a generic `"Server Error"` message.
+- **Solution**: Caught validator and redacted `"server error"` messages for non-ID-shaped `specId` params (`!/^[a-z0-9]{20,}$/i.test(specId)`) in `src/app/api/specs/[specId]/route.ts`, returning `401 Unauthorized` when signed out and `400 Invalid spec ID` when signed in, and broadened `handleApiError` validator matching (`does not match validator`, `not a valid id`) in `src/lib/server/api-auth.ts`. Covered by `src/app/api/api-routes.test.ts`.
+
+### 16.13 `PillNav` Mobile→Desktop Resize Shrink-Wrap & Same-Hash Anchor Scroll
+
+- **Mistake**: `LandingNav`'s outer wrapper used `sm:w-auto`, which let `PillNav` shrink-wrap in a collapsed state after resizing from mobile back to desktop, `panelShown` stayed stale on uncollapse, and hash links did not smooth-scroll when `location.hash` already matched the target.
+- **Solution**: Removed `sm:w-auto` from `LandingNav`'s wrapper (moving `pointer-events-auto` onto `<PillNav />`), added `window.addEventListener('resize', evaluate)` and `setPanelShown(false)` on uncollapse in `src/features/landing/components/pill-nav.tsx`, and added `navigateToHash` calling `scrollIntoView` explicitly in `src/features/landing/components/landing-nav.tsx`.

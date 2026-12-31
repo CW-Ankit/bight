@@ -33,22 +33,23 @@ bight/
 │   │   ├── layout.tsx             # Root layout & providers
 │   │   └── globals.css            # Tailwind & design tokens
 │   ├── components/                # App-wide, domain-agnostic UI ONLY
-│   │   ├── ui/                    # Design-system primitives (shadcn/ui, buttons, dialogs)
-│   │   ├── illustrations/         # Brand & Bight geometric arc SVG components
-│   │   └── layouts/               # Shared structural chrome (when shared across features)
+│   │   ├── ui/                    # Design-system primitives (shadcn/ui, logo.tsx, bight-scroll-area.tsx, editor-button)
+│   │   ├── illustrations/         # 14 geometric arc/rope-curve bight-*.tsx SVG components
+│   │   └── layouts/               # Shared structural chrome (custom-cursor, feedback/waitlist dialogs)
 │   ├── config/                    # App configuration & validated env (optional/planned)
 │   ├── features/                  # Domain-driven vertical slices (see Section 2)
-│   │   ├── auth/                  # Auth UI, Clerk wrappers, auth layout
-│   │   ├── landing/               # Marketing sections & visual effects
-│   │   ├── dashboard/             # Project list, sidebar, search, templates
+│   │   ├── auth/                  # Auth UI, Clerk wrappers, org invites, workspace settings
+│   │   ├── landing/               # Marketing sections, bight-fibers.tsx, pill-nav.tsx, hero-section.tsx
+│   │   ├── dashboard/             # Project list, sidebar, search, templates-modal.tsx
 │   │   └── editor/                # Workspace shell, share, notifications
-│   │       ├── canvas/            # React Flow canvas, nodes/, edges/, geometry, export
+│   │       ├── canvas/            # React Flow canvas, nodes/, edges/, geometry, export, canvas-actions.ts
 │   │       └── ai/                # AI sidebar, prompt bar, streaming & spec printing
-│   ├── hooks/                     # Truly cross-feature React hooks (e.g., use-app-settings.ts)
+│   ├── hooks/                     # Truly cross-feature React hooks (use-app-settings.ts, use-project-actions.ts)
 │   ├── lib/                       # Cross-cutting infrastructure & third-party clients ONLY
 │   │   ├── server/                # Strictly server-only modules (import "server-only")
 │   │   ├── canvas/                # Shared canvas domain types & palette constants (types.ts)
 │   │   ├── search/                # Generic client-side search indexing utilities
+│   │   ├── clerk-proxy.ts         # Clerk proxy/route URL normalization for usebight.vercel.app
 │   │   ├── templates.ts           # Starter template validation & payload normalization
 │   │   └── utils.ts               # Pure primitives (cn, formatDate)
 │   ├── providers/                 # Top-level React context providers (Convex, Theme, Clerk)
