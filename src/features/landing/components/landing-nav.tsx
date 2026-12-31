@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@clerk/nextjs'
 import PillNav, { type PillNavItem } from './pill-nav'
@@ -101,18 +101,34 @@ export function LandingNav({ initialSignedIn = false }: LandingNavProps) {
     setActiveHref(href)
   }
 
+  const navigateToHash = (href: string, event: ReactMouseEvent<HTMLElement>) => {
+    lockActiveHref(href)
+    if (!href.startsWith('#')) return
+    const targetId = href.slice(1)
+    const target = targetId ? document.getElementById(targetId) : null
+    if (!target) return
+    event.preventDefault()
+    const prefersReduced =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' })
+    if (window.location.hash !== href) {
+      window.history.replaceState(null, '', href)
+    }
+  }
+
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
-      <div className="pointer-events-auto flex w-full max-w-full items-center justify-center sm:w-auto">
+      <div className="flex w-full max-w-full items-center justify-center">
         <PillNav
+          className="pointer-events-auto"
           logo={<Logo size={20} className="text-accent-primary-text" />}
           logoAlt="Bight"
           logoHref="#hero"
-          onLogoClick={() => lockActiveHref('#hero')}
+          onLogoClick={(event) => navigateToHash('#hero', event)}
           items={NAV_ITEMS}
           activeHref={activeHref}
-          onItemClick={(item) => {
-            if (item.href) lockActiveHref(item.href)
+          onItemClick={(item, _index, event) => {
+            if (item.href) navigateToHash(item.href, event)
           }}
           action={
             <Link

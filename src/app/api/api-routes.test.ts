@@ -308,4 +308,28 @@ describe('Next.js Backend API Routes', () => {
     })
     expect(res.status).toBe(400)
   })
+
+  it('GET /api/specs/[specId] handles invalid Convex IDs without returning 500', async () => {
+    const { GET } = await import('@/app/api/specs/[specId]/route')
+
+    mockAuth.mockResolvedValueOnce({ userId: null, getToken: vi.fn() })
+    mockQuery.mockRejectedValueOnce(new Error('[Request ID: abc123] Server Error'))
+    const unauthRes = await GET(new NextRequest('http://localhost:3000/api/specs/fake-id'), {
+      params: Promise.resolve({ specId: 'fake-id' }),
+    })
+    expect(unauthRes.status).toBe(401)
+
+    mockQuery.mockRejectedValueOnce(new Error('[Request ID: def456] Server Error'))
+    const authRes = await GET(new NextRequest('http://localhost:3000/api/specs/fake-id'), {
+      params: Promise.resolve({ specId: 'fake-id' }),
+    })
+    expect(authRes.status).toBe(400)
+
+    mockQuery.mockRejectedValueOnce(new Error('[Request ID: ghi789] Server Error'))
+    const realOutageRes = await GET(
+      new NextRequest('http://localhost:3000/api/specs/j57abc123def456ghi789jkl01234567'),
+      { params: Promise.resolve({ specId: 'j57abc123def456ghi789jkl01234567' }) }
+    )
+    expect(realOutageRes.status).toBe(500)
+  })
 })
