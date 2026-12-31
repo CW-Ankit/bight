@@ -89,7 +89,7 @@ describe('printSpecDocument', () => {
 
     const writtenHtml = mockDocWrite.mock.calls[0][0]
     expect(writtenHtml).toContain('E-Commerce Architecture Specification')
-    expect(writtenHtml).toContain('Ghost AI Architecture Spec')
+    expect(writtenHtml).toContain('Bight Architecture Spec')
     expect(writtenHtml).toContain('<h2>Overview</h2><p>Microservices design</p>')
     expect(writtenHtml).toContain('@page')
     expect(writtenHtml).toContain('break-inside: avoid')

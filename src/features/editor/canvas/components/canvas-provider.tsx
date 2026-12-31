@@ -8,7 +8,7 @@ import { api } from '@/convex/_generated/api'
 import { Canvas } from './canvas'
 import { EditorRoomProvider } from '@/features/editor/context/editor-room-context'
 import { AccessDenied } from '@/features/editor/components/access-denied'
-import { GhostConnecting } from '@/components/illustrations'
+import { BightConnecting } from '@/components/illustrations'
 
 interface CanvasProviderProps {
   roomId: string
@@ -38,7 +38,7 @@ export function CanvasProvider({
           {project === undefined ? (
             <div className="h-screen w-full flex items-center justify-center bg-base text-text-muted">
               <div className="flex flex-col items-center gap-2 select-none">
-                <GhostConnecting size={140} theme="dark" />
+                <BightConnecting size={140} theme="dark" />
                 <p className="text-sm font-medium text-text-secondary">Loading project...</p>
               </div>
             </div>
@@ -48,7 +48,7 @@ export function CanvasProvider({
                 fallback={
                   <div className="h-full w-full flex items-center justify-center bg-base text-text-muted">
                     <div className="flex flex-col items-center gap-2 select-none">
-                      <GhostConnecting size={140} theme="dark" />
+                      <BightConnecting size={140} theme="dark" />
                       <p className="text-sm">Loading canvas...</p>
                     </div>
                   </div>
@@ -60,7 +60,7 @@ export function CanvasProvider({
                   ) : (
                     <div className="h-full w-full flex items-center justify-center bg-base text-text-muted">
                       <div className="flex flex-col items-center gap-2 select-none">
-                        <GhostConnecting size={140} theme="dark" />
+                        <BightConnecting size={140} theme="dark" />
                         <p className="text-sm">Loading canvas...</p>
                       </div>
                     </div>

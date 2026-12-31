@@ -136,7 +136,7 @@ export async function POST(
     const origin = new URL(request.url).origin
     const inviteUrl = project?.roomId ? `${origin}/editor/${project.roomId}` : `${origin}/editor`
     const emailPayload = buildProjectInviteEmail({
-      projectName: project?.name || 'a Ghost AI project',
+      projectName: project?.name || 'a Bight project',
       inviterName,
       inviteUrl,
     })

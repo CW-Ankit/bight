@@ -234,7 +234,7 @@ export function useAiArchitectSession(params: { projectId?: string; isReadOnly?:
           {
             id: `cancelled-${Date.now()}`,
             tool: 'abort',
-            label: 'Cancelled Ghost AI architect run',
+            label: 'Cancelled Bight architect run',
             status: 'cancelled',
           },
         ],
@@ -358,8 +358,8 @@ export function useAiArchitectSession(params: { projectId?: string; isReadOnly?:
     const startedAt = performance.now()
     setLiveSteps(
       hasExisting
-        ? ['Inspecting existing canvas topology', 'Invoking Ghost AI canvas tools']
-        : ['Analyzing system requirements', 'Invoking Ghost AI canvas tools']
+        ? ['Inspecting existing canvas topology', 'Invoking Bight canvas tools']
+        : ['Analyzing system requirements', 'Invoking Bight canvas tools']
     )
     updateMyPresence({ thinking: true })
     setIsGeneratingDesign(true)
@@ -468,7 +468,7 @@ export function useAiArchitectSession(params: { projectId?: string; isReadOnly?:
             {
               id: nextId('err'),
               tool: 'error',
-              label: 'Ghost AI tool execution failed',
+              label: 'Bight tool execution failed',
               status: 'failed',
             },
           ],

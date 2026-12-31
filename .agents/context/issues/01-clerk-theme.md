@@ -1,16 +1,16 @@
-# Issue 01: Clerk theme should match Ghost AI project colors
+# Issue 01: Clerk theme should match Bight project colors
 
 ## Summary
 
-Update the Clerk authentication UI theme so it uses the Ghost AI dark workspace palette and feels consistent with the app.
+Update the Clerk authentication UI theme so it uses the Bight dark workspace palette and feels consistent with the app.
 
 ## Background
 
-Ghost AI is a dark-only application with a technical workspace aesthetic. Clerk's default auth pages currently do not match the project's near-black surfaces, vivid accents, or typography style.
+Bight is a dark-only application with a technical workspace aesthetic. Clerk's default auth pages currently do not match the project's near-black surfaces, vivid accents, or typography style.
 
 ## Requirements
 
-- Apply the Ghost AI dark theme to all Clerk pages (sign in, sign up, forgot password, email verification, etc.)
+- Apply the Bight dark theme to all Clerk pages (sign in, sign up, forgot password, email verification, etc.)
 - Use project color tokens rather than Clerk defaults:
   - background: `--bg-base`
   - surface: `--bg-surface`, `--bg-elevated`
@@ -27,7 +27,7 @@ Ghost AI is a dark-only application with a technical workspace aesthetic. Clerk'
 
 ## Acceptance Criteria
 
-- Clerk pages render with the Ghost AI dark theme
+- Clerk pages render with the Bight dark theme
 - No light backgrounds or default Clerk blue surfaces appear
 - Buttons and interactive elements use the project accent colors
 - Text and form fields use the app's defined text roles

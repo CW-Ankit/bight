@@ -10,8 +10,8 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { EditorButton } from '@/components/ui/editor-button'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
-import { GhostNoCollaborators } from '@/components/illustrations'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
+import { BightNoCollaborators } from '@/components/illustrations'
 import { Input } from '@/components/ui/input'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Switch } from '@/components/ui/switch'
@@ -202,7 +202,7 @@ export function ShareDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <GhostScrollArea
+        <BightScrollArea
           orientation="vertical"
           className="flex-1 min-h-0"
           viewportClassName="pr-2 py-1"
@@ -299,13 +299,13 @@ export function ShareDialog({
                 </div>
               ) : collaborators.length === 0 ? (
                 <div className="flex flex-col items-center justify-center text-center py-4 px-4 select-none">
-                  <GhostNoCollaborators size={136} theme="dark" className="mb-2" />
+                  <BightNoCollaborators size={136} theme="dark" className="mb-2" />
                   <p className="text-xs font-medium text-text-secondary">
                     No collaborators yet
                   </p>
                 </div>
               ) : (
-                <GhostScrollArea
+                <BightScrollArea
                   orientation="vertical"
                   className="max-h-48"
                   viewportClassName="max-h-48 pr-2"
@@ -345,7 +345,7 @@ export function ShareDialog({
                       </div>
                     ))}
                   </div>
-                </GhostScrollArea>
+                </BightScrollArea>
               )}
             </div>
           )}
@@ -371,7 +371,7 @@ export function ShareDialog({
             </EditorButton>
           </div>
           </div>
-        </GhostScrollArea>
+        </BightScrollArea>
       </DialogContent>
     </Dialog>
   )

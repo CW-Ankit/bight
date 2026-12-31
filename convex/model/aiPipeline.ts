@@ -72,12 +72,12 @@ export function isCloudflareFallbackStatus(error: unknown): boolean {
   }
   const msg = error instanceof Error ? error.message : String(error)
   return (
-    msg.includes('Ghost AI API error (400)') ||
-    msg.includes('Ghost AI API error (401)') ||
-    msg.includes('Ghost AI API error (402)') ||
-    msg.includes('Ghost AI API error (403)') ||
-    msg.includes('Ghost AI API error (404)') ||
-    msg.includes('Ghost AI API error (429)') ||
+    msg.includes('Bight API error (400)') ||
+    msg.includes('Bight API error (401)') ||
+    msg.includes('Bight API error (402)') ||
+    msg.includes('Bight API error (403)') ||
+    msg.includes('Bight API error (404)') ||
+    msg.includes('Bight API error (429)') ||
     msg.includes('Cloudflare Workers AI API error (400)') ||
     msg.includes('Cloudflare Workers AI API error (401)') ||
     msg.includes('Cloudflare Workers AI API error (402)') ||
@@ -249,7 +249,7 @@ export function parseCloudflareAiChatResponse(data: unknown): LlmChatResponse {
   }
 
   if (!content && toolCalls.length === 0) {
-    throw new Error('Ghost AI returned an empty response')
+    throw new Error('Bight returned an empty response')
   }
 
   const usage = parseUsage(dataRecord?.usage)
@@ -343,7 +343,7 @@ export function createCloudflareAiLlmAdapter(
         if (isThinkingKwargsRejection(res.status, errorText)) {
           res = await sendRequest(false)
         } else {
-          const err = new Error(`Ghost AI API error (${res.status}): ${errorText}`)
+          const err = new Error(`Bight API error (${res.status}): ${errorText}`)
           ;(err as Error & { statusCode?: number }).statusCode = res.status
           throw err
         }
@@ -351,7 +351,7 @@ export function createCloudflareAiLlmAdapter(
 
       if (!res.ok) {
         const errorText = await res.text()
-        const err = new Error(`Ghost AI API error (${res.status}): ${errorText}`)
+        const err = new Error(`Bight API error (${res.status}): ${errorText}`)
         ;(err as Error & { statusCode?: number }).statusCode = res.status
         throw err
       }
@@ -689,7 +689,7 @@ export async function runDesignPipeline(
       graph = { nodes: offlineResult.nodes, edges: offlineResult.edges }
       summary = offlineResult.summary.replace(
         /Note: Configure CLOUDFLARE_ACCOUNT_ID.*$/,
-        `Ghost AI API returned an error (${errMsg}). Used local fallback.`
+        `Bight API returned an error (${errMsg}). Used local fallback.`
       )
       steps = [
         {

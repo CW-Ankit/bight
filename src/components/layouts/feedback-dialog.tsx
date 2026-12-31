@@ -82,7 +82,7 @@ export function FeedbackDialog({
       })
       setSubmitted(true)
       setMessage('')
-      toast.success('Feedback sent. Thanks for helping improve Ghost AI.')
+      toast.success('Feedback sent. Thanks for helping improve Bight.')
     } catch (error: unknown) {
       const msg =
         error instanceof Error && error.message
@@ -162,7 +162,7 @@ export function FeedbackDialog({
                   category === 'bug'
                     ? 'What happened, and what did you expect to happen?'
                     : category === 'feature'
-                      ? 'What would make Ghost AI more useful for your team?'
+                      ? 'What would make Bight more useful for your team?'
                       : 'Share any thoughts on the beta experience.'
                 }
                 value={message}

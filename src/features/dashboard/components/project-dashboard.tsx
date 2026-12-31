@@ -24,7 +24,7 @@ import {
 import { EditorButton } from '@/components/ui/editor-button'
 import { editorButtonClass } from '@/components/ui/editor-button-styles'
 import { AnchoredPopup } from '@/components/ui/anchored-popup'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn, formatRelativeTime } from '@/lib/utils'
 import { CanvasPreview } from './canvas-preview'
@@ -928,7 +928,7 @@ export function ProjectDashboard({
 
   if (projects === undefined) {
     return (
-      <GhostScrollArea
+      <BightScrollArea
         orientation="vertical"
         className="h-full w-full"
         viewportClassName="flex flex-col px-5 py-6 sm:px-8 sm:py-7"
@@ -969,7 +969,7 @@ export function ProjectDashboard({
             ))}
           </div>
         </div>
-      </GhostScrollArea>
+      </BightScrollArea>
     )
   }
 
@@ -1012,7 +1012,7 @@ export function ProjectDashboard({
 
   return (
     <>
-      <GhostScrollArea
+      <BightScrollArea
         orientation="vertical"
         className="h-full w-full"
         viewportClassName="flex flex-col px-5 py-6 sm:px-8 sm:py-7"
@@ -1191,7 +1191,7 @@ export function ProjectDashboard({
           {/* Tag Filters */}
           {allTags.length > 0 && collectionView !== 'trash' && (
             <div aria-label="Filter by tag" className="flex items-center min-w-0">
-              <GhostScrollArea
+              <BightScrollArea
                 orientation="horizontal"
                 hideScrollbar
                 edgeFade
@@ -1229,7 +1229,7 @@ export function ProjectDashboard({
                     )
                   })}
                 </div>
-              </GhostScrollArea>
+              </BightScrollArea>
             </div>
           )}
 
@@ -1444,7 +1444,7 @@ export function ProjectDashboard({
             </p>
           )}
         </div>
-      </GhostScrollArea>
+      </BightScrollArea>
     </>
   )
 }

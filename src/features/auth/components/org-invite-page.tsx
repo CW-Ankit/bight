@@ -10,7 +10,7 @@ import type { Id } from '@/convex/_generated/dataModel'
 import { Skeleton } from '@/components/layouts/loading-skeleton'
 import { EditorButton } from '@/components/ui/editor-button'
 import { cn } from '@/lib/utils'
-import { ghostAuthInputClass } from './clerk-shared'
+import { bightAuthInputClass } from './clerk-shared'
 
 function formatInviteExpiry(expiresAt: number, now: number): string {
   const remainingMs = expiresAt - now
@@ -148,7 +148,7 @@ export function OrgInvitePage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="teammate@company.com"
-            className={cn(ghostAuthInputClass, 'border-0 bg-white/[0.04]')}
+            className={cn(bightAuthInputClass, 'border-0 bg-white/[0.04]')}
           />
         </div>
 

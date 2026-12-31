@@ -2,10 +2,10 @@
 
 import { cn } from '@/lib/utils'
 import {
-  GhostEmptySearch,
-  GhostEmptyShared,
-  GhostEmptySpecs,
-  GhostEmptyState,
+  BightEmptySearch,
+  BightEmptyShared,
+  BightEmptySpecs,
+  BightEmptyState,
 } from '@/components/illustrations'
 
 export type EmptyStateType = 'projects' | 'shared' | 'search' | 'specs' | 'generic'
@@ -22,13 +22,13 @@ export function EmptyStateIllustration({ type, className }: EmptyStateIllustrati
   return (
     <div className={cn('flex items-center justify-center mx-auto select-none', className)}>
       {type === 'shared' ? (
-        <GhostEmptyShared size={160} theme="dark" />
+        <BightEmptyShared size={160} theme="dark" />
       ) : type === 'search' ? (
-        <GhostEmptySearch size="md" theme="dark" />
+        <BightEmptySearch size="md" theme="dark" />
       ) : type === 'specs' ? (
-        <GhostEmptySpecs size={160} theme="dark" />
+        <BightEmptySpecs size={160} theme="dark" />
       ) : (
-        <GhostEmptyState width={160} theme="dark" />
+        <BightEmptyState width={160} theme="dark" />
       )}
     </div>
   )

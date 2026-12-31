@@ -256,7 +256,7 @@ export interface ActiveCloudflareModelOption {
   tier: 'smart' | 'fast' | 'spec'
 }
 
-/** Maps user AppSettings AI preferences into concrete Ghost AI model & effort defaults. */
+/** Maps user AppSettings AI preferences into concrete Bight model & effort defaults. */
 export function resolveAiDefaults(
   settings?: {
     aiModel?: string
@@ -317,7 +317,7 @@ export function enrichPromptWithAttachments(
   return `${prompt}\n\nATTACHED CONTEXT:\n${snippets.join('\n\n')}`
 }
 
-/** Formats the most recent non-error chat messages for multi-turn Ghost AI context. */
+/** Formats the most recent non-error chat messages for multi-turn Bight context. */
 export function buildAiHistoryPayload(
   messages: ReadonlyArray<{ sender: 'user' | 'assistant'; content: string; isError?: boolean }>,
   limit = 4

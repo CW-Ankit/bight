@@ -16,8 +16,9 @@ const googleSansFlex = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'GHOST AI — Collaborative Architecture Canvas',
-  description: 'Design system architectures together with AI.',
+  title: 'Bight — The Agentic Way to Design your Systems',
+  description:
+    'Collaborative system design workspace where teams and AI agents turn architecture graphs into production specs.',
 }
 
 export default function RootLayout({

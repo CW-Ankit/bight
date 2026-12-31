@@ -39,7 +39,7 @@ async function prepareViewportForExport(explicitNodes?: CanvasNode[]): Promise<{
 }> {
   let collectedNodes: CanvasNode[] = explicitNodes ?? []
   window.dispatchEvent(
-    new CustomEvent('ghost:export-prepare', {
+    new CustomEvent('bight:export-prepare', {
       detail: {
         setNodes: (nds: CanvasNode[]) => {
           if (collectedNodes.length === 0) collectedNodes = nds
@@ -54,7 +54,7 @@ async function prepareViewportForExport(explicitNodes?: CanvasNode[]): Promise<{
 
   const viewport = document.querySelector('.react-flow__viewport') as HTMLElement | null
   if (!viewport) {
-    window.dispatchEvent(new CustomEvent('ghost:export-done'))
+    window.dispatchEvent(new CustomEvent('bight:export-done'))
     throw new Error('Canvas viewport not found')
   }
 
@@ -74,7 +74,7 @@ async function prepareViewportForExport(explicitNodes?: CanvasNode[]): Promise<{
       width: Math.max(800, Math.round(rect?.width || 1200)),
       height: Math.max(600, Math.round(rect?.height || 800)),
       transform: 'translate(0px, 0px) scale(1)',
-      cleanup: () => window.dispatchEvent(new CustomEvent('ghost:export-done')),
+      cleanup: () => window.dispatchEvent(new CustomEvent('bight:export-done')),
     }
   }
 
@@ -89,7 +89,7 @@ async function prepareViewportForExport(explicitNodes?: CanvasNode[]): Promise<{
     width,
     height,
     transform: `translate(${fitViewport.x}px, ${fitViewport.y}px) scale(${fitViewport.zoom})`,
-    cleanup: () => window.dispatchEvent(new CustomEvent('ghost:export-done')),
+    cleanup: () => window.dispatchEvent(new CustomEvent('bight:export-done')),
   }
 }
 
@@ -106,7 +106,7 @@ async function applyPngWatermark(dataUrl: string): Promise<string> {
         return
       }
       ctx.drawImage(img, 0, 0)
-      const label = 'Ghost AI'
+      const label = 'Bight'
       const fontSize = Math.max(12, Math.round(img.width * 0.012))
       ctx.font = `600 ${fontSize}px sans-serif`
       ctx.fillStyle = 'rgba(229, 229, 229, 0.42)'
@@ -201,7 +201,7 @@ export async function exportCanvasToSvg(
         const decoded = decodeURIComponent(svgDataUrl.slice(commaIdx + 1))
         const stamped = decoded.replace(
           /<\/svg>\s*$/i,
-          `<text x="${target.width - 20}" y="${target.height - 16}" text-anchor="end" fill="rgba(229,229,229,0.42)" font-family="sans-serif" font-size="13" font-weight="600">Ghost AI</text></svg>`
+          `<text x="${target.width - 20}" y="${target.height - 16}" text-anchor="end" fill="rgba(229,229,229,0.42)" font-family="sans-serif" font-size="13" font-weight="600">Bight</text></svg>`
         )
         svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(stamped)}`
       }

@@ -8,7 +8,7 @@ Errors are not just failures; they are part of the user journey. A poor error pa
 
 ### Current Gaps
 
-1. **Generic 404s**: Users hitting a wrong URL see a default page that doesn't match the Ghost AI aesthetic.
+1. **Generic 404s**: Users hitting a wrong URL see a default page that doesn't match the Bight aesthetic.
 2. **Cold "Access Denied"**: The current forbidden state is a simple message without clear paths for the user to request access or return to their dashboard.
 3. **Unmanaged 500s**: Unexpected crashes lead to a jarring experience instead of a branded "Something went wrong" state.
 4. **Lack of Guidance**: Errors provide the "what" (e.g., "Not Found") but not the "how" (e.g., "Try searching for your project in the dashboard").
@@ -17,7 +17,7 @@ Errors are not just failures; they are part of the user journey. A poor error pa
 
 Create a suite of custom error pages that adhere to the **Dark Technical Workspace** theme and provide actionable recovery paths.
 
-### 1. The "Ghosted" 404 (Not Found)
+### 1. The "Lost Node" 404 (Not Found)
 - **Visuals**: A technical, slightly glitchy aesthetic. Perhaps a "lost node" graphic or an empty canvas representation.
 - **Contextual Help**: 
   - If the URL looks like a project (`/editor/[id]`), suggest that the project might have been deleted or the ID is mistyped.

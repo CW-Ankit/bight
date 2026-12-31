@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 
@@ -111,9 +111,9 @@ export function SettingsDialogShell<T extends string>({
               </h3>
             </header>
 
-            <GhostScrollArea className="flex-1 min-h-0" viewportClassName="px-6 pb-6">
+            <BightScrollArea className="flex-1 min-h-0" viewportClassName="px-6 pb-6">
               <div className="space-y-5">{children}</div>
-            </GhostScrollArea>
+            </BightScrollArea>
           </section>
         </div>
       </DialogContent>

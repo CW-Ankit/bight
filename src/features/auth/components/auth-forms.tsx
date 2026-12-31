@@ -10,8 +10,8 @@ import { cn } from '@/lib/utils'
 import {
   extractClerkError,
   getSavedAuthStrategy,
-  ghostAuthInputClass,
-  type GhostOAuthStrategy,
+  bightAuthInputClass,
+  type BightOAuthStrategy,
   OAUTH_PROVIDER_META,
   OAuthProviderIcon,
   saveLastAuthStrategy,
@@ -54,14 +54,14 @@ function useNavigateAfterAuth() {
   }
 }
 
-function useEnabledOAuthStrategies(): GhostOAuthStrategy[] {
+function useEnabledOAuthStrategies(): BightOAuthStrategy[] {
   const clerk = useClerk()
   const rawClerk = clerk as unknown as ClerkEnvShape
   return useMemo(() => {
     const strategies =
       rawClerk.__unstable__environment?.userSettings?.authenticatableSocialStrategies
     if (Array.isArray(strategies)) {
-      return strategies.filter((s): s is GhostOAuthStrategy => s in OAUTH_PROVIDER_META)
+      return strategies.filter((s): s is BightOAuthStrategy => s in OAUTH_PROVIDER_META)
     }
     return ['oauth_google', 'oauth_github']
   }, [rawClerk.__unstable__environment?.userSettings?.authenticatableSocialStrategies])
@@ -197,11 +197,11 @@ function OAuthButtonRow({
   disabled,
   onSelect,
 }: {
-  strategies: GhostOAuthStrategy[]
+  strategies: BightOAuthStrategy[]
   lastStrategy: string | null
-  loadingStrategy: GhostOAuthStrategy | null
+  loadingStrategy: BightOAuthStrategy | null
   disabled?: boolean
-  onSelect: (strategy: GhostOAuthStrategy) => void
+  onSelect: (strategy: BightOAuthStrategy) => void
 }) {
   if (strategies.length === 0) return null
 
@@ -255,7 +255,7 @@ function OAuthButtonRow({
 
 type SignInStep = 'identifier' | 'password' | 'email_code_verify' | 'second_factor' | 'forgot_reset'
 
-export function GhostSignIn() {
+export function BightSignIn() {
   const pathname = usePathname()
   const clerk = useClerk()
   const { signIn, errors, fetchStatus } = useSignIn()
@@ -276,7 +276,7 @@ export function GhostSignIn() {
     'email_code' | 'phone_code' | 'totp' | 'backup_code'
   >('totp')
   const [localError, setLocalError] = useState<string | null>(null)
-  const [loadingOAuth, setLoadingOAuth] = useState<GhostOAuthStrategy | null>(null)
+  const [loadingOAuth, setLoadingOAuth] = useState<BightOAuthStrategy | null>(null)
   const [resendingCode, setResendingCode] = useState(false)
   const [clerkTimedOut, setClerkTimedOut] = useState(false)
 
@@ -317,7 +317,7 @@ export function GhostSignIn() {
     lastStrategy === 'email_address' ||
     lastStrategy === 'username'
 
-  const handleOAuth = async (strategy: GhostOAuthStrategy) => {
+  const handleOAuth = async (strategy: BightOAuthStrategy) => {
     if (!clerkReady || !signIn) {
       setLocalError('Authentication is still loading. Please wait a moment and try again.')
       return
@@ -577,7 +577,7 @@ export function GhostSignIn() {
         ? 'Enter verification code'
         : step === 'password'
           ? 'Enter your password'
-          : 'Sign in to Ghost AI'
+          : 'Sign in to Bight'
 
   return (
     <AuthCardShell
@@ -585,7 +585,7 @@ export function GhostSignIn() {
       error={activeError}
       footer={
         <p className="text-xs text-text-muted">
-          New to Ghost AI?{' '}
+          New to Bight?{' '}
           <Link
             href="/sign-up"
             className="font-medium text-accent-primary-text hover:text-text-primary transition-colors"
@@ -626,7 +626,7 @@ export function GhostSignIn() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="Email or username"
-                className={ghostAuthInputClass}
+                className={bightAuthInputClass}
               />
             </div>
 
@@ -678,7 +678,7 @@ export function GhostSignIn() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className={cn(ghostAuthInputClass, 'pr-10')}
+                  className={cn(bightAuthInputClass, 'pr-10')}
                 />
                 <button
                   type="button"
@@ -741,7 +741,7 @@ export function GhostSignIn() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="000000"
-                className={cn(ghostAuthInputClass, 'font-mono tracking-[0.25em] text-center')}
+                className={cn(bightAuthInputClass, 'font-mono tracking-[0.25em] text-center')}
               />
             </div>
 
@@ -796,7 +796,7 @@ export function GhostSignIn() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="000000"
-              className={cn(ghostAuthInputClass, 'font-mono tracking-[0.25em] text-center')}
+              className={cn(bightAuthInputClass, 'font-mono tracking-[0.25em] text-center')}
             />
           </div>
           <EditorButton type="submit" tone="primary" size="lg" disabled={busy} className="w-full">
@@ -850,7 +850,7 @@ export function GhostSignIn() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="000000"
-                className={cn(ghostAuthInputClass, 'font-mono tracking-[0.25em] text-center')}
+                className={cn(bightAuthInputClass, 'font-mono tracking-[0.25em] text-center')}
               />
             </div>
             <div className="space-y-1.5">
@@ -868,7 +868,7 @@ export function GhostSignIn() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Create password"
-                  className={cn(ghostAuthInputClass, 'pr-10')}
+                  className={cn(bightAuthInputClass, 'pr-10')}
                 />
                 <button
                   type="button"
@@ -935,7 +935,7 @@ function evaluatePasswordStrength(password: string): PasswordStrengthResult {
 
 type SignUpStep = 'email' | 'password' | 'profile' | 'verify_email' | 'complete_oauth'
 
-export function GhostSignUp() {
+export function BightSignUp() {
   const pathname = usePathname()
   const clerk = useClerk()
   const { signUp, errors, fetchStatus } = useSignUp()
@@ -953,7 +953,7 @@ export function GhostSignUp() {
   const [fullName, setFullName] = useState('')
   const [code, setCode] = useState('')
   const [localError, setLocalError] = useState<string | null>(null)
-  const [loadingOAuth, setLoadingOAuth] = useState<GhostOAuthStrategy | null>(null)
+  const [loadingOAuth, setLoadingOAuth] = useState<BightOAuthStrategy | null>(null)
   const [resendingCode, setResendingCode] = useState(false)
   const [clerkTimedOut, setClerkTimedOut] = useState(false)
 
@@ -1011,7 +1011,7 @@ export function GhostSignUp() {
   const passwordsMatch = Boolean(confirmPassword && password === confirmPassword)
   const passwordsMismatch = Boolean(confirmPassword && password !== confirmPassword)
 
-  const handleOAuth = async (strategy: GhostOAuthStrategy) => {
+  const handleOAuth = async (strategy: BightOAuthStrategy) => {
     if (!clerkReady || !signUp) {
       setLocalError('Authentication is still loading. Please wait a moment and try again.')
       return
@@ -1268,7 +1268,7 @@ export function GhostSignUp() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email address"
-                className={ghostAuthInputClass}
+                className={bightAuthInputClass}
               />
             </div>
 
@@ -1289,7 +1289,7 @@ export function GhostSignUp() {
       {effectiveStep === 'complete_oauth' && (
         <div className="space-y-4">
           <p className="text-xs text-text-muted">
-            One last detail to finish creating your Ghost AI account.
+            One last detail to finish creating your Bight account.
           </p>
           <form onSubmit={handleCompleteOAuth} className="space-y-4">
             {signUp?.missingFields.includes('email_address') && (
@@ -1306,7 +1306,7 @@ export function GhostSignUp() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className={ghostAuthInputClass}
+                  className={bightAuthInputClass}
                 />
               </div>
             )}
@@ -1326,7 +1326,7 @@ export function GhostSignUp() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Choose a username"
-                className={ghostAuthInputClass}
+                className={bightAuthInputClass}
               />
             </div>
 
@@ -1383,7 +1383,7 @@ export function GhostSignUp() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Create password"
-                  className={cn(ghostAuthInputClass, 'pr-10')}
+                  className={cn(bightAuthInputClass, 'pr-10')}
                 />
                 <button
                   type="button"
@@ -1480,7 +1480,7 @@ export function GhostSignUp() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your password"
                   className={cn(
-                    ghostAuthInputClass,
+                    bightAuthInputClass,
                     'pr-10',
                     passwordsMismatch && 'border-state-error/50 focus:border-state-error'
                   )}
@@ -1543,7 +1543,7 @@ export function GhostSignUp() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="ada_lovelace"
-                className={ghostAuthInputClass}
+                className={bightAuthInputClass}
               />
             </div>
 
@@ -1561,7 +1561,7 @@ export function GhostSignUp() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Ada Lovelace"
-                className={ghostAuthInputClass}
+                className={bightAuthInputClass}
               />
             </div>
 
@@ -1620,7 +1620,7 @@ export function GhostSignUp() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="000000"
-                className={cn(ghostAuthInputClass, 'font-mono tracking-[0.25em] text-center')}
+                className={cn(bightAuthInputClass, 'font-mono tracking-[0.25em] text-center')}
               />
             </div>
             <EditorButton type="submit" tone="primary" size="lg" disabled={busy} className="w-full">
