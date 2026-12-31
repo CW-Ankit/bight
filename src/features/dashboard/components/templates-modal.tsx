@@ -13,8 +13,8 @@ import {
 } from '@/components/ui/dialog'
 import { EditorButton } from '@/components/ui/editor-button'
 import { Skeleton } from '@/components/layouts/loading-skeleton'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
-import { GhostEmptySearch } from '@/components/illustrations'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
+import { BightEmptySearch } from '@/components/illustrations'
 import type { CanvasTemplate, TemplateComplexity } from '@/lib/templates'
 import { NODE_COLORS, NodeShape } from '@/lib/canvas/types'
 import { cn } from '@/lib/utils'
@@ -1081,7 +1081,7 @@ export function StarterTemplatesModal({
               </DialogHeader>
 
               {/* Category Filter Strip with Edge Fade */}
-              <GhostScrollArea
+              <BightScrollArea
                 orientation="horizontal"
                 hideScrollbar
                 edgeFade
@@ -1100,10 +1100,10 @@ export function StarterTemplatesModal({
                     </EditorButton>
                   ))}
                 </div>
-              </GhostScrollArea>
+              </BightScrollArea>
 
               {/* Templates Grid with Custom Scrollbar */}
-              <GhostScrollArea
+              <BightScrollArea
                 orientation="vertical"
                 className="flex-1 min-h-0"
                 viewportClassName="pr-3 py-1"
@@ -1201,7 +1201,7 @@ export function StarterTemplatesModal({
 
                   {!isLoading && filteredTemplates.length === 0 && (
                     <div className="col-span-full py-12 flex flex-col items-center justify-center text-center text-text-muted space-y-2">
-                      <GhostEmptySearch size="md" theme="dark" className="mb-2" />
+                      <BightEmptySearch size="md" theme="dark" className="mb-2" />
                       <p className="text-sm">
                         {templates.length === 0
                           ? 'No templates available.'
@@ -1210,7 +1210,7 @@ export function StarterTemplatesModal({
                     </div>
                   )}
                 </div>
-              </GhostScrollArea>
+              </BightScrollArea>
             </>
           )}
         </DialogContent>

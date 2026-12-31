@@ -15,9 +15,30 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ spec
     const { specId } = await params
     const { userId, convex } = await getOptionalConvex()
 
-    const spec = await convex.query(api.specs.getById, {
-      specId: specId as Id<'specs'>,
-    })
+    let spec = null
+    try {
+      spec = await convex.query(api.specs.getById, {
+        specId: specId as Id<'specs'>,
+      })
+    } catch (queryError) {
+      const msg = queryError instanceof Error ? queryError.message.toLowerCase() : ''
+      // In production, Convex redacts v.id() validation errors as "Server Error"
+      // when the path param is not a valid Convex document ID format.
+      if (
+        msg.includes('validator') ||
+        msg.includes('argumentvalidationerror') ||
+        msg.includes('expected id') ||
+        msg.includes('unable to validate id') ||
+        msg.includes('not a valid id') ||
+        (msg.includes('server error') && !/^[a-z0-9]{20,}$/i.test(specId))
+      ) {
+        return NextResponse.json(
+          { error: userId ? 'Invalid spec ID' : 'Unauthorized' },
+          { status: userId ? 400 : 401 }
+        )
+      }
+      throw queryError
+    }
 
     if (!spec) {
       return NextResponse.json(

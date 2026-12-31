@@ -679,7 +679,10 @@ const PillNav = ({
       if (introRef.current && next !== collapsed) pendingRef.current = next
       if (next !== collapsed) {
         setCollapsed(next)
-        if (!next) setOpen(false)
+        if (!next) {
+          setOpen(false)
+          setPanelShown(false)
+        }
       }
     }
     evaluate()
@@ -687,7 +690,11 @@ const PillNav = ({
     if (root.parentElement) observer.observe(root.parentElement)
     if (actionRef.current) observer.observe(actionRef.current)
     observer.observe(measureEl)
-    return () => observer.disconnect()
+    window.addEventListener('resize', evaluate, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', evaluate)
+    }
   }, [collapse, collapsed, joined, hasLogo, hasAction, size])
 
   useLayoutEffect(() => {

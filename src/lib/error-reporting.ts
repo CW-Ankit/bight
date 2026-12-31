@@ -93,7 +93,7 @@ export function reportError(error: unknown, context: ErrorReportContext): void {
     const body = buildSentryEnvelope(parsed, error, context)
     const headers = {
       'Content-Type': 'application/x-sentry-envelope',
-      'X-Sentry-Auth': `Sentry sentry_version=7, sentry_key=${parsed.publicKey}, sentry_client=ghost-ai/1.0`,
+      'X-Sentry-Auth': `Sentry sentry_version=7, sentry_key=${parsed.publicKey}, sentry_client=bight/1.0`,
     }
     void fetch(parsed.endpoint, {
       method: 'POST',

@@ -1,22 +1,14 @@
-export { GhostEmptyState, type GhostEmptyStateProps } from './ghost-empty-state'
-export { GhostAccessDenied, type GhostAccessDeniedProps } from './ghost-access-denied'
-export { GhostEmptyShared, type GhostEmptySharedProps } from './ghost-empty-shared'
-export { GhostEmptySearch, type GhostEmptySearchProps } from './ghost-empty-search'
-export { GhostEmptySpecs, type GhostEmptySpecsProps } from './ghost-empty-specs'
-export { GhostArchitectIdle, type GhostArchitectIdleProps } from './ghost-architect-idle'
-export { GhostThinking, type GhostThinkingProps } from './ghost-thinking'
-export { GhostLockedRoom, type GhostLockedRoomProps } from './ghost-locked-room'
-export { GhostErrorTripped, type GhostErrorTrippedProps } from './ghost-error-tripped'
-export { GhostNotFound, type GhostNotFoundProps } from './ghost-not-found'
-export {
-  GhostConnecting,
-  GhostLoadingCanvas,
-  type GhostConnectingProps,
-} from './ghost-connecting'
-export { GhostShieldBlocked, type GhostShieldBlockedProps } from './ghost-shield-blocked'
-export {
-  GhostNoCollaborators,
-  type GhostNoCollaboratorsProps,
-} from './ghost-no-collaborators'
-export { GhostEmptyCanvas, type GhostEmptyCanvasProps } from './ghost-empty-canvas'
-export { GhostHeroMascot, type GhostHeroMascotProps } from './ghost-hero-mascot'
+export { BightEmptyState, type BightEmptyStateProps } from './bight-empty-state'
+export { BightAccessDenied, type BightAccessDeniedProps } from './bight-access-denied'
+export { BightEmptyShared, type BightEmptySharedProps } from './bight-empty-shared'
+export { BightEmptySearch, type BightEmptySearchProps } from './bight-empty-search'
+export { BightEmptySpecs, type BightEmptySpecsProps } from './bight-empty-specs'
+export { BightArchitectIdle, type BightArchitectIdleProps } from './bight-architect-idle'
+export { BightThinking, type BightThinkingProps } from './bight-thinking'
+export { BightLockedRoom, type BightLockedRoomProps } from './bight-locked-room'
+export { BightErrorTripped, type BightErrorTrippedProps } from './bight-error-tripped'
+export { BightNotFound, type BightNotFoundProps } from './bight-not-found'
+export { BightConnecting, BightLoadingCanvas, type BightConnectingProps } from './bight-connecting'
+export { BightShieldBlocked, type BightShieldBlockedProps } from './bight-shield-blocked'
+export { BightNoCollaborators, type BightNoCollaboratorsProps } from './bight-no-collaborators'
+export { BightEmptyCanvas, type BightEmptyCanvasProps } from './bight-empty-canvas'

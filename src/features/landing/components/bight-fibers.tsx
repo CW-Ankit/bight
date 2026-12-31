@@ -2,17 +2,17 @@
 
 import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
 
-export type GhostFibersFiberStyle = 'dots' | 'dashes' | 'lines'
+export type BightFibersFiberStyle = 'dots' | 'dashes' | 'lines'
 
-export type GhostFibersGradient = 'depth' | 'along' | 'across'
+export type BightFibersGradient = 'depth' | 'along' | 'across'
 
-export type GhostFibersHoverEffect = 'focus' | 'part' | 'none'
+export type BightFibersHoverEffect = 'focus' | 'part' | 'none'
 
-export interface GhostFibersProps extends HTMLAttributes<HTMLDivElement> {
+export interface BightFibersProps extends HTMLAttributes<HTMLDivElement> {
   glowColor?: string
   lineColor?: string
   secondaryColor?: string
-  gradient?: GhostFibersGradient
+  gradient?: BightFibersGradient
   speed?: number
   scale?: number
   rotation?: number
@@ -26,7 +26,7 @@ export interface GhostFibersProps extends HTMLAttributes<HTMLDivElement> {
   density?: number
   thickness?: number
   flow?: number
-  fiberStyle?: GhostFibersFiberStyle
+  fiberStyle?: BightFibersFiberStyle
   tips?: number
   foldGlow?: number
   perspective?: number
@@ -39,7 +39,7 @@ export interface GhostFibersProps extends HTMLAttributes<HTMLDivElement> {
   vignette?: number
   grain?: number
   mouseInteraction?: boolean
-  hoverEffect?: GhostFibersHoverEffect
+  hoverEffect?: BightFibersHoverEffect
   mouseStrength?: number
   pulseOnClick?: boolean
   intro?: boolean
@@ -107,9 +107,9 @@ const INTRO_SECONDS = 2.6
 const CAMERA = 7.5
 const FOV = 0.56
 const RIBBON_LENGTH = 24
-const HOVER_EFFECTS: Record<GhostFibersHoverEffect, number> = { focus: 0, part: 1, none: 2 }
-const FIBER_STYLES: Record<GhostFibersFiberStyle, number> = { dots: 0, dashes: 0.45, lines: 1 }
-const GRADIENTS: Record<GhostFibersGradient, number> = { depth: 0, along: 1, across: 2 }
+const HOVER_EFFECTS: Record<BightFibersHoverEffect, number> = { focus: 0, part: 1, none: 2 }
+const FIBER_STYLES: Record<BightFibersFiberStyle, number> = { dots: 0, dashes: 0.45, lines: 1 }
+const GRADIENTS: Record<BightFibersGradient, number> = { depth: 0, along: 1, across: 2 }
 const RIBBON_TINT = [0, 0.75, 0.35]
 const PLACEMENTS = [
   [0, 0, 0, 0],
@@ -657,7 +657,7 @@ const applyMat3 = (m: number[], v: number[]) => [
   m[2] * v[0] + m[5] * v[1] + m[8] * v[2],
 ]
 
-const GhostFibers = ({
+const BightFibers = ({
   glowColor = '#01497c',
   lineColor,
   secondaryColor,
@@ -696,7 +696,7 @@ const GhostFibers = ({
   paused = false,
   dpr,
   ...rest
-}: GhostFibersProps) => {
+}: BightFibersProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wakeRef = useRef<(() => void) | null>(null)
@@ -1291,4 +1291,4 @@ const GhostFibers = ({
   )
 }
 
-export default GhostFibers
+export default BightFibers

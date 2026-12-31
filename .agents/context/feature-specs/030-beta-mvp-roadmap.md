@@ -4,7 +4,7 @@ Status: Approved (in progress on `feat/beta-mvp-m1-launch-blockers`)
 
 ## Launch Target
 
-Ship Ghost AI as a **free public beta** first:
+Ship Bight as a **free public beta** first:
 - Keep existing Starter plan limits active as cost/abuse guardrails.
 - Defer live payment checkout/Stripe billing until post-beta demand is validated.
 - Focus on closing dead-end loops, enabling real invites & collaboration, and ensuring production trust/observability.
@@ -26,7 +26,7 @@ Ship Ghost AI as a **free public beta** first:
    - Public `/privacy` and `/terms` routes (whitelisted in `src/proxy.ts`), linked from the landing footer and auth layout.
 3. **In-App Beta Feedback Modal**
    - Convex `feedback` table (`by_createdAt`, `by_userId`) + `api.beta.submitFeedback` mutation.
-   - Shared `FeedbackDialog` modal accessible from `GhostUserButton` and landing footer.
+   - Shared `FeedbackDialog` modal accessible from `BightUserButton` and landing footer.
 4. **AI Concurrency Soft Guard**
    - Disable sending in AI Architect `PromptBar` while another collaborator has `presence.thinking === true` (without disabling Stop for the active sender).
 5. **Sentry (Free Tier) Error Reporting**

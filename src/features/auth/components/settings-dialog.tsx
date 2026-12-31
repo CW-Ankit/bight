@@ -23,7 +23,7 @@ import { toast } from 'sonner'
 
 export type WorkspaceSettingsTabId = 'canvas' | 'collaboration' | 'exports'
 
-export interface GhostWorkspaceSettingsDialogProps {
+export interface BightWorkspaceSettingsDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialTab?: WorkspaceSettingsTabId
@@ -35,11 +35,11 @@ const WORKSPACE_NAV_ITEMS: ReadonlyArray<SettingsNavItem<WorkspaceSettingsTabId>
   { id: 'exports', label: 'Exports & Data', icon: Download },
 ]
 
-export function GhostWorkspaceSettingsDialog({
+export function BightWorkspaceSettingsDialog({
   open,
   onOpenChange,
   initialTab = 'canvas',
-}: GhostWorkspaceSettingsDialogProps) {
+}: BightWorkspaceSettingsDialogProps) {
   const { settings, updateSetting, resetSettings, clearLocalCache } = useAppSettings()
   const [activeTab, setActiveTab] = useState<WorkspaceSettingsTabId>(initialTab)
   const [clearingCache, setClearingCache] = useState(false)
@@ -71,7 +71,7 @@ export function GhostWorkspaceSettingsDialog({
       open={open}
       onOpenChange={handleOpenChange}
       title="Settings"
-      subtitle="Ghost AI preferences"
+      subtitle="Bight preferences"
       navItems={WORKSPACE_NAV_ITEMS}
       activeTab={activeTab}
       onTabChange={setActiveTab}

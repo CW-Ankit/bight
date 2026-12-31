@@ -3,7 +3,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { GhostOrgSwitcher, GhostUserButton } from '@/features/auth'
+import { BightOrgSwitcher, BightUserButton } from '@/features/auth'
 import {
   Archive,
   FileText,
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { EditorButton } from '@/components/ui/editor-button'
 import { AnchoredPopup } from '@/components/ui/anchored-popup'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
 import { ClientOnly } from '@/components/ui/client-only'
 import { ProjectMenuContent } from './project-menu-content'
 import { cn } from '@/lib/utils'
@@ -219,7 +219,7 @@ export function ProjectSidebar({
 
         <div className="rounded-2xl bg-black/25 p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35),0_1px_0_rgba(255,255,255,0.04)]">
           <ClientOnly>
-            <GhostOrgSwitcher />
+            <BightOrgSwitcher />
           </ClientOnly>
         </div>
       </div>
@@ -232,7 +232,7 @@ export function ProjectSidebar({
               <Pin className="h-3 w-3 text-text-muted" />
               <span>Pinned</span>
             </div>
-            <GhostScrollArea
+            <BightScrollArea
               orientation="vertical"
               className="max-h-36"
               viewportClassName="max-h-36 pr-1"
@@ -242,7 +242,7 @@ export function ProjectSidebar({
                   renderProjectRow(p, p.canManage ?? true)
                 )}
               </div>
-            </GhostScrollArea>
+            </BightScrollArea>
           </div>
         )}
 
@@ -275,7 +275,7 @@ export function ProjectSidebar({
             </div>
           </div>
 
-          <GhostScrollArea
+          <BightScrollArea
             orientation="vertical"
             className="flex-1 min-h-0"
             viewportClassName="pr-1.5"
@@ -293,7 +293,7 @@ export function ProjectSidebar({
                 </div>
               )}
             </div>
-          </GhostScrollArea>
+          </BightScrollArea>
         </div>
 
         {/* Workspace Views: Active, Archive, Trash */}
@@ -360,7 +360,7 @@ export function ProjectSidebar({
         <div className="pt-1 shrink-0">
           <div className="rounded-2xl bg-black/25 p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35),0_1px_0_rgba(255,255,255,0.04)]">
             <ClientOnly>
-              <GhostUserButton variant="sidebar" />
+              <BightUserButton variant="sidebar" />
             </ClientOnly>
           </div>
         </div>

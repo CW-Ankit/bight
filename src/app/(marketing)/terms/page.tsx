@@ -4,8 +4,8 @@ import { ArrowLeft } from 'lucide-react'
 import { Logo } from '@/components/ui/logo'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — Ghost AI',
-  description: 'Terms governing use of the Ghost AI collaborative architecture workspace.',
+  title: 'Terms of Service — Bight',
+  description: 'Terms governing use of the Bight collaborative architecture workspace.',
 }
 
 const UPDATED_DATE = 'December 23, 2026'
@@ -21,7 +21,7 @@ export default function TermsPage() {
               className="inline-flex items-center gap-2 text-text-primary hover:opacity-90 transition-opacity"
             >
               <Logo size={22} className="text-accent-primary-text" />
-              <span className="font-heading text-base font-bold tracking-tight">Ghost AI</span>
+              <span className="font-heading text-base font-bold tracking-tight">Bight</span>
             </Link>
             <Link
               href="/"
@@ -44,7 +44,7 @@ export default function TermsPage() {
               1. Public beta service
             </h2>
             <p>
-              Ghost AI is provided as a free public beta workspace for designing system
+              Bight is provided as a free public beta workspace for designing system
               architectures and generating technical specifications. Features, daily usage limits,
               and model availability may change as the product evolves.
             </p>
@@ -56,7 +56,7 @@ export default function TermsPage() {
             </h2>
             <p>
               You retain ownership of the diagrams, prompts, and technical specifications you create
-              in Ghost AI. You grant us a limited license to host, process, and display that content
+              in Bight. You grant us a limited license to host, process, and display that content
               solely to provide the workspace and execute the AI requests you initiate.
             </p>
           </section>
@@ -88,7 +88,7 @@ export default function TermsPage() {
               5. Availability &amp; liability
             </h2>
             <p>
-              During the beta period, Ghost AI is provided &quot;as is&quot; without warranties of
+              During the beta period, Bight is provided &quot;as is&quot; without warranties of
               uninterrupted uptime or fitness for a particular purpose. To the maximum extent
               permitted by law, we are not liable for indirect damages or loss of data arising from
               beta usage. Keep exported copies of critical diagrams and specs.
@@ -100,7 +100,7 @@ export default function TermsPage() {
               6. Changes to these terms
             </h2>
             <p>
-              We may update these terms as Ghost AI transitions out of beta or introduces paid
+              We may update these terms as Bight transitions out of beta or introduces paid
               plans. Continued use of the service after updates take effect constitutes acceptance
               of the revised terms.
             </p>
@@ -112,7 +112,7 @@ export default function TermsPage() {
             Privacy Policy
           </Link>
           <Link href="/" className="hover:text-text-primary transition-colors">
-            Ghost AI Home
+            Bight Home
           </Link>
         </footer>
       </div>

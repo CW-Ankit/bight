@@ -418,9 +418,11 @@ export function handleApiError(
     lower.includes('cannot invite') ||
     lower.includes('must contain') ||
     lower.includes('validator error') ||
+    lower.includes('does not match validator') ||
     lower.includes('argumentvalidationerror') ||
     lower.includes('expected id') ||
-    lower.includes('unable to validate id')
+    lower.includes('unable to validate id') ||
+    lower.includes('not a valid id')
   ) {
     return NextResponse.json({ error: message }, { status: 400 })
   }

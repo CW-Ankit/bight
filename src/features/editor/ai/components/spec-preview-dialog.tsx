@@ -32,7 +32,7 @@ import {
 } from '@/components/ui/dialog'
 import { EditorButton } from '@/components/ui/editor-button'
 import { Skeleton } from '@/components/layouts/loading-skeleton'
-import { GhostScrollArea } from '@/components/ui/ghost-scroll-area'
+import { BightScrollArea } from '@/components/ui/bight-scroll-area'
 import { cn } from '@/lib/utils'
 import type { Id } from '@/convex/_generated/dataModel'
 import type { PreviewSpecState } from '@/features/editor/ai/lib/ai-catalog'
@@ -46,7 +46,7 @@ const MarkdownPreviewPane = React.memo(function MarkdownPreviewPane({
   specMarkdownRef: React.RefObject<HTMLDivElement | null>
 }) {
   return (
-    <GhostScrollArea
+    <BightScrollArea
       orientation="vertical"
       className="min-h-0 rounded-2xl bg-bg-surface/60 px-4"
       viewportClassName="py-3 pr-2"
@@ -56,7 +56,7 @@ const MarkdownPreviewPane = React.memo(function MarkdownPreviewPane({
           {content}
         </ReactMarkdown>
       </article>
-    </GhostScrollArea>
+    </BightScrollArea>
   )
 })
 
@@ -395,7 +395,7 @@ export function SpecPreviewDialog({
             <Skeleton className="h-28 w-full rounded-xl" />
           </div>
         ) : mode === 'preview' ? (
-          <GhostScrollArea
+          <BightScrollArea
             orientation="vertical"
             className="flex-1 min-h-0"
             viewportClassName="py-2 pr-3"
@@ -405,7 +405,7 @@ export function SpecPreviewDialog({
                 {activeMarkdown}
               </ReactMarkdown>
             </article>
-          </GhostScrollArea>
+          </BightScrollArea>
         ) : (
           <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
             {/* Compact Markdown Formatting Bar */}

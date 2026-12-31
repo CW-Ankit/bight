@@ -159,7 +159,7 @@ export function CanvasCommentsOverlay({
               }}
               onClick={(e) => e.stopPropagation()}
               onMouseDown={(e) => e.stopPropagation()}
-              className="pointer-events-auto lb-root ghost-lb-popover absolute w-[320px] rounded-2xl bg-bg-surface/98 p-2 shadow-2xl backdrop-blur-2xl ring-1 ring-white/10"
+              className="pointer-events-auto lb-root bight-lb-popover absolute w-[320px] rounded-2xl bg-bg-surface/98 p-2 shadow-2xl backdrop-blur-2xl ring-1 ring-white/10"
             >
               <div className="mb-1.5 flex items-center justify-between px-1.5">
                 <span className="text-[11px] font-medium text-text-muted">New comment</span>
@@ -201,7 +201,7 @@ export function CanvasCommentsOverlay({
               }}
               onClick={(e) => e.stopPropagation()}
               onMouseDown={(e) => e.stopPropagation()}
-              className="pointer-events-auto lb-root ghost-lb-popover absolute w-[336px] max-h-[380px] overflow-y-auto rounded-2xl bg-bg-surface/98 shadow-2xl backdrop-blur-2xl ring-1 ring-white/10"
+              className="pointer-events-auto lb-root bight-lb-popover absolute w-[336px] max-h-[380px] overflow-y-auto rounded-2xl bg-bg-surface/98 shadow-2xl backdrop-blur-2xl ring-1 ring-white/10"
             >
               <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border-default bg-bg-surface/95 px-3 py-2">
                 <span className="text-[11px] font-medium text-text-secondary">

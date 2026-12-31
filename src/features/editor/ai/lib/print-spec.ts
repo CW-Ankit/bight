@@ -196,7 +196,7 @@ export function printSpecDocument({ title, htmlContent, createdAt }: PrintSpecOp
 </head>
 <body>
   <div class="header-meta">
-    <div class="brand-badge">Ghost AI Architecture Spec</div>
+    <div class="brand-badge">Bight Architecture Spec</div>
     <h1>${safeTitle}</h1>
     <div class="spec-date">Generated on ${dateStr}</div>
   </div>
@@ -204,7 +204,7 @@ export function printSpecDocument({ title, htmlContent, createdAt }: PrintSpecOp
     ${htmlContent}
   </div>
   <div class="footer-note">
-    <span>Ghost AI — Collaborative System Architecture Platform</span>
+    <span>Bight — Collaborative System Architecture Platform</span>
     <span>Technical Specification</span>
   </div>
 </body>

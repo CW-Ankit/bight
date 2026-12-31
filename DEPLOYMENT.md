@@ -1,10 +1,10 @@
-# Deployment Guide: Ghost AI
+# Deployment Guide: Bight
 
-This guide provides step-by-step instructions to deploy Ghost AI for free using **Vercel**, **Convex**, **Clerk**, and **Liveblocks**.
+This guide provides step-by-step instructions to deploy Bight for free using **Vercel**, **Convex**, **Clerk**, and **Liveblocks**.
 
 ## 🚀 Architecture Overview
 
-Ghost AI uses a modern, serverless stack designed for real-time collaboration:
+Bight uses a modern, serverless stack designed for real-time collaboration:
 
 - **Frontend & Hosting**: Vercel (Next.js 16)
 - **Backend & Database**: Convex
@@ -47,7 +47,7 @@ Convex handles your database and serverless functions.
 3. Go to **API Keys** and copy:
    - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
    - `CLERK_SECRET_KEY`
-4. Set the **Authorized Redirect URIs** to your Vercel production domain (e.g., `https://your-app.vercel.app`).
+4. Set the **Authorized Redirect URIs** to your Vercel production domain (e.g., `https://usebight.vercel.app`). If configuring a Clerk frontend proxy, point `NEXT_PUBLIC_CLERK_PROXY_URL` to `https://usebight.vercel.app/__clerk` (no trailing slash).
 
 ### 4. Setup Liveblocks (Real-time)
 

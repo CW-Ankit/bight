@@ -5,13 +5,13 @@ import { api } from '@/convex/_generated/api'
 import type { Id } from '@/convex/_generated/dataModel'
 import { getOptionalConvex, readVerifiedArtifact } from '@/lib/server/api-auth'
 import { PublicSpecView } from '@/features/editor'
-import { GhostLockedRoom } from '@/components/illustrations'
+import { BightLockedRoom } from '@/components/illustrations'
 
 function SpecNotAccessible() {
   return (
     <main className="min-h-screen w-full bg-bg-base text-text-primary flex items-center justify-center p-6">
       <div className="max-w-md w-full rounded-3xl bg-bg-surface p-8 text-center flex flex-col items-center gap-4 shadow-2xl">
-        <GhostLockedRoom size={140} theme="dark" />
+        <BightLockedRoom size={140} theme="dark" />
         <div className="space-y-1.5">
           <h1 className="font-heading text-lg font-semibold text-text-primary">
             Specification unavailable

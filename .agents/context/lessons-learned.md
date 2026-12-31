@@ -1,4 +1,4 @@
-# Lessons Learned & Mistakes Log: Ghost AI
+# Lessons Learned & Mistakes Log: Bight
 
 This document serves as the project's engineering memory, recording mistakes, bugs, architectural oversights, security findings, and performance traps encountered during development, along with the root causes and preventative patterns.
 
@@ -204,7 +204,7 @@ This document serves as the project's engineering memory, recording mistakes, bu
 ### 8.2 Next.js 16 CLI Deprecation of `next lint`
 
 - **Mistake**: Retaining `"lint": "next lint"` in `package.json` under Next.js 16.2.4.
-- **Symptom**: `pnpm lint` failed with `Invalid project directory provided, no such directory: D:\Projects\ghost-ai\lint`.
+- **Symptom**: `pnpm lint` failed with `Invalid project directory provided, no such directory: D:\Projects\bight\lint`.
 - **Root Cause**: Next.js 16 dropped the embedded `next lint` sub-command, treating `lint` as a directory argument to `next dev/build`.
 - **Solution**: Updated `package.json` script to `"lint": "eslint ."` and registered `convex/_generated/**` in ESLint's `globalIgnores`.
 
@@ -345,12 +345,12 @@ This document serves as the project's engineering memory, recording mistakes, bu
 
 ### 16.1 Runtime Data (`auth()`, `params`, `usePathname()`) Outside `<Suspense>` with `cacheComponents: true`
 
-- **Mistake**: Calling `await auth()` at the top level of `app/page.tsx` and `app/editor/[roomId]/page.tsx`, and rendering client components using `usePathname()` (`GhostSignIn`, `GhostSignUp`) without `<Suspense>` while `cacheComponents: true` is enabled in `next.config.ts`.
+- **Mistake**: Calling `await auth()` at the top level of `app/page.tsx` and `app/editor/[roomId]/page.tsx`, and rendering client components using `usePathname()` (`BightSignIn`, `BightSignUp`) without `<Suspense>` while `cacheComponents: true` is enabled in `next.config.ts`.
 - **Symptom**: Next.js 16.4.6 threw `Blocking Route: Next.js encountered runtime data during prerendering` on `/` and `CLIENT_HOOK_DYNAMIC` prerender errors on `/sign-in/[[...sign-in]]` during `next build`.
 - **Root Cause**: With `cacheComponents: true`, Next.js requires all runtime request data (`cookies()`, `headers()`, `params`, `auth()`) and dynamic client URL hooks (`usePathname()`) to either be omitted from the static shell or wrapped inside a `<Suspense>` boundary.
 - **Solution**:
   1. Removed server-side `await auth()` from `app/page.tsx` and read auth state on the client via `useAuth()` in `PricingSection` (matching `LandingNav`), keeping `/` 100% static.
-  2. Wrapped `<GhostSignIn />`, `<GhostSignUp />`, and `EditorRoomContent` (`await params` + `await auth()`) in `<Suspense>` boundaries so their routes prerender cleanly with Partial Prerendering (`◐`).
+  2. Wrapped `<BightSignIn />`, `<BightSignUp />`, and `EditorRoomContent` (`await params` + `await auth()`) in `<Suspense>` boundaries so their routes prerender cleanly with Partial Prerendering (`◐`).
 
 ### 16.2 Calling `"use client"` Module Functions from Server Components During Prerender
 
@@ -362,11 +362,11 @@ This document serves as the project's engineering memory, recording mistakes, bu
 
 ### 16.3 Documenting a Production Env Var with an Unreachable Host (`NEXT_PUBLIC_CLERK_PROXY_URL`)
 
-- **Mistake**: `.env.example` documented the production Clerk proxy URL as `https://accounts.ghost-ai-zeta.vercel.app/__clerk/` — a host that does not exist — and it was set verbatim in Vercel's environment variables.
+- **Mistake**: `.env.example` documented the production Clerk proxy URL as `https://accounts.bight.vercel.app/__clerk/` — a host that does not exist — and it was set verbatim in Vercel's environment variables.
 - **Symptom**: Production-only auth breakage: sign-up form rendered but its button silently did nothing (`if (!signUp) return` when Clerk never initializes), and the organisation switcher / user profile popovers hung on infinite skeletons. Local dev worked because `.env.local` omits `NEXT_PUBLIC_CLERK_PROXY_URL`, so Clerk fell back to direct FAPI calls.
-- **Root Cause**: `NEXT_PUBLIC_*` values are inlined into the client bundle at build time; the browser routed every Clerk FAPI request to the unreachable `accounts.` host, so the Clerk client never finished bootstrapping (`isLoaded` stayed `false`). Verified by finding the literal dead URL inside the deployed production chunk and by the host failing to respond while the real app answered at `ghost-ai-zeta.vercel.app`.
+- **Root Cause**: `NEXT_PUBLIC_*` values are inlined into the client bundle at build time; the browser routed every Clerk FAPI request to the unreachable `accounts.` host, so the Clerk client never finished bootstrapping (`isLoaded` stayed `false`). Verified by finding the literal dead URL inside the deployed production chunk and by the host failing to respond while the real app answered at `bight.vercel.app`.
 - **Solution**: Set `NEXT_PUBLIC_CLERK_PROXY_URL=https://<actual-production-domain>/__clerk` (no trailing slash) in Vercel and redeploy (inlined value requires a fresh build). Alternatively, remove the variable entirely — the app's `pk_test_` dev instance works with direct FAPI, so the proxy is only needed when a production domain requires it.
-- **Preventative Pattern**: Never document exact deployment URLs from memory — verify the host resolves and answers (curl) before writing it into `.env.example`, and smoke-test a production env var's host right after setting it in the dashboard.
+- **Preventative Pattern**: Never document exact deployment URLs from memory — verify the host resolves and answers (curl) before writing it into `.env.example`, and smoke-test a production env var's host right after setting it in the dashboard. Also note that `404 DEPLOYMENT_NOT_FOUND` on a `*.vercel.app` domain does **not** guarantee it is unclaimed — another team may own it with no active deployment (Vercel returns `409 owned-on-other-team` when attempting to attach it, as happened with `bight.vercel.app` before moving to `usebight.vercel.app`).
 
 ### 16.4 Mistral Model Quota Variance Across Aliases & Liveblocks `useStorage` Reference Equality
 
