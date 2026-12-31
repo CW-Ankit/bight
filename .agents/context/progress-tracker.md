@@ -25,7 +25,8 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Completed
 
 - [x] Full Rebrand to **Bight** (`rebrand/bight`):
-  - Rebranded product identity, copy, metadata, docs, and historical `.agents/` context/issue/spec logs to **Bight** (`BIGHT` hero display), tagline *The Agentic Way to Design your Systems*, repository slug `CW-Ankit/bight`, and target production URL `https://bight.vercel.app`.
+  - Rebranded product identity, copy, metadata, docs, and historical `.agents/` context/issue/spec logs to **Bight** (`BIGHT` hero display), tagline *The Agentic Way to Design your Systems*, repository slug `CW-Ankit/bight`, and target production URL `https://usebight.vercel.app` (`bight.vercel.app` was already claimed on another Vercel team).
+  - Merged PR #4 (`25bf4b4`), renamed GitHub repo `CW-Ankit/ghost-ai` → `CW-Ankit/bight`, renamed Clerk app `Ghost AI` → `Bight`, and configured the new `usebight` Vercel project (Node `24.x`, Web Analytics enabled, public env vars copied; secret env vars and Clerk Dashboard domain/proxy cutover pending manual setup).
   - Replaced logo identity with the Concept B Node-Arc "B" geometric monogram (`logo.tsx`, `icon.svg`, `favicon.ico`).
   - Renamed and replaced the 14 active SVG illustrations (`bight-*.tsx`) with geometric arc/rope-curve SVGs and removed `bight-hero-mascot.tsx` (formerly the hero mascot).
   - Hard-renamed UI/landing components (`bight-scroll-area.tsx` / `BightScrollArea`, `bight-fibers.tsx` / `BightFibers`), CSS hooks (`bight-node-handle`, `bight-lb-popover`), custom events (`bight:export-prepare`, `bight:export-done`), and client storage keys (`bight_*`, `bight-autosave-*`).

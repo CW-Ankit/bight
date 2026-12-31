@@ -47,7 +47,7 @@ Convex handles your database and serverless functions.
 3. Go to **API Keys** and copy:
    - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
    - `CLERK_SECRET_KEY`
-4. Set the **Authorized Redirect URIs** to your Vercel production domain (e.g., `https://bight.vercel.app`). If configuring a Clerk frontend proxy, point `NEXT_PUBLIC_CLERK_PROXY_URL` to `https://bight.vercel.app/__clerk` (no trailing slash).
+4. Set the **Authorized Redirect URIs** to your Vercel production domain (e.g., `https://usebight.vercel.app`). If configuring a Clerk frontend proxy, point `NEXT_PUBLIC_CLERK_PROXY_URL` to `https://usebight.vercel.app/__clerk` (no trailing slash).
 
 ### 4. Setup Liveblocks (Real-time)
 
