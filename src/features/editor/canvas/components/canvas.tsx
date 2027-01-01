@@ -68,6 +68,7 @@ import {
   buildFreehandNodeFromPoints,
   cloneSelectionWithEdges,
   computeAlignmentGuides,
+  DEFAULT_FIT_VIEW_OPTIONS,
   findElementsHitBySegment,
   findEnclosedNodeIds,
   findEnclosingFrame,
@@ -447,7 +448,10 @@ function CanvasInner({ projectId }: { projectId: string }) {
 
   const handleZoomIn = useCallback(() => zoomIn({ duration: 240 }), [zoomIn])
   const handleZoomOut = useCallback(() => zoomOut({ duration: 240 }), [zoomOut])
-  const handleFitView = useCallback(() => fitView({ duration: 300 }), [fitView])
+  const handleFitView = useCallback(
+    () => fitView({ ...DEFAULT_FIT_VIEW_OPTIONS, duration: 300 }),
+    [fitView]
+  )
 
   // ——— Broadcast selected node IDs to collaborators (only when selection changes) ———
   const lastBroadcastSelectionRef = useRef<string>('')
@@ -472,7 +476,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
     )
     setNodes(laidOutNodes)
     setEdges(laidOutEdges)
-    setTimeout(() => fitView({ duration: 340, padding: 0.2 }), 60)
+    setTimeout(() => fitView({ ...DEFAULT_FIT_VIEW_OPTIONS, duration: 340 }), 60)
   }, [isReadOnly, getNodes, getEdges, setNodes, setEdges, fitView])
 
   // ——— Finish freehand drawing (smooth quadratic ink) ———
@@ -544,12 +548,16 @@ function CanvasInner({ projectId }: { projectId: string }) {
     (connection: Connection) => {
       if (isReadOnly || !connection.source || !connection.target) return
       if (connection.source === connection.target) return
+      const sourceNode = getNode(connection.source)
+      const targetNode = getNode(connection.target)
+      const fallbackHandles =
+        sourceNode && targetNode ? resolveOptimalHandles(sourceNode, targetNode) : null
       const newEdge: CanvasEdgeType = {
         id: createCanvasNodeId('edge'),
         source: connection.source,
         target: connection.target,
-        sourceHandle: connection.sourceHandle ?? null,
-        targetHandle: connection.targetHandle ?? null,
+        sourceHandle: connection.sourceHandle ?? fallbackHandles?.sourceHandle ?? null,
+        targetHandle: connection.targetHandle ?? fallbackHandles?.targetHandle ?? null,
         type: 'canvasEdge',
         data: {
           label: '',
@@ -561,7 +569,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
       }
       setEdges((eds) => addEdge(newEdge, eds))
     },
-    [isReadOnly, settings.defaultConnectorStyle, settings.defaultArrowhead, setEdges]
+    [isReadOnly, getNode, settings.defaultConnectorStyle, settings.defaultArrowhead, setEdges]
   )
 
   const handleReconnectStart = useCallback(() => {
@@ -825,7 +833,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
         zoomIn: handleZoomIn,
         zoomOut: handleZoomOut,
         zoomToOne: () => zoomTo(1, { duration: 240 }),
-        fitAll: () => fitView({ duration: 300, padding: 0.2 }),
+        fitAll: () => fitView({ ...DEFAULT_FIT_VIEW_OPTIONS, duration: 300 }),
         fitNodes: (selected) => fitView({ nodes: selected, duration: 300, padding: 0.35 }),
         undo,
         redo,
@@ -1208,7 +1216,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
             const canvasData = parseCanvasSnapshot(source)
             if (canvasData && canvasData.nodes.length > 0) {
               hydrateRoom(canvasData, { onlyIfEmpty: true })
-              setTimeout(() => fitView({ duration: 400, padding: 0.2 }), 150)
+              setTimeout(() => fitView({ ...DEFAULT_FIT_VIEW_OPTIONS, duration: 400 }), 150)
             }
           }
         } catch (err) {
@@ -1223,7 +1231,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
       const parsed = parseCanvasSnapshot(templateDoc)
       if (parsed) {
         hydrateRoom(parsed, { onlyIfEmpty: true })
-        setTimeout(() => fitView({ duration: 400, padding: 0.2 }), 150)
+        setTimeout(() => fitView({ ...DEFAULT_FIT_VIEW_OPTIONS, duration: 400 }), 150)
       }
       return
     }
@@ -1238,7 +1246,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
       const parsed = parseCanvasSnapshot(projectDoc.canvasSnapshot)
       if (parsed && parsed.nodes.length > 0) {
         hydrateRoom(parsed, { onlyIfEmpty: true })
-        setTimeout(() => fitView({ duration: 400, padding: 0.2 }), 150)
+        setTimeout(() => fitView({ ...DEFAULT_FIT_VIEW_OPTIONS, duration: 400 }), 150)
       }
     }
   }, [
@@ -1315,14 +1323,16 @@ function CanvasInner({ projectId }: { projectId: string }) {
       ? ConnectionLineType.Straight
       : settings.defaultConnectorStyle === 'step'
         ? ConnectionLineType.Step
-        : ConnectionLineType.Bezier
+        : settings.defaultConnectorStyle === 'bezier'
+          ? ConnectionLineType.Bezier
+          : ConnectionLineType.SmoothStep
 
   return (
     <div
       data-canvas-surface="true"
       data-canvas-tool={effectiveTool}
       data-connecting={isConnecting || arrowDragActive ? 'true' : undefined}
-      className={`h-full w-full ${themeBgClass} relative overflow-hidden ${cursorClass}`}
+      className={`@container h-full w-full ${themeBgClass} relative overflow-hidden ${cursorClass}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onMouseDown={handleMouseDown}
@@ -1379,6 +1389,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
         snapToGrid={settings.snapToGrid}
         snapGrid={[15, 15]}
         fitView
+        fitViewOptions={DEFAULT_FIT_VIEW_OPTIONS}
       >
         {settings.gridStyle !== 'none' && (
           <Background
@@ -1391,7 +1402,7 @@ function CanvasInner({ projectId }: { projectId: string }) {
           <MiniMap
             pannable
             zoomable
-            className="!bg-bg-surface/95 border border-white/[0.09] rounded-xl overflow-hidden shadow-2xl !bottom-12 !right-4"
+            className="!bg-bg-surface/95 border border-white/[0.09] rounded-xl overflow-hidden shadow-2xl !bottom-16 !right-4"
             style={{ backgroundColor: 'var(--bg-surface)' }}
             bgColor="#0b0d11"
             maskColor="rgba(0, 8, 20, 0.78)"
@@ -1417,15 +1428,12 @@ function CanvasInner({ projectId }: { projectId: string }) {
         showResolved={showResolvedComments}
       />
 
-      {/* Bottom-left canvas tool dock & viewport controls */}
+      {/* Bottom action bar: secondary controls on the left, primary tools centered */}
       <div
         data-canvas-chrome="true"
-        className="pointer-events-none absolute bottom-4 left-4 z-40 flex flex-wrap-reverse items-center gap-2 max-w-[calc(100%-2rem)]"
+        className="pointer-events-none absolute inset-x-4 bottom-4 z-40 flex flex-wrap-reverse items-center justify-between gap-2 @[1380px]:grid @[1380px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @[1380px]:items-center @[1380px]:gap-3"
       >
-        <div className="pointer-events-auto max-w-full">
-          <CanvasToolbar />
-        </div>
-        <div className="pointer-events-auto">
+        <div className="pointer-events-auto shrink-0 @[1380px]:justify-self-start">
           <CanvasControlBar
             onZoomIn={handleZoomIn}
             onZoomOut={handleZoomOut}
@@ -1449,6 +1457,10 @@ function CanvasInner({ projectId }: { projectId: string }) {
             onToggleResolvedComments={() => setShowResolvedComments((v) => !v)}
           />
         </div>
+        <div className="pointer-events-auto max-w-full shrink-0 mx-auto @[1380px]:mx-0 @[1380px]:justify-self-center">
+          <CanvasToolbar />
+        </div>
+        <div aria-hidden="true" className="hidden @[1380px]:block" />
       </div>
 
       {/* Empty canvas hint */}

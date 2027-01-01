@@ -225,9 +225,10 @@ const THEME_OPTIONS: ReadonlyArray<{ value: CanvasTheme; label: string }> = [
 ]
 
 const CONNECTOR_OPTIONS: ReadonlyArray<{ value: ConnectorStyle; label: string }> = [
-  { value: 'bezier', label: 'Smooth' },
-  { value: 'straight', label: 'Straight' },
+  { value: 'smooth', label: 'Smooth' },
   { value: 'step', label: 'Step' },
+  { value: 'straight', label: 'Straight' },
+  { value: 'bezier', label: 'Curve' },
 ]
 
 export function CanvasToolbar() {
@@ -471,6 +472,7 @@ export function CanvasToolbar() {
                 value={settings.defaultConnectorStyle}
                 options={CONNECTOR_OPTIONS}
                 onChange={(val) => updateSetting('defaultConnectorStyle', val)}
+                columns={4}
               />
             )}
           </div>

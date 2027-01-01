@@ -30,12 +30,64 @@ const TEXT_ALIGN_MAP: Record<TextAlign, string> = {
   right: 'text-right',
 }
 
-function getShapeContentPadding(shape: NodeShape): string {
-  if (shape === 'diamond') return 'px-7 py-5'
-  if (shape === 'hexagon') return 'px-7 py-2.5'
-  if (shape === 'circle') return 'px-4 py-4'
-  if (shape === 'cylinder') return 'pt-6 pb-3 px-3.5'
-  return 'px-3.5 py-2.5'
+function getShapeContentStyle(
+  shape: NodeShape,
+  width: number,
+  height: number
+): React.CSSProperties {
+  if (shape === 'diamond') {
+    return {
+      paddingLeft: Math.max(16, Math.round(width * 0.17)),
+      paddingRight: Math.max(16, Math.round(width * 0.17)),
+      paddingTop: Math.max(12, Math.round(height * 0.16)),
+      paddingBottom: Math.max(12, Math.round(height * 0.16)),
+    }
+  }
+  if (shape === 'hexagon') {
+    return {
+      paddingLeft: Math.max(18, Math.round(width * 0.14)),
+      paddingRight: Math.max(18, Math.round(width * 0.14)),
+      paddingTop: 8,
+      paddingBottom: 8,
+    }
+  }
+  if (shape === 'circle') {
+    const pad = Math.max(12, Math.round(Math.min(width, height) * 0.14))
+    return { padding: pad }
+  }
+  if (shape === 'cylinder') {
+    return {
+      paddingTop: Math.min(28, Math.max(16, Math.round(height * 0.3))),
+      paddingBottom: 8,
+      paddingLeft: 14,
+      paddingRight: 14,
+    }
+  }
+  return {
+    paddingLeft: 14,
+    paddingRight: 14,
+    paddingTop: 8,
+    paddingBottom: 8,
+  }
+}
+
+function resolveAdaptiveFontClass(
+  shape: NodeShape,
+  fontSize: FontSize,
+  label: string,
+  width: number,
+  height: number
+): string {
+  const isCompactNonRect =
+    (shape === 'diamond' || shape === 'circle' || shape === 'hexagon' || shape === 'cylinder') &&
+    (width <= 195 || height <= 82)
+  if (isCompactNonRect && label.length > 14 && fontSize === 'md') {
+    return 'text-xs'
+  }
+  if (isCompactNonRect && label.length > 22 && fontSize === 'lg') {
+    return 'text-sm'
+  }
+  return FONT_SIZE_MAP[fontSize]
 }
 
 function RoughNodeShape({
@@ -209,7 +261,14 @@ function CanvasNodeComponent({ id, data, selected, width, height }: NodeProps<Ca
     }
   }
 
-  const paddingClass = getShapeContentPadding(shape)
+  const contentStyle = getShapeContentStyle(shape, boxWidth, boxHeight)
+  const resolvedFontClass = resolveAdaptiveFontClass(
+    shape,
+    fontSize,
+    data.label || '',
+    boxWidth,
+    boxHeight
+  )
   const canConnectNode = !isReadOnly && !locked
   const sourceHandleClass = cn(
     HANDLE_BASE_CLASS,
@@ -330,13 +389,16 @@ function CanvasNodeComponent({ id, data, selected, width, height }: NodeProps<Ca
           selected={selected}
         />
 
-        <div className={cn('absolute inset-0 flex items-center justify-center pointer-events-none', paddingClass)}>
+        <div
+          className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
+          style={contentStyle}
+        >
           {isEditing ? (
             <textarea
               ref={textareaRef}
               className={cn(
                 'w-full h-full bg-transparent resize-none outline-none border-none p-1',
-                FONT_SIZE_MAP[fontSize],
+                resolvedFontClass,
                 TEXT_ALIGN_MAP[textAlign],
                 'font-medium pointer-events-auto leading-snug'
               )}
@@ -350,9 +412,9 @@ function CanvasNodeComponent({ id, data, selected, width, height }: NodeProps<Ca
           ) : (
             <span
               className={cn(
-                FONT_SIZE_MAP[fontSize],
+                resolvedFontClass,
                 TEXT_ALIGN_MAP[textAlign],
-                'font-medium whitespace-pre-wrap break-words leading-snug line-clamp-5 max-w-full'
+                'font-medium whitespace-pre-wrap break-words leading-tight line-clamp-5 max-w-full overflow-hidden'
               )}
               style={{ color: color.text }}
             >

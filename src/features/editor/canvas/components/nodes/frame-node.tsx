@@ -109,7 +109,7 @@ function FrameNodeComponent({ id, data, selected, width, height }: NodeProps<Can
 
       {/* Top-left Frame Title Tab */}
       <div
-        className="absolute -top-6 left-0 flex items-center gap-1.5 px-2 py-0.5 rounded-t-md border border-b-0 bg-bg-surface/95 backdrop-blur-sm"
+        className="absolute -top-6 left-0 max-w-[calc(100%-8px)] flex items-center gap-1.5 px-2 py-0.5 rounded-t-md border border-b-0 bg-bg-surface/95 backdrop-blur-sm"
         style={{ borderColor: selected ? 'var(--accent-primary-text)' : `${color.stroke}55` }}
       >
         {isEditing ? (
@@ -130,14 +130,14 @@ function FrameNodeComponent({ id, data, selected, width, height }: NodeProps<Can
               }
             }}
             className={cn(
-              'bg-transparent outline-none border-none font-mono font-medium min-w-[60px] max-w-[180px]',
+              'bg-transparent outline-none border-none font-mono font-medium min-w-[60px] max-w-[220px]',
               LABEL_SIZE[fontSize]
             )}
             style={{ color: color.text }}
           />
         ) : (
           <span
-            className={cn('font-mono font-medium tracking-tight select-none', LABEL_SIZE[fontSize])}
+            className={cn('font-mono font-medium tracking-tight select-none truncate', LABEL_SIZE[fontSize])}
             style={{ color: color.text }}
           >
             {data.label || 'Frame'}

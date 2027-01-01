@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from 'react'
 
 export type GridStyle = 'dots' | 'lines' | 'crosses' | 'none'
 export type CanvasTheme = 'obsidian' | 'blueprint' | 'midnight'
-export type ConnectorStyle = 'bezier' | 'straight' | 'step'
+export type ConnectorStyle = 'smooth' | 'step' | 'straight' | 'bezier'
 export type ArrowheadStyle = 'arrow' | 'open' | 'both' | 'none'
 export type AiModelPreference = 'cf-smart' | 'cf-fast' | 'cf-spec'
 export type AiDetailLevel = 'concise' | 'balanced' | 'comprehensive'
@@ -56,7 +56,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   snapToGrid: false,
   gridStyle: 'dots',
   canvasTheme: 'obsidian',
-  defaultConnectorStyle: 'bezier',
+  defaultConnectorStyle: 'smooth',
   defaultArrowhead: 'arrow',
   defaultShapeColor: '#5ba8dc',
   autoPanOnSelect: false,
@@ -84,7 +84,7 @@ const SETTINGS_CHANGE_EVENT = 'bight_settings_change'
 
 const GRID_STYLES: readonly GridStyle[] = ['dots', 'lines', 'crosses', 'none']
 const CANVAS_THEMES: readonly CanvasTheme[] = ['obsidian', 'blueprint', 'midnight']
-const CONNECTOR_STYLES: readonly ConnectorStyle[] = ['bezier', 'straight', 'step']
+const CONNECTOR_STYLES: readonly ConnectorStyle[] = ['smooth', 'step', 'straight', 'bezier']
 const ARROWHEAD_STYLES: readonly ArrowheadStyle[] = ['arrow', 'open', 'both', 'none']
 const AI_MODELS: readonly AiModelPreference[] = ['cf-smart', 'cf-fast', 'cf-spec']
 const LEGACY_AI_MODEL_MAP: Record<string, AiModelPreference> = {

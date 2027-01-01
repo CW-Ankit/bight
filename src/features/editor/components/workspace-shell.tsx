@@ -27,6 +27,7 @@ import { editorButtonClass } from '@/components/ui/editor-button-styles'
 import { EditorShell } from '@/features/dashboard'
 import { SearchCommandBar } from '@/features/dashboard'
 import { useProjectActions } from '@/hooks/use-project-actions'
+import { DEFAULT_FIT_VIEW_OPTIONS } from '@/features/editor/canvas/lib/canvas-actions'
 import { useAppSettings } from '@/hooks/use-app-settings'
 import { useMutation } from 'convex/react'
 import { api } from '@/convex/_generated/api'
@@ -201,7 +202,7 @@ function WorkspaceShellInner({ children }: WorkspaceShellProps) {
         }
         toast.success(`Loaded ${template.name}`)
         setTimeout(() => {
-          fitView({ duration: 400, padding: 0.2 })
+          fitView({ ...DEFAULT_FIT_VIEW_OPTIONS, duration: 400 })
         }, 100)
       } catch (err) {
         console.error('Failed to load template', err)

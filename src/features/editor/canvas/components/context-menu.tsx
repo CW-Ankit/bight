@@ -27,7 +27,7 @@ import { cn } from '@/lib/utils'
 import { useReactFlow } from '@xyflow/react'
 import { CanvasEdge, CanvasEdgeData, CanvasNode, NodeShape } from '@/lib/canvas/types'
 import { useCanvasTool } from '../context/canvas-tool-context'
-import { LayerOrderAction, reverseCanvasEdge } from '../lib/canvas-actions'
+import { DEFAULT_FIT_VIEW_OPTIONS, LayerOrderAction, reverseCanvasEdge } from '../lib/canvas-actions'
 import {
   buildStyledCanvasNode,
   duplicateSelection,
@@ -409,7 +409,7 @@ export function ContextMenu({
             shortcut="Shift+1"
             icon={<Maximize2 className="h-3.5 w-3.5" />}
             onClick={() => {
-              fitView({ duration: 300, padding: 0.2 })
+              fitView({ ...DEFAULT_FIT_VIEW_OPTIONS, duration: 300 })
               onClose()
             }}
           />

@@ -641,7 +641,7 @@ export function distributeNodes<T extends GraphNodeLike>(
 }
 
 export interface LayeredLayoutOptions {
-  direction?: 'TB' | 'LR'
+  direction?: 'auto' | 'TB' | 'LR'
   subsetIds?: Set<string>
   colGap?: number
   rowGap?: number
@@ -658,82 +658,165 @@ interface PositionedBlock {
   positions: Map<string, { x: number; y: number }>
   width: number
   height: number
+  levels: Map<string, number>
+  backEdges: Set<string>
+  direction: 'TB' | 'LR'
 }
+
+const FRAME_TITLE_TAB_HEIGHT = 28
 
 function getBoxCenter(box: NodeBox): { cx: number; cy: number } {
   return { cx: box.x + box.width / 2, cy: box.y + box.height / 2 }
 }
 
+function readEdgeLabel(edge: GraphEdgeLike): string {
+  const data = (edge as { data?: { label?: unknown } }).data
+  return typeof data?.label === 'string' ? data.label.trim() : ''
+}
+
+function estimateEdgeLabelWidth(label: string): number {
+  if (!label) return 0
+  return Math.max(52, Math.min(200, Math.round(label.length * 6.8 + 24)))
+}
+
 /**
- * Breaks cycles via DFS back-edge removal and assigns every node a longest-path
- * topological layer so nodes in/downstream of cycles never collapse into one column.
+ * Eades–Lin–Smyth greedy Feedback Arc Set cycle breaker.
+ * Preserves the dominant flow order far better than arbitrary DFS by peeling
+ * sources left and sinks right before choosing the max (outDeg - inDeg) vertex.
+ */
+function breakCyclesFAS<TNode extends GraphNodeLike, TEdge extends GraphEdgeLike>(
+  nodes: readonly TNode[],
+  edges: readonly TEdge[]
+): {
+  dagAdj: Map<string, string[]>
+  dagInDeg: Map<string, number>
+  backEdges: Set<string>
+} {
+  const idSet = new Set(nodes.map((n) => n.id))
+  const outSet = new Map<string, Set<string>>()
+  const inSet = new Map<string, Set<string>>()
+  const posById = new Map<string, { x: number; y: number }>()
+
+  for (const n of nodes) {
+    outSet.set(n.id, new Set())
+    inSet.set(n.id, new Set())
+    posById.set(n.id, { x: n.position?.x ?? 0, y: n.position?.y ?? 0 })
+  }
+  for (const e of edges) {
+    if (e.source === e.target || !idSet.has(e.source) || !idSet.has(e.target)) continue
+    outSet.get(e.source)!.add(e.target)
+    inSet.get(e.target)!.add(e.source)
+  }
+
+  const remaining = new Set(nodes.map((n) => n.id))
+  const activeOut = new Map<string, Set<string>>()
+  const activeIn = new Map<string, Set<string>>()
+  for (const id of remaining) {
+    activeOut.set(id, new Set(outSet.get(id)))
+    activeIn.set(id, new Set(inSet.get(id)))
+  }
+
+  const removeVertex = (id: string) => {
+    remaining.delete(id)
+    for (const succ of activeOut.get(id) ?? []) activeIn.get(succ)?.delete(id)
+    for (const pred of activeIn.get(id) ?? []) activeOut.get(pred)?.delete(id)
+  }
+
+  const leftOrder: string[] = []
+  const rightOrder: string[] = []
+
+  const stableTieBreak = (a: string, b: string) => {
+    const pa = posById.get(a)!
+    const pb = posById.get(b)!
+    return pa.y !== pb.y ? pa.y - pb.y : pa.x !== pb.x ? pa.x - pb.x : a.localeCompare(b)
+  }
+
+  while (remaining.size > 0) {
+    let progressed = false
+
+    // Peel sinks to the right
+    const sinks = Array.from(remaining)
+      .filter((id) => (activeOut.get(id)?.size ?? 0) === 0)
+      .sort(stableTieBreak)
+    if (sinks.length > 0) {
+      for (const s of sinks) {
+        if (!remaining.has(s)) continue
+        removeVertex(s)
+        rightOrder.unshift(s)
+        progressed = true
+      }
+      continue
+    }
+
+    // Peel sources to the left
+    const sources = Array.from(remaining)
+      .filter((id) => (activeIn.get(id)?.size ?? 0) === 0)
+      .sort(stableTieBreak)
+    if (sources.length > 0) {
+      for (const s of sources) {
+        if (!remaining.has(s)) continue
+        removeVertex(s)
+        leftOrder.push(s)
+        progressed = true
+      }
+      continue
+    }
+
+    // Cycle remains: pick node with maximum net outflow (outDeg - inDeg)
+    if (!progressed) {
+      const candidates = Array.from(remaining).sort((a, b) => {
+        const diffA = (activeOut.get(a)?.size ?? 0) - (activeIn.get(a)?.size ?? 0)
+        const diffB = (activeOut.get(b)?.size ?? 0) - (activeIn.get(b)?.size ?? 0)
+        if (diffB !== diffA) return diffB - diffA
+        return stableTieBreak(a, b)
+      })
+      const picked = candidates[0]
+      removeVertex(picked)
+      leftOrder.push(picked)
+    }
+  }
+
+  const rankIndex = new Map<string, number>()
+  const linearOrder = [...leftOrder, ...rightOrder]
+  linearOrder.forEach((id, idx) => rankIndex.set(id, idx))
+
+  const dagAdj = new Map<string, string[]>()
+  const dagInDeg = new Map<string, number>()
+  const backEdges = new Set<string>()
+  for (const n of nodes) {
+    dagAdj.set(n.id, [])
+    dagInDeg.set(n.id, 0)
+  }
+
+  for (const e of edges) {
+    if (e.source === e.target || !idSet.has(e.source) || !idSet.has(e.target)) continue
+    const sIdx = rankIndex.get(e.source) ?? 0
+    const tIdx = rankIndex.get(e.target) ?? 0
+    if (sIdx < tIdx) {
+      dagAdj.get(e.source)!.push(e.target)
+      dagInDeg.set(e.target, (dagInDeg.get(e.target) ?? 0) + 1)
+    } else {
+      backEdges.add(`${e.source}->${e.target}`)
+    }
+  }
+
+  return { dagAdj, dagInDeg, backEdges }
+}
+
+/**
+ * Longest-path layering followed by source-slack pulling so roots sit close to
+ * their first consumer instead of piling disconnected at layer 0.
  */
 function assignAcyclicLevels<TNode extends GraphNodeLike, TEdge extends GraphEdgeLike>(
   nodes: readonly TNode[],
   edges: readonly TEdge[]
-): Map<string, number> {
-  const idSet = new Set(nodes.map((n) => n.id))
-  const rawAdj = new Map<string, string[]>()
-  const rawInDeg = new Map<string, number>()
-
-  for (const n of nodes) {
-    rawAdj.set(n.id, [])
-    rawInDeg.set(n.id, 0)
-  }
-  for (const e of edges) {
-    if (e.source === e.target) continue
-    if (!idSet.has(e.source) || !idSet.has(e.target)) continue
-    rawAdj.get(e.source)!.push(e.target)
-    rawInDeg.set(e.target, (rawInDeg.get(e.target) ?? 0) + 1)
-  }
-
-  // Deterministic root ordering: nodes with lowest in-degree first, then position
-  const orderedIds = [...nodes]
-    .sort((a, b) => {
-      const degDiff = (rawInDeg.get(a.id) ?? 0) - (rawInDeg.get(b.id) ?? 0)
-      if (degDiff !== 0) return degDiff
-      const yDiff = (a.position?.y ?? 0) - (b.position?.y ?? 0)
-      if (yDiff !== 0) return yDiff
-      return (a.position?.x ?? 0) - (b.position?.x ?? 0)
-    })
-    .map((n) => n.id)
-
-  // Color DFS: 0 = unvisited, 1 = active stack, 2 = done
-  const state = new Map<string, number>()
-  const dagAdj = new Map<string, string[]>()
-  const dagInDeg = new Map<string, number>()
-  for (const id of orderedIds) {
-    state.set(id, 0)
-    dagAdj.set(id, [])
-    dagInDeg.set(id, 0)
-  }
-
-  const dfs = (u: string) => {
-    state.set(u, 1)
-    for (const v of rawAdj.get(u) ?? []) {
-      const vState = state.get(v) ?? 0
-      if (vState === 1) {
-        // Skip back-edge to break cycle cleanly
-        continue
-      }
-      dagAdj.get(u)!.push(v)
-      dagInDeg.set(v, (dagInDeg.get(v) ?? 0) + 1)
-      if (vState === 0) {
-        dfs(v)
-      }
-    }
-    state.set(u, 2)
-  }
-
-  for (const id of orderedIds) {
-    if ((state.get(id) ?? 0) === 0) {
-      dfs(id)
-    }
-  }
-
+): { level: Map<string, number>; dagAdj: Map<string, string[]>; backEdges: Set<string> } {
+  const { dagAdj, dagInDeg, backEdges } = breakCyclesFAS(nodes, edges)
+  const remainingIn = new Map(dagInDeg)
   const level = new Map<string, number>()
   const queue: string[] = []
-  for (const [id, deg] of dagInDeg.entries()) {
+
+  for (const [id, deg] of remainingIn.entries()) {
     if (deg === 0) {
       level.set(id, 0)
       queue.push(id)
@@ -748,16 +831,34 @@ function assignAcyclicLevels<TNode extends GraphNodeLike, TEdge extends GraphEdg
       if (prev === undefined || prev < currLvl + 1) {
         level.set(next, currLvl + 1)
       }
-      const rem = (dagInDeg.get(next) ?? 1) - 1
-      dagInDeg.set(next, rem)
+      const rem = (remainingIn.get(next) ?? 1) - 1
+      remainingIn.set(next, rem)
       if (rem === 0) queue.push(next)
     }
   }
 
-  for (const id of orderedIds) {
-    if (!level.has(id)) level.set(id, 0)
+  for (const n of nodes) {
+    if (!level.has(n.id)) level.set(n.id, 0)
   }
-  return level
+
+  // Pull pure source nodes closer to their earliest consumer to shorten dummy spans
+  for (const n of nodes) {
+    if ((dagInDeg.get(n.id) ?? 0) !== 0) continue
+    const outs = dagAdj.get(n.id) ?? []
+    if (outs.length === 0) continue
+    const minChildLvl = Math.min(...outs.map((cid) => level.get(cid) ?? 1))
+    if (minChildLvl > 1) {
+      level.set(n.id, minChildLvl - 1)
+    }
+  }
+
+  // Normalize minimum level back to 0
+  const minLvl = Math.min(...Array.from(level.values()), 0)
+  if (minLvl > 0) {
+    for (const [id, l] of level.entries()) level.set(id, l - minLvl)
+  }
+
+  return { level, dagAdj, backEdges }
 }
 
 /**
@@ -806,9 +907,60 @@ function partitionConnectedComponents<TNode extends GraphNodeLike, TEdge extends
   return { components, isolated }
 }
 
+function countAdjacentCrossings(
+  upper: readonly string[],
+  lower: readonly string[],
+  edgesOut: Map<string, string[]>
+): number {
+  const lowerPos = new Map<string, number>()
+  lower.forEach((id, idx) => lowerPos.set(id, idx))
+
+  const seq: number[] = []
+  for (const u of upper) {
+    const targets = (edgesOut.get(u) ?? [])
+      .map((v) => lowerPos.get(v))
+      .filter((p): p is number => p !== undefined)
+      .sort((a, b) => a - b)
+    for (const t of targets) seq.push(t)
+  }
+
+  // Inversion count (fast for typical architecture graphs)
+  let crossings = 0
+  for (let i = 0; i < seq.length; i++) {
+    const a = seq[i]
+    for (let j = i + 1; j < seq.length; j++) {
+      if (seq[j] < a) crossings++
+    }
+  }
+  return crossings
+}
+
+function countTotalCrossings(
+  layerIds: string[][],
+  edgesOut: Map<string, string[]>
+): number {
+  let total = 0
+  for (let l = 0; l < layerIds.length - 1; l++) {
+    total += countAdjacentCrossings(layerIds[l], layerIds[l + 1], edgesOut)
+  }
+  return total
+}
+
+function medianOf(values: number[]): number {
+  if (values.length === 0) return 0
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  if (sorted.length % 2 === 1) return sorted[mid]
+  return (sorted[mid - 1] + sorted[mid]) / 2
+}
+
 /**
- * Lays out a single connected component using cycle-safe longest-path layers
- * and 2-pass barycenter crossing reduction.
+ * Full Sugiyama layered graph layout for a connected component:
+ * 1. Greedy Feedback Arc Set cycle breaking + slack-balanced longest-path layering
+ * 2. Virtual dummy nodes for skip edges (span > 1) so long edges route cleanly
+ * 3. 12-pass alternating barycenter/median crossing reduction + transpose swaps
+ * 4. Dynamic edge-label-aware inter-layer gap sizing
+ * 5. Iterative neighbor-aligned coordinate assignment + non-overlap projection
  */
 function layoutConnectedComponent<TNode extends GraphNodeLike, TEdge extends GraphEdgeLike>(
   nodes: readonly TNode[],
@@ -816,114 +968,329 @@ function layoutConnectedComponent<TNode extends GraphNodeLike, TEdge extends Gra
   direction: 'TB' | 'LR',
   colGap: number,
   rowGap: number,
-  sizeMap: NodeSizeMap
+  sizeMap: NodeSizeMap,
+  externalAnchorHints?: Map<string, number>
 ): PositionedBlock {
   const idSet = new Set(nodes.map((n) => n.id))
-  const boxMap = new Map(nodes.map((n) => [n.id, getNodeBox(n, sizeMap)]))
-  const levelMap = assignAcyclicLevels(nodes, edges)
+  const realBoxMap = new Map(nodes.map((n) => [n.id, getNodeBox(n, sizeMap)]))
+  const { level: levelMap, dagAdj, backEdges } = assignAcyclicLevels(nodes, edges)
 
-  const layers = new Map<number, TNode[]>()
+  const maxLvl = Math.max(...Array.from(levelMap.values()), 0)
+  const layerIds: string[][] = Array.from({ length: maxLvl + 1 }, () => [])
+  const isDummy = new Set<string>()
+  const virtBoxMap = new Map<string, { width: number; height: number }>()
+
   for (const n of nodes) {
-    const lvl = levelMap.get(n.id) ?? 0
-    const bucket = layers.get(lvl) ?? []
-    bucket.push(n)
-    layers.set(lvl, bucket)
+    const b = realBoxMap.get(n.id)!
+    virtBoxMap.set(n.id, { width: b.width, height: b.height })
+    layerIds[levelMap.get(n.id) ?? 0].push(n.id)
   }
 
-  const sortedLevels = Array.from(layers.keys()).sort((a, b) => a - b)
-
-  // Initial stable ordering along cross axis
-  const crossCoord = (n: TNode) => {
-    const box = boxMap.get(n.id)!
-    return direction === 'LR' ? box.y + box.height / 2 : box.x + box.width / 2
+  // Insert virtual dummy nodes for multi-layer DAG edges so skip edges untangle
+  const vOut = new Map<string, string[]>()
+  const vIn = new Map<string, string[]>()
+  const ensureAdj = (id: string) => {
+    if (!vOut.has(id)) vOut.set(id, [])
+    if (!vIn.has(id)) vIn.set(id, [])
   }
+  for (const n of nodes) ensureAdj(n.id)
+
+  let dummySeq = 0
+  for (const [u, targets] of dagAdj.entries()) {
+    const uLvl = levelMap.get(u) ?? 0
+    for (const v of targets) {
+      const vLvl = levelMap.get(v) ?? uLvl + 1
+      if (vLvl <= uLvl) continue
+      if (vLvl - uLvl === 1) {
+        vOut.get(u)!.push(v)
+        vIn.get(v)!.push(u)
+      } else {
+        let prev = u
+        for (let l = uLvl + 1; l < vLvl; l++) {
+          const dId = `__bight_dummy_${dummySeq++}`
+          isDummy.add(dId)
+          virtBoxMap.set(dId, { width: 12, height: 12 })
+          ensureAdj(dId)
+          layerIds[l].push(dId)
+          vOut.get(prev)!.push(dId)
+          vIn.get(dId)!.push(prev)
+          prev = dId
+        }
+        vOut.get(prev)!.push(v)
+        vIn.get(v)!.push(prev)
+      }
+    }
+  }
+
+  // Initial stable cross-axis order (using external frame hints if supplied)
   const orderIdx = new Map<string, number>()
-  for (const lvl of sortedLevels) {
-    const row = layers.get(lvl)!
-    row.sort((a, b) => crossCoord(a) - crossCoord(b))
-    row.forEach((n, idx) => orderIdx.set(n.id, idx))
+  const initialCrossKey = (id: string): number => {
+    const hint = externalAnchorHints?.get(id)
+    if (hint !== undefined) return hint
+    const real = realBoxMap.get(id)
+    if (real) return direction === 'LR' ? real.y + real.height / 2 : real.x + real.width / 2
+    return 0
   }
+  const syncOrderIndex = (layers: string[][]) => {
+    for (const row of layers) {
+      row.forEach((id, idx) => orderIdx.set(id, idx))
+    }
+  }
+  for (const row of layerIds) {
+    row.sort((a, b) => initialCrossKey(a) - initialCrossKey(b))
+  }
+  syncOrderIndex(layerIds)
 
-  // Adjacency in both directions for barycenter crossing reduction
-  const incoming = new Map<string, string[]>()
-  const outgoing = new Map<string, string[]>()
-  for (const n of nodes) {
-    incoming.set(n.id, [])
-    outgoing.set(n.id, [])
-  }
-  for (const e of edges) {
-    if (e.source === e.target || !idSet.has(e.source) || !idSet.has(e.target)) continue
-    incoming.get(e.target)!.push(e.source)
-    outgoing.get(e.source)!.push(e.target)
-  }
-
-  const reorderByNeighbors = (row: TNode[], neighborMap: Map<string, string[]>, dir: 'prev' | 'next', lvl: number) => {
-    const scored = row.map((n, fallbackIdx) => {
-      const neighbors = (neighborMap.get(n.id) ?? []).filter((nid) => {
-        const nl = levelMap.get(nid) ?? lvl
-        return dir === 'prev' ? nl < lvl : nl > lvl
-      })
-      if (neighbors.length === 0) return { node: n, score: fallbackIdx }
-      const avg = neighbors.reduce((sum, nid) => sum + (orderIdx.get(nid) ?? 0), 0) / neighbors.length
-      return { node: n, score: avg }
+  const reorderLayer = (row: string[], adjMap: Map<string, string[]>, useMedian: boolean) => {
+    const scored = row.map((id, fallbackIdx) => {
+      const neighbors = adjMap.get(id) ?? []
+      if (neighbors.length === 0) {
+        const hint = externalAnchorHints?.get(id)
+        return { id, score: hint !== undefined ? hint * 0.001 : fallbackIdx, hasNeighbor: false }
+      }
+      const nPositions = neighbors.map((nid) => orderIdx.get(nid) ?? fallbackIdx)
+      const score = useMedian
+        ? medianOf(nPositions)
+        : nPositions.reduce((s, p) => s + p, 0) / nPositions.length
+      return { id, score, hasNeighbor: true }
     })
-    scored.sort((a, b) => a.score - b.score)
+    scored.sort((a, b) => {
+      if (a.score !== b.score) return a.score - b.score
+      const ha = externalAnchorHints?.get(a.id) ?? 0
+      const hb = externalAnchorHints?.get(b.id) ?? 0
+      return ha !== hb ? ha - hb : a.id.localeCompare(b.id)
+    })
     scored.forEach((item, idx) => {
-      row[idx] = item.node
-      orderIdx.set(item.node.id, idx)
+      row[idx] = item.id
+      orderIdx.set(item.id, idx)
     })
   }
 
-  for (let pass = 0; pass < 2; pass++) {
-    for (let i = 1; i < sortedLevels.length; i++) {
-      const lvl = sortedLevels[i]
-      reorderByNeighbors(layers.get(lvl)!, incoming, 'prev', lvl)
+  let bestLayers = layerIds.map((r) => [...r])
+  let bestCrossings = countTotalCrossings(layerIds, vOut)
+
+  // 12 alternating forward/backward sweeps mixing barycenter & median heuristics
+  for (let pass = 0; pass < 12 && layerIds.length > 1; pass++) {
+    const useMedian = pass % 2 === 1
+    if (pass % 2 === 0) {
+      for (let l = 1; l < layerIds.length; l++) reorderLayer(layerIds[l], vIn, useMedian)
+      for (let l = layerIds.length - 2; l >= 0; l--) reorderLayer(layerIds[l], vOut, useMedian)
+    } else {
+      for (let l = layerIds.length - 2; l >= 0; l--) reorderLayer(layerIds[l], vOut, useMedian)
+      for (let l = 1; l < layerIds.length; l++) reorderLayer(layerIds[l], vIn, useMedian)
     }
-    for (let i = sortedLevels.length - 2; i >= 0; i--) {
-      const lvl = sortedLevels[i]
-      reorderByNeighbors(layers.get(lvl)!, outgoing, 'next', lvl)
+    const c = countTotalCrossings(layerIds, vOut)
+    if (c < bestCrossings) {
+      bestCrossings = c
+      bestLayers = layerIds.map((r) => [...r])
+      if (bestCrossings === 0) break
     }
   }
 
-  const layerMetrics = sortedLevels.map((lvl) => {
-    const row = layers.get(lvl)!
-    const maxW = Math.max(...row.map((n) => boxMap.get(n.id)!.width))
-    const maxH = Math.max(...row.map((n) => boxMap.get(n.id)!.height))
-    const totalH =
-      row.reduce((acc, n) => acc + boxMap.get(n.id)!.height, 0) +
-      Math.max(0, row.length - 1) * rowGap
-    const totalW =
-      row.reduce((acc, n) => acc + boxMap.get(n.id)!.width, 0) +
-      Math.max(0, row.length - 1) * colGap
-    return { lvl, row, maxW, maxH, totalH, totalW }
-  })
+  // Restore best permutation and run adjacent-swap transpose refinement
+  for (let l = 0; l < layerIds.length; l++) layerIds[l] = bestLayers[l]
+  syncOrderIndex(layerIds)
 
-  const maxCrossSpan = Math.max(
-    ...layerMetrics.map((m) => (direction === 'LR' ? m.totalH : m.totalW)),
-    0
+  if (bestCrossings > 0) {
+    for (let t = 0; t < 4; t++) {
+      let improved = false
+      for (let l = 0; l < layerIds.length; l++) {
+        const row = layerIds[l]
+        for (let i = 0; i < row.length - 1; i++) {
+          const before =
+            (l > 0 ? countAdjacentCrossings(layerIds[l - 1], row, vOut) : 0) +
+            (l < layerIds.length - 1 ? countAdjacentCrossings(row, layerIds[l + 1], vOut) : 0)
+          ;[row[i], row[i + 1]] = [row[i + 1], row[i]]
+          const after =
+            (l > 0 ? countAdjacentCrossings(layerIds[l - 1], row, vOut) : 0) +
+            (l < layerIds.length - 1 ? countAdjacentCrossings(row, layerIds[l + 1], vOut) : 0)
+          if (after < before) {
+            improved = true
+          } else {
+            ;[row[i], row[i + 1]] = [row[i + 1], row[i]]
+          }
+        }
+      }
+      if (!improved) break
+    }
+    syncOrderIndex(layerIds)
+  }
+
+  // Dynamic edge-label-aware inter-layer major-axis gap sizing
+  const boundaryGaps = new Array<number>(Math.max(0, layerIds.length - 1)).fill(
+    direction === 'LR' ? colGap : rowGap
   )
+  const boundaryEdgeCounts = new Array<number>(boundaryGaps.length).fill(0)
+  for (const e of edges) {
+    if (!idSet.has(e.source) || !idSet.has(e.target) || e.source === e.target) continue
+    const ls = levelMap.get(e.source) ?? 0
+    const lt = levelMap.get(e.target) ?? 0
+    const lo = Math.min(ls, lt)
+    const hi = Math.max(ls, lt)
+    const labelW = estimateEdgeLabelWidth(readEdgeLabel(e))
+    for (let l = lo; l < hi && l < boundaryGaps.length; l++) {
+      boundaryEdgeCounts[l]++
+      if (direction === 'LR') {
+        const needed = labelW > 0 ? labelW + 44 : colGap
+        if (needed > boundaryGaps[l]) boundaryGaps[l] = needed
+      } else {
+        const needed = labelW > 0 ? Math.max(rowGap, 76) : rowGap
+        if (needed > boundaryGaps[l]) boundaryGaps[l] = needed
+      }
+    }
+  }
+  for (let l = 0; l < boundaryGaps.length; l++) {
+    const extraParallel = Math.max(0, boundaryEdgeCounts[l] - 2) * (direction === 'LR' ? 16 : 14)
+    boundaryGaps[l] = Math.min(280, boundaryGaps[l] + extraParallel)
+  }
 
-  const positions = new Map<string, { x: number; y: number }>()
-  let majorCursor = 0
-  let maxX = 0
-  let maxY = 0
+  // Compute major-axis coordinate for each layer
+  const majorDepths = layerIds.map((row) => {
+    const sizes = row
+      .filter((id) => !isDummy.has(id))
+      .map((id) => (direction === 'LR' ? virtBoxMap.get(id)!.width : virtBoxMap.get(id)!.height))
+    return sizes.length > 0 ? Math.max(...sizes) : 24
+  })
+  const layerMajor = new Array<number>(layerIds.length).fill(0)
+  for (let l = 1; l < layerIds.length; l++) {
+    layerMajor[l] = layerMajor[l - 1] + majorDepths[l - 1] + boundaryGaps[l - 1]
+  }
 
-  for (const m of layerMetrics) {
-    const crossStart = (maxCrossSpan - (direction === 'LR' ? m.totalH : m.totalW)) / 2
-    let crossCursor = crossStart
-    for (const n of m.row) {
-      const box = boxMap.get(n.id)!
-      const x = Math.round(direction === 'LR' ? majorCursor : crossCursor)
-      const y = Math.round(direction === 'LR' ? crossCursor : majorCursor)
-      positions.set(n.id, { x, y })
+  // Iterative neighbor-aligned cross-axis coordinate assignment
+  const baseCrossGap = direction === 'LR' ? rowGap : colGap
+  const getCrossSize = (id: string) => {
+    const b = virtBoxMap.get(id)!
+    return direction === 'LR' ? b.height : b.width
+  }
+  const getCrossGapAfter = (a: string, b: string) => {
+    if (isDummy.has(a) && isDummy.has(b)) return 26
+    if (isDummy.has(a) || isDummy.has(b)) return Math.round(baseCrossGap * 0.55)
+    return baseCrossGap
+  }
+
+  // Initialize every layer symmetrically centered around 0
+  const crossCenter = new Map<string, number>()
+  const projectLayerNonOverlap = (row: string[]) => {
+    if (row.length === 0) return
+    const desired = row.map((id) => crossCenter.get(id) ?? 0)
+    const centers = [...desired]
+
+    // Forward pass enforcing strict minimum spacing
+    for (let i = 1; i < row.length; i++) {
+      const minDist =
+        getCrossSize(row[i - 1]) / 2 +
+        getCrossGapAfter(row[i - 1], row[i]) +
+        getCrossSize(row[i]) / 2
+      if (centers[i] < centers[i - 1] + minDist) {
+        centers[i] = centers[i - 1] + minDist
+      }
+    }
+
+    // Re-center shift back toward desired mean so layers never drift unilaterally
+    const meanDesired = desired.reduce((s, v) => s + v, 0) / row.length
+    const meanPlaced = centers.reduce((s, v) => s + v, 0) / row.length
+    const shift = meanDesired - meanPlaced
+    for (let i = 0; i < row.length; i++) {
+      crossCenter.set(row[i], centers[i] + shift)
+    }
+  }
+
+  for (const row of layerIds) {
+    let cursor = 0
+    for (let i = 0; i < row.length; i++) {
+      const size = getCrossSize(row[i])
+      crossCenter.set(row[i], cursor + size / 2)
+      if (i < row.length - 1) {
+        cursor += size + getCrossGapAfter(row[i], row[i + 1])
+      }
+    }
+    const half = cursor / 2
+    for (const id of row) crossCenter.set(id, (crossCenter.get(id) ?? 0) - half)
+  }
+
+  // Align connected nodes straight onto shared centerlines using neighbor averages
+  for (let iter = 0; iter < 8; iter++) {
+    for (let l = 1; l < layerIds.length; l++) {
+      const row = layerIds[l]
+      for (const id of row) {
+        const preds = vIn.get(id) ?? []
+        const hint = externalAnchorHints?.get(id)
+        if (preds.length > 0) {
+          const avg = preds.reduce((s, p) => s + (crossCenter.get(p) ?? 0), 0) / preds.length
+          crossCenter.set(id, hint !== undefined ? avg * 0.72 + hint * 0.28 : avg)
+        } else if (hint !== undefined) {
+          crossCenter.set(id, hint)
+        }
+      }
+      projectLayerNonOverlap(row)
+    }
+
+    for (let l = layerIds.length - 2; l >= 0; l--) {
+      const row = layerIds[l]
+      for (const id of row) {
+        const succs = vOut.get(id) ?? []
+        const hint = externalAnchorHints?.get(id)
+        if (succs.length > 0) {
+          const avg = succs.reduce((s, p) => s + (crossCenter.get(p) ?? 0), 0) / succs.length
+          crossCenter.set(id, hint !== undefined ? avg * 0.72 + hint * 0.28 : avg)
+        } else if (hint !== undefined) {
+          crossCenter.set(id, hint)
+        }
+      }
+      projectLayerNonOverlap(row)
+    }
+  }
+
+  // Convert real node coordinates into normalized (0, 0) block space
+  const rawPositions = new Map<string, { x: number; y: number }>()
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+
+  for (let l = 0; l < layerIds.length; l++) {
+    const majorPos = layerMajor[l]
+    const depth = majorDepths[l]
+    for (const id of layerIds[l]) {
+      if (isDummy.has(id)) continue
+      const box = realBoxMap.get(id)!
+      const cc = crossCenter.get(id) ?? 0
+      const x =
+        direction === 'LR'
+          ? majorPos + (depth - box.width) / 2
+          : cc - box.width / 2
+      const y =
+        direction === 'LR'
+          ? cc - box.height / 2
+          : majorPos + (depth - box.height) / 2
+      rawPositions.set(id, { x, y })
+      if (x < minX) minX = x
+      if (y < minY) minY = y
       if (x + box.width > maxX) maxX = x + box.width
       if (y + box.height > maxY) maxY = y + box.height
-      crossCursor += (direction === 'LR' ? box.height + rowGap : box.width + colGap)
     }
-    majorCursor += direction === 'LR' ? m.maxW + colGap : m.maxH + rowGap
   }
 
-  return { positions, width: maxX, height: maxY }
+  if (!Number.isFinite(minX)) {
+    return { positions: new Map(), width: 0, height: 0, levels: levelMap, backEdges, direction }
+  }
+
+  const positions = new Map<string, { x: number; y: number }>()
+  for (const [id, p] of rawPositions.entries()) {
+    positions.set(id, {
+      x: Math.round(p.x - minX),
+      y: Math.round(p.y - minY),
+    })
+  }
+
+  return {
+    positions,
+    width: Math.round(maxX - minX),
+    height: Math.round(maxY - minY),
+    levels: levelMap,
+    backEdges,
+    direction,
+  }
 }
 
 /**
@@ -936,7 +1303,16 @@ function layoutIsolatedGrid<TNode extends GraphNodeLike>(
   rowGap: number,
   sizeMap: NodeSizeMap
 ): PositionedBlock {
-  if (nodes.length === 0) return { positions: new Map(), width: 0, height: 0 }
+  if (nodes.length === 0) {
+    return {
+      positions: new Map(),
+      width: 0,
+      height: 0,
+      levels: new Map(),
+      backEdges: new Set(),
+      direction: 'LR',
+    }
+  }
 
   const sorted = [...nodes].sort((a, b) => {
     const yDiff = (a.position?.y ?? 0) - (b.position?.y ?? 0)
@@ -956,6 +1332,7 @@ function layoutIsolatedGrid<TNode extends GraphNodeLike>(
   })
 
   const positions = new Map<string, { x: number; y: number }>()
+  const levels = new Map<string, number>()
   let y = 0
   let maxX = 0
   let maxY = 0
@@ -970,6 +1347,7 @@ function layoutIsolatedGrid<TNode extends GraphNodeLike>(
       const px = Math.round(x + (colWidths[c] - box.width) / 2)
       const py = Math.round(y + (rowHeights[r] - box.height) / 2)
       positions.set(n.id, { x: px, y: py })
+      levels.set(n.id, c)
       if (px + box.width > maxX) maxX = px + box.width
       if (py + box.height > maxY) maxY = py + box.height
       x += colWidths[c] + colGap
@@ -977,7 +1355,7 @@ function layoutIsolatedGrid<TNode extends GraphNodeLike>(
     y += rowHeights[r] + rowGap
   }
 
-  return { positions, width: maxX, height: maxY }
+  return { positions, width: maxX, height: maxY, levels, backEdges: new Set(), direction: 'LR' }
 }
 
 /**
@@ -991,10 +1369,13 @@ function layoutNodeGroup<TNode extends GraphNodeLike, TEdge extends GraphEdgeLik
   colGap: number,
   rowGap: number,
   componentGap: number,
-  sizeMap: NodeSizeMap
+  sizeMap: NodeSizeMap,
+  externalAnchorHints?: Map<string, number>
 ): PositionedBlock {
   const { components, isolated } = partitionConnectedComponents(nodes, edges)
   const positions = new Map<string, { x: number; y: number }>()
+  const levels = new Map<string, number>()
+  const backEdges = new Set<string>()
   let cursorX = 0
   let cursorY = 0
   let totalWidth = 0
@@ -1002,10 +1383,47 @@ function layoutNodeGroup<TNode extends GraphNodeLike, TEdge extends GraphEdgeLik
 
   const blocks: PositionedBlock[] = components
     .sort((a, b) => b.length - a.length)
-    .map((comp) => layoutConnectedComponent(comp, edges, direction, colGap, rowGap, sizeMap))
+    .map((comp) =>
+      layoutConnectedComponent(comp, edges, direction, colGap, rowGap, sizeMap, externalAnchorHints)
+    )
 
   if (isolated.length > 0) {
-    blocks.push(layoutIsolatedGrid(isolated, colGap, rowGap, sizeMap))
+    // If external anchor hints exist (e.g., frame contents connected to other frames),
+    // arrange isolated members in a neat single row/column ordered by their external anchor!
+    if (externalAnchorHints && isolated.length > 1) {
+      const sorted = [...isolated].sort(
+        (a, b) => (externalAnchorHints.get(a.id) ?? 0) - (externalAnchorHints.get(b.id) ?? 0)
+      )
+      const isoPos = new Map<string, { x: number; y: number }>()
+      const isoLevels = new Map<string, number>()
+      let cursor = 0
+      let maxCross = 0
+      const isRow = direction === 'TB'
+      const gap = isRow ? colGap : rowGap
+      sorted.forEach((n, idx) => {
+        const box = getNodeBox(n, sizeMap)
+        if (isRow) {
+          isoPos.set(n.id, { x: Math.round(cursor), y: 0 })
+          cursor += box.width + (idx < sorted.length - 1 ? gap : 0)
+          if (box.height > maxCross) maxCross = box.height
+        } else {
+          isoPos.set(n.id, { x: 0, y: Math.round(cursor) })
+          cursor += box.height + (idx < sorted.length - 1 ? gap : 0)
+          if (box.width > maxCross) maxCross = box.width
+        }
+        isoLevels.set(n.id, 0)
+      })
+      blocks.push({
+        positions: isoPos,
+        width: isRow ? Math.round(cursor) : Math.round(maxCross),
+        height: isRow ? Math.round(maxCross) : Math.round(cursor),
+        levels: isoLevels,
+        backEdges: new Set(),
+        direction,
+      })
+    } else {
+      blocks.push(layoutIsolatedGrid(isolated, colGap, rowGap, sizeMap))
+    }
   }
 
   for (let i = 0; i < blocks.length; i++) {
@@ -1016,6 +1434,9 @@ function layoutNodeGroup<TNode extends GraphNodeLike, TEdge extends GraphEdgeLik
         y: Math.round(pos.y + (direction === 'TB' ? 0 : cursorY)),
       })
     }
+    for (const [id, lvl] of block.levels.entries()) levels.set(id, lvl)
+    for (const key of block.backEdges) backEdges.add(key)
+
     if (direction === 'TB') {
       cursorX += block.width + (i < blocks.length - 1 ? componentGap : 0)
       totalWidth = cursorX
@@ -1027,15 +1448,94 @@ function layoutNodeGroup<TNode extends GraphNodeLike, TEdge extends GraphEdgeLik
     }
   }
 
-  return { positions, width: totalWidth, height: totalHeight }
+  return { positions, width: totalWidth, height: totalHeight, levels, backEdges, direction }
 }
 
-function detectOrientation(nodes: readonly GraphNodeLike[], sizeMap: NodeSizeMap): 'TB' | 'LR' {
+/**
+ * Infers optimal flow direction ('TB' vs 'LR') from actual edge displacement
+ * vectors first, falling back to bounding-box aspect ratio.
+ */
+function detectOrientation(
+  nodes: readonly GraphNodeLike[],
+  edges: readonly GraphEdgeLike[],
+  sizeMap: NodeSizeMap
+): 'TB' | 'LR' {
   if (nodes.length <= 1) return 'LR'
+  const byId = new Map(nodes.map((n) => [n.id, getBoxCenter(getNodeBox(n, sizeMap))]))
+
+  let sumDx = 0
+  let sumDy = 0
+  let edgeCount = 0
+  for (const e of edges) {
+    const s = byId.get(e.source)
+    const t = byId.get(e.target)
+    if (!s || !t || e.source === e.target) continue
+    sumDx += Math.abs(t.cx - s.cx)
+    sumDy += Math.abs(t.cy - s.cy)
+    edgeCount++
+  }
+
+  if (edgeCount >= 1 && (sumDx > 10 || sumDy > 10)) {
+    return sumDy > sumDx * 1.1 ? 'TB' : 'LR'
+  }
+
   const boxes = nodes.map((n) => getNodeBox(n, sizeMap))
   const spanX = Math.max(...boxes.map((b) => b.x + b.width)) - Math.min(...boxes.map((b) => b.x))
   const spanY = Math.max(...boxes.map((b) => b.y + b.height)) - Math.min(...boxes.map((b) => b.y))
-  return spanY > spanX * 1.1 ? 'TB' : 'LR'
+  return spanY > spanX * 1.05 ? 'TB' : 'LR'
+}
+
+function resolveFlowAwareHandles(
+  src: GraphNodeLike,
+  tgt: GraphNodeLike,
+  direction: 'TB' | 'LR',
+  levels: Map<string, number>,
+  backEdges: Set<string>,
+  sizeMap: NodeSizeMap,
+  crossCenterAvg: number
+): { sourceHandle: string; targetHandle: string } {
+  const sBox = getNodeBox(src, sizeMap)
+  const tBox = getNodeBox(tgt, sizeMap)
+  const sCenter = getBoxCenter(sBox)
+  const tCenter = getBoxCenter(tBox)
+  const isBack = backEdges.has(`${src.id}->${tgt.id}`)
+  const sLvl = levels.get(src.id)
+  const tLvl = levels.get(tgt.id)
+
+  if (isBack) {
+    if (direction === 'TB') {
+      const avgX = (sCenter.cx + tCenter.cx) / 2
+      return avgX <= crossCenterAvg
+        ? { sourceHandle: 'left-source', targetHandle: 'left-target' }
+        : { sourceHandle: 'right-source', targetHandle: 'right-target' }
+    }
+    const avgY = (sCenter.cy + tCenter.cy) / 2
+    return avgY <= crossCenterAvg
+      ? { sourceHandle: 'top-source', targetHandle: 'top-target' }
+      : { sourceHandle: 'bottom-source', targetHandle: 'bottom-target' }
+  }
+
+  if (sLvl !== undefined && tLvl !== undefined && sLvl === tLvl) {
+    if (direction === 'TB') {
+      return tCenter.cx >= sCenter.cx
+        ? { sourceHandle: 'right-source', targetHandle: 'left-target' }
+        : { sourceHandle: 'left-source', targetHandle: 'right-target' }
+    }
+    return tCenter.cy >= sCenter.cy
+      ? { sourceHandle: 'bottom-source', targetHandle: 'top-target' }
+      : { sourceHandle: 'top-source', targetHandle: 'bottom-target' }
+  }
+
+  if (sLvl !== undefined && tLvl !== undefined && sLvl < tLvl) {
+    if (direction === 'TB' && tCenter.cy >= sCenter.cy) {
+      return { sourceHandle: 'bottom-source', targetHandle: 'top-target' }
+    }
+    if (direction === 'LR' && tCenter.cx >= sCenter.cx) {
+      return { sourceHandle: 'right-source', targetHandle: 'left-target' }
+    }
+  }
+
+  return resolveOptimalHandles(src, tgt, sizeMap)
 }
 
 /**
@@ -1076,13 +1576,16 @@ function mapNodesToSmallestFrame(
 }
 
 /**
- * Cycle-safe layered layout engine:
- * - Breaks cycles cleanly via DFS back-edge removal so nodes never collapse into one layer.
- * - Separates disconnected components and arranges isolated nodes in a balanced 2D grid.
- * - Minimizes edge crossings with 2-pass barycenter ordering.
- * - In multi-frame mode (`preserveFrames` with 2+ populated frames), tidies nodes *inside*
- *   each frame, re-fits each frame snugly, and arranges the frames by inter-frame flow.
- * - Refreshes connector handles between laid-out nodes.
+ * Sugiyama-grade cycle-safe layered layout engine:
+ * - Greedy Feedback Arc Set cycle breaking preserves dominant flow direction.
+ * - Virtual dummy nodes untangle multi-layer skip edges.
+ * - 12-pass alternating barycenter/median crossing reduction + transpose swaps.
+ * - Dynamic edge-label-aware inter-layer gaps eliminate label & bend crowding.
+ * - Iterative neighbor-aligned coordinate assignment keeps chains straight.
+ * - In multi-frame mode (`preserveFrames` with 2+ populated frames), tidies nodes
+ *   *inside* each frame using cross-frame neighbor hints, re-fits frames snugly with
+ *   generous padding, guarantees frame title-tab clearance, and arranges frames
+ *   using the inter-frame DAG.
  */
 export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends GraphEdgeLike>(
   nodes: readonly TNode[],
@@ -1091,12 +1594,12 @@ export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends 
 ): { nodes: TNode[]; edges: TEdge[] } {
   if (nodes.length === 0) return { nodes: [...nodes], edges: [...edges] }
 
-  const direction = options?.direction ?? 'TB'
+  const requestedDir = options?.direction ?? 'TB'
   const subsetIds = options?.subsetIds
-  const colGap = options?.colGap ?? 96
-  const rowGap = options?.rowGap ?? 68
-  const componentGap = options?.componentGap ?? 100
-  const frameGap = options?.frameGap ?? 72
+  const colGap = options?.colGap ?? 116
+  const rowGap = options?.rowGap ?? 78
+  const componentGap = options?.componentGap ?? 120
+  const frameGap = options?.frameGap ?? 112
   const sizeMap = options?.sizeMap ?? AI_DEFAULT_NODE_SIZES
   const anchorMode = options?.anchorMode ?? 'origin-or-subset'
   const refitFrames = options?.refitFrames ?? true
@@ -1127,7 +1630,7 @@ export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends 
     }
   }
 
-  // Multi-frame mode: keep each frame's members together and arrange frames cleanly
+  // Multi-frame cluster-aware Sugiyama mode
   if (preserveFrames && !isSubsetLayout && unlockedFrames.length >= 2) {
     const nodeToFrame = mapNodesToSmallestFrame(unlockedFrames, candidates, sizeMap)
     const frameGroups = new Map<string, TNode[]>()
@@ -1146,37 +1649,109 @@ export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends 
 
     if (frameGroups.size >= 2) {
       const activeFrames = unlockedFrames.filter((f) => frameGroups.has(f.id))
-      const frameOrientation = detectOrientation(activeFrames, sizeMap)
-      const anchorX = Math.min(...activeFrames.map((f) => getNodeBox(f, sizeMap).x))
-      const anchorY = Math.min(...activeFrames.map((f) => getNodeBox(f, sizeMap).y))
-      const fitPadX = options?.frameFitOptions?.padding ?? 34
-      const fitPadTop = (options?.frameFitOptions?.padding ?? 34) + (options?.frameFitOptions?.topExtra ?? 12)
-      const fitPadBottom = options?.frameFitOptions?.padding ?? 28
-
-      // Lay out nodes inside each frame independently
-      const frameBlocks = new Map<string, { block: PositionedBlock; width: number; height: number }>()
-      for (const f of activeFrames) {
-        const children = frameGroups.get(f.id)!
-        const innerDir = children.length >= 2 ? detectOrientation(children, sizeMap) : 'LR'
-        const block = layoutNodeGroup(children, edges, innerDir, 64, 52, 72, sizeMap)
-        const frameW = Math.max(220, Math.round(block.width + fitPadX * 2))
-        const frameH = Math.max(140, Math.round(block.height + fitPadTop + fitPadBottom))
-        frameBlocks.set(f.id, { block, width: frameW, height: frameH })
-      }
-
-      // Build inter-frame DAG edges
-      const frameEdges: GraphEdgeLike[] = []
-      const seenFrameEdge = new Set<string>()
+      // Build inter-frame DAG edges (preserving representative label width for gap sizing)
+      const frameEdgeMap = new Map<string, { id: string; source: string; target: string; data: { label: string } }>()
       for (const e of edges) {
         const sf = nodeToFrame.get(e.source)
         const tf = nodeToFrame.get(e.target)
         if (!sf || !tf || sf === tf) continue
         const key = `${sf}->${tf}`
-        if (seenFrameEdge.has(key)) continue
-        seenFrameEdge.add(key)
-        frameEdges.push({ id: `fe-${key}`, source: sf, target: tf })
+        const lbl = readEdgeLabel(e)
+        const prev = frameEdgeMap.get(key)
+        if (!prev) {
+          frameEdgeMap.set(key, { id: `fe-${key}`, source: sf, target: tf, data: { label: lbl } })
+        } else if (lbl.length > prev.data.label.length) {
+          prev.data.label = lbl
+        }
+      }
+      const frameEdges = Array.from(frameEdgeMap.values())
+
+      const frameOrientation: 'TB' | 'LR' =
+        requestedDir === 'auto'
+          ? detectOrientation(activeFrames, frameEdges, sizeMap)
+          : requestedDir
+      const anchorX = Math.min(...activeFrames.map((f) => getNodeBox(f, sizeMap).x))
+      const anchorY = Math.min(...activeFrames.map((f) => getNodeBox(f, sizeMap).y))
+      const fitPadX = options?.frameFitOptions?.padding ?? 48
+      const fitPadTop =
+        (options?.frameFitOptions?.padding ?? 48) +
+        (options?.frameFitOptions?.topExtra ?? 16)
+      const fitPadBottom = options?.frameFitOptions?.padding ?? 42
+
+      // Initial cross-axis hints from connected nodes' existing positions in sibling frames
+      const crossPosOf = (n: GraphNodeLike) => {
+        const c = getBoxCenter(getNodeBox(n, sizeMap))
+        return frameOrientation === 'TB' ? c.cx : c.cy
+      }
+      const candidateById = new Map(candidates.map((n) => [n.id, n]))
+      const buildExternalHints = (
+        worldPosOverride?: Map<string, { x: number; y: number }>
+      ): Map<string, number> => {
+        const hints = new Map<string, number>()
+        const crossAt = (n: GraphNodeLike) => {
+          const override = worldPosOverride?.get(n.id)
+          if (override) {
+            const box = getNodeBox(n, sizeMap)
+            return frameOrientation === 'TB'
+              ? override.x + box.width / 2
+              : override.y + box.height / 2
+          }
+          return crossPosOf(n)
+        }
+        const sumMap = new Map<string, { sum: number; count: number }>()
+        const add = (id: string, val: number) => {
+          const entry = sumMap.get(id) ?? { sum: 0, count: 0 }
+          entry.sum += val
+          entry.count += 1
+          sumMap.set(id, entry)
+        }
+        for (const e of edges) {
+          const sf = nodeToFrame.get(e.source)
+          const tf = nodeToFrame.get(e.target)
+          if (!sf || !tf || sf === tf) continue
+          const sn = candidateById.get(e.source)
+          const tn = candidateById.get(e.target)
+          if (!sn || !tn) continue
+          add(sn.id, crossAt(tn))
+          add(tn.id, crossAt(sn))
+        }
+        for (const [id, entry] of sumMap.entries()) {
+          hints.set(id, entry.sum / entry.count)
+        }
+        return hints
       }
 
+      const initialHints = buildExternalHints()
+
+      // First pass: lay out nodes inside each frame with generous spacing
+      const frameBlocks = new Map<string, { block: PositionedBlock; width: number; height: number }>()
+      const innerColGap = Math.max(88, Math.round(colGap * 0.85))
+      const innerRowGap = Math.max(64, Math.round(rowGap * 0.85))
+
+      for (const f of activeFrames) {
+        const children = frameGroups.get(f.id)!
+        const innerDir: 'TB' | 'LR' =
+          children.length >= 2
+            ? frameOrientation === 'TB'
+              ? 'LR'
+              : detectOrientation(children, edges, sizeMap)
+            : 'LR'
+        const block = layoutNodeGroup(
+          children,
+          edges,
+          innerDir,
+          innerColGap,
+          innerRowGap,
+          Math.max(88, innerColGap),
+          sizeMap,
+          initialHints
+        )
+        const frameW = Math.max(240, Math.round(block.width + fitPadX * 2))
+        const frameH = Math.max(150, Math.round(block.height + fitPadTop + fitPadBottom))
+        frameBlocks.set(f.id, { block, width: frameW, height: frameH })
+      }
+
+      // Arrange frames themselves using full Sugiyama DAG layout with guaranteed tab clearance
       const syntheticFrameNodes: GraphNodeLike[] = activeFrames.map((f) => {
         const meta = frameBlocks.get(f.id)!
         return {
@@ -1188,13 +1763,15 @@ export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends 
         }
       })
 
+      const frameColGap = Math.max(96, frameGap)
+      const frameRowGap = Math.max(FRAME_TITLE_TAB_HEIGHT + 84, frameGap)
       const frameLayout = layoutNodeGroup(
         syntheticFrameNodes,
         frameEdges,
         frameOrientation,
-        frameGap,
-        frameGap,
-        frameGap,
+        frameColGap,
+        frameRowGap,
+        frameColGap,
         sizeMap
       )
 
@@ -1215,9 +1792,52 @@ export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends 
         }
       }
 
+      // Second refinement pass: re-order children inside each frame using the *final*
+      // world coordinates of their connected nodes in sibling frames to slash crossings!
+      const refinedHints = buildExternalHints(positioned)
+      for (const f of activeFrames) {
+        const children = frameGroups.get(f.id)!
+        if (children.length < 2) continue
+        const meta = frameBlocks.get(f.id)!
+        const rf = resizedFrames.get(f.id)!
+        const innerDir = meta.block.direction
+        const refinedBlock = layoutNodeGroup(
+          children,
+          edges,
+          innerDir,
+          innerColGap,
+          innerRowGap,
+          Math.max(88, innerColGap),
+          sizeMap,
+          refinedHints
+        )
+        const newW = Math.max(rf.width, Math.round(refinedBlock.width + fitPadX * 2))
+        const newH = Math.max(rf.height, Math.round(refinedBlock.height + fitPadTop + fitPadBottom))
+        const shiftX = Math.round((newW - refinedBlock.width) / 2)
+        const shiftY = Math.round(fitPadTop + (newH - fitPadTop - fitPadBottom - refinedBlock.height) / 2)
+        if (newW === rf.width && newH === rf.height) {
+          for (const [childId, cPos] of refinedBlock.positions.entries()) {
+            positioned.set(childId, {
+              x: Math.round(rf.x + shiftX + cPos.x),
+              y: Math.round(rf.y + shiftY + cPos.y),
+            })
+          }
+        }
+      }
+
       if (unframed.length > 0) {
-        const unframedBlock = layoutNodeGroup(unframed, edges, 'LR', colGap, rowGap, componentGap, sizeMap)
-        const baseY = Math.round(anchorY + frameLayout.height + frameGap)
+        const unframedDir: 'TB' | 'LR' =
+          requestedDir === 'auto' ? detectOrientation(unframed, edges, sizeMap) : requestedDir
+        const unframedBlock = layoutNodeGroup(
+          unframed,
+          edges,
+          unframedDir,
+          colGap,
+          rowGap,
+          componentGap,
+          sizeMap
+        )
+        const baseY = Math.round(anchorY + frameLayout.height + frameRowGap)
         for (const [id, pos] of unframedBlock.positions.entries()) {
           positioned.set(id, { x: Math.round(anchorX + pos.x), y: Math.round(baseY + pos.y) })
         }
@@ -1248,7 +1868,34 @@ export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends 
         const src = nodeById.get(e.source)
         const tgt = nodeById.get(e.target)
         if (!src || !tgt) return e
-        const handles = resolveOptimalHandles(src, tgt, sizeMap)
+        const sf = nodeToFrame.get(e.source)
+        const tf = nodeToFrame.get(e.target)
+        const sMeta = sf ? frameBlocks.get(sf)?.block : undefined
+        const crossAvg =
+          frameOrientation === 'TB'
+            ? anchorX + frameLayout.width / 2
+            : anchorY + frameLayout.height / 2
+        if (sf && tf && sf === tf && sMeta) {
+          const handles = resolveFlowAwareHandles(
+            src,
+            tgt,
+            sMeta.direction,
+            sMeta.levels,
+            sMeta.backEdges,
+            sizeMap,
+            crossAvg
+          )
+          return { ...e, ...handles }
+        }
+        const handles = resolveFlowAwareHandles(
+          src,
+          tgt,
+          frameOrientation,
+          frameLayout.levels,
+          frameLayout.backEdges,
+          sizeMap,
+          crossAvg
+        )
         return { ...e, ...handles }
       })
 
@@ -1256,7 +1903,9 @@ export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends 
     }
   }
 
-  // Standard single-plane layout (connected components + isolated 2D grid)
+  // Standard single-plane Sugiyama layout (connected components + isolated 2D grid)
+  const direction: 'TB' | 'LR' =
+    requestedDir === 'auto' ? detectOrientation(candidates, edges, sizeMap) : requestedDir
   const anchorX = useCandidateAnchor
     ? Math.min(...candidates.map((n) => clampCoordinate(n.position?.x, 100)))
     : 100
@@ -1264,7 +1913,15 @@ export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends 
     ? Math.min(...candidates.map((n) => clampCoordinate(n.position?.y, 100)))
     : 100
 
-  const groupBlock = layoutNodeGroup(candidates, edges, direction, colGap, rowGap, componentGap, sizeMap)
+  const groupBlock = layoutNodeGroup(
+    candidates,
+    edges,
+    direction,
+    colGap,
+    rowGap,
+    componentGap,
+    sizeMap
+  )
   const positioned = new Map<string, { x: number; y: number }>()
   for (const [id, pos] of groupBlock.positions.entries()) {
     positioned.set(id, {
@@ -1287,12 +1944,22 @@ export function computeLayeredLayout<TNode extends GraphNodeLike, TEdge extends 
   }
 
   const nodeById = new Map(nextNodes.map((n) => [n.id, n]))
+  const crossAvg =
+    direction === 'TB' ? anchorX + groupBlock.width / 2 : anchorY + groupBlock.height / 2
   const nextEdges: TEdge[] = edges.map((e) => {
     if (!candidateIds.has(e.source) || !candidateIds.has(e.target)) return e
     const src = nodeById.get(e.source)
     const tgt = nodeById.get(e.target)
     if (!src || !tgt) return e
-    const handles = resolveOptimalHandles(src, tgt, sizeMap)
+    const handles = resolveFlowAwareHandles(
+      src,
+      tgt,
+      direction,
+      groupBlock.levels,
+      groupBlock.backEdges,
+      sizeMap,
+      crossAvg
+    )
     return { ...e, ...handles }
   })
 

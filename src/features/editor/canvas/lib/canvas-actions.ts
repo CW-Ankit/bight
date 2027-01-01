@@ -21,6 +21,22 @@ import { buildSmoothFreehandPath, simplifyFreehandPoints } from './rough-shape'
 
 export type { AlignmentKind, DistributeAxis, LayerOrderAction }
 
+/**
+ * Default viewport fit framing providing comfortable margin around diagrams so
+ * nodes, frame title tabs, and connectors stay clear of the top bar, bottom
+ * action dock, and canvas edges, without over-zooming small graphs.
+ */
+export const DEFAULT_FIT_VIEW_OPTIONS = {
+  padding: {
+    top: '72px',
+    right: '64px',
+    bottom: '96px',
+    left: '64px',
+  },
+  maxZoom: 1.15,
+  minZoom: 0.2,
+} as const
+
 export function getNodeDimensions(node: Pick<CanvasNode, 'style' | 'measured' | 'data'>): {
   width: number
   height: number
@@ -96,7 +112,9 @@ export function resolveOptimalHandles(
 }
 
 /**
- * Maps app connector setting values (`bezier` | `straight` | `step`) to canvas edge line types.
+ * Maps app connector setting values (`smooth` | `step` | `straight` | `bezier`)
+ * to canvas edge line types. Defaults to orthogonal rounded `smooth` (90° turns),
+ * matching AI-generated and starter template connectors.
  */
 export function mapConnectorSettingToEdgeLineType(
   connectorStyle?: ConnectorStyle
@@ -417,25 +435,32 @@ export function findElementsHitBySegment(
 }
 
 /**
- * Arranges unlocked architecture nodes into a clean topological layered layout.
- * Preserves multi-frame architectures (tidying inside each frame and arranging
- * frames without overlap), breaks cycles safely, and arranges isolated nodes in
- * a balanced 2D grid instead of stacking them into one column.
+ * Arranges unlocked architecture nodes into a clean Sugiyama-style layered layout.
+ * Auto-detects TB vs LR flow, breaks cycles with greedy Feedback Arc Set, inserts
+ * virtual waypoints for multi-layer skip edges, minimizes edge crossings via
+ * multi-pass median/barycenter + transpose sweeps, aligns chains straight, sizes
+ * gaps dynamically for edge labels, preserves multi-frame membership with
+ * cross-frame neighbor ordering, and arranges isolated nodes in a balanced 2D grid.
  */
 export function autoLayoutCanvasGraph(
   nodes: CanvasNode[],
   edges: CanvasEdge[]
 ): { nodes: CanvasNode[]; edges: CanvasEdge[] } {
   return computeLayeredLayout(nodes, edges, {
-    direction: 'LR',
-    colGap: 96,
-    rowGap: 60,
-    componentGap: 100,
-    frameGap: 72,
+    direction: 'auto',
+    colGap: 116,
+    rowGap: 78,
+    componentGap: 120,
+    frameGap: 112,
     anchorMode: 'candidates',
     sizeMap: UI_DEFAULT_NODE_SIZES,
     refitFrames: false,
     preserveFrames: true,
+    frameFitOptions: {
+      padding: 48,
+      topExtra: 16,
+      sizeMap: UI_DEFAULT_NODE_SIZES,
+    },
   })
 }
 

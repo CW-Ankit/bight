@@ -41,6 +41,8 @@ export interface EdgeRoutePlan {
   detourLane: number
   /** Shared graph-wide obstacle boxes; `sourceBox`/`targetBox` are skipped by identity during hit-testing. */
   obstacles: readonly NodeBox[]
+  /** Frame title tab rectangles so edge labels avoid overlapping container headers. */
+  frameTitleBoxes: readonly LabelBox[]
   sourceBox: NodeBox | null
   targetBox: NodeBox | null
   /** Shared progressively-populated label array; only the first `occupiedLabelCount` entries apply to this edge. */
@@ -83,12 +85,12 @@ export interface RoutedEdgeGeometry {
 
 const PORT_MARGIN = 14
 const MAX_PORT_STEP = 14
-const CHANNEL_GAP = 22
-const OBSTACLE_PADDING = 20
+const CHANNEL_GAP = 26
+const OBSTACLE_PADDING = 26
 const EXIT_STUB = 22
 const DEFAULT_CORNER_RADIUS = 12
-const PARALLEL_BEZIER_GAP = 32
-const PARALLEL_STRAIGHT_GAP = 16
+const PARALLEL_BEZIER_GAP = 36
+const PARALLEL_STRAIGHT_GAP = 20
 
 function readShape(node: Pick<GraphNodeLike, 'data'>): string {
   return typeof node.data?.shape === 'string' && node.data.shape ? node.data.shape : 'rectangle'
@@ -1019,9 +1021,47 @@ function estimateLabelSize(label?: string): { width: number; height: number } {
   const len = label?.trim().length ?? 0
   if (len === 0) return { width: 64, height: 22 }
   return {
-    width: Math.max(48, Math.min(180, Math.round(len * 6.5 + 18))),
-    height: 22,
+    width: Math.max(52, Math.min(196, Math.round(len * 6.8 + 20))),
+    height: 24,
   }
+}
+
+function scoreLabelCandidate(
+  cx: number,
+  cy: number,
+  size: { width: number; height: number },
+  avoidBoxes: readonly NodeBox[],
+  frameTitleBoxes: readonly LabelBox[],
+  labelBoxes: readonly LabelBox[],
+  hasText: boolean,
+  tBias: number
+): number {
+  const candidateBox: LabelBox = {
+    x: cx - size.width / 2,
+    y: cy - size.height / 2,
+    width: size.width,
+    height: size.height,
+  }
+
+  let penalty = tBias
+  for (const nodeBox of avoidBoxes) {
+    if (boxesIntersect(candidateBox, nodeBox, 12)) {
+      penalty += 14000
+    }
+  }
+  for (const tabBox of frameTitleBoxes) {
+    if (boxesIntersect(candidateBox, tabBox, 6)) {
+      penalty += 10000
+    }
+  }
+  if (hasText) {
+    for (const existingLabel of labelBoxes) {
+      if (boxesIntersect(candidateBox, existingLabel, 8)) {
+        penalty += 9000
+      }
+    }
+  }
+  return -penalty
 }
 
 function pickBestOrthogonalLabelPosition(
@@ -1049,6 +1089,7 @@ function pickBestOrthogonalLabelPosition(
   const hasText = Boolean(label?.trim())
   const size = estimateLabelSize(label)
   const avoidBoxes: readonly NodeBox[] = plan?.obstacles ?? []
+  const frameTitleBoxes: readonly LabelBox[] = plan?.frameTitleBoxes ?? []
   const occupiedSource = plan?.occupiedLabels ?? []
   const occupiedCount = plan?.occupiedLabelCount ?? occupiedSource.length
   const labelBoxes: readonly LabelBox[] =
@@ -1062,38 +1103,60 @@ function pickBestOrthogonalLabelPosition(
   let bestY = (pts[0].y + pts[pts.length - 1].y) / 2
   let bestScore = -Infinity
 
-  const tSamples = hasText ? [0.5, 0.36, 0.64, 0.25, 0.75] : [0.5]
+  const tSamples = hasText ? [0.5, 0.36, 0.64, 0.24, 0.76, 0.16, 0.84] : [0.5]
 
   for (const seg of segments) {
     if (seg.len < 8 && segments.length > 1) continue
-    const lengthScore = Math.min(220, seg.len) * 0.45
-    const orientBonus = seg.isHoriz ? 28 : 0
+    const lengthScore = Math.min(240, seg.len) * 0.45
+    const orientBonus = seg.isHoriz ? 32 : 0
 
     for (const t of tSamples) {
       const cx = seg.a.x + (seg.b.x - seg.a.x) * t
       const cy = seg.a.y + (seg.b.y - seg.a.y) * t
-      const candidateBox: LabelBox = {
-        x: cx - size.width / 2,
-        y: cy - size.height / 2,
-        width: size.width,
-        height: size.height,
+      const score =
+        lengthScore +
+        orientBonus +
+        scoreLabelCandidate(
+          cx,
+          cy,
+          size,
+          avoidBoxes,
+          frameTitleBoxes,
+          labelBoxes,
+          hasText,
+          Math.abs(t - 0.5) * 44
+        )
+      if (score > bestScore) {
+        bestScore = score
+        bestX = cx
+        bestY = cy
       }
+    }
+  }
 
-      let penalty = Math.abs(t - 0.5) * 40
-      for (const nodeBox of avoidBoxes) {
-        if (boxesIntersect(candidateBox, nodeBox, 10)) {
-          penalty += 12000
-        }
-      }
-      if (hasText) {
-        for (const existingLabel of labelBoxes) {
-          if (boxesIntersect(candidateBox, existingLabel, 6)) {
-            penalty += 8000
-          }
-        }
-      }
+  // Fallback: if every on-segment spot collides with a node, frame tab, or sibling label,
+  // probe small perpendicular offsets around the longest segment midpoint.
+  if (hasText && bestScore < -4000) {
+    const longest = segments.reduce((best, seg) => (seg.len > best.len ? seg : best), segments[0])
+    const segLen = Math.max(1, longest.len)
+    const nx = -(longest.b.y - longest.a.y) / segLen
+    const ny = (longest.b.x - longest.a.x) / segLen
+    const midX = (longest.a.x + longest.b.x) / 2
+    const midY = (longest.a.y + longest.b.y) / 2
 
-      const score = lengthScore + orientBonus - penalty
+    for (const offset of [20, -20, 38, -38, 56, -56]) {
+      const cx = midX + nx * offset
+      const cy = midY + ny * offset
+      const score = scoreLabelCandidate(
+        cx,
+        cy,
+        size,
+        avoidBoxes,
+        frameTitleBoxes,
+        labelBoxes,
+        true,
+        Math.abs(offset) * 1.4
+      )
       if (score > bestScore) {
         bestScore = score
         bestX = cx
@@ -1116,6 +1179,80 @@ function pickBestOrthogonalLabelPosition(
   }
 }
 
+function pickBestBezierLabelPosition(
+  sx: number,
+  sy: number,
+  cx: number,
+  cy: number,
+  tx: number,
+  ty: number,
+  label: string | undefined,
+  plan?: EdgeRoutePlan,
+  fallbackX?: number,
+  fallbackY?: number
+): { x: number; y: number; box: LabelBox | null } {
+  const hasText = Boolean(label?.trim())
+  const size = estimateLabelSize(label)
+  const avoidBoxes: readonly NodeBox[] = plan?.obstacles ?? []
+  const frameTitleBoxes: readonly LabelBox[] = plan?.frameTitleBoxes ?? []
+  const occupiedSource = plan?.occupiedLabels ?? []
+  const occupiedCount = plan?.occupiedLabelCount ?? occupiedSource.length
+  const labelBoxes =
+    occupiedCount === occupiedSource.length
+      ? occupiedSource
+      : occupiedSource.slice(0, occupiedCount)
+
+  let bestX = fallbackX ?? Math.round(0.25 * sx + 0.5 * cx + 0.25 * tx)
+  let bestY = fallbackY ?? Math.round(0.25 * sy + 0.5 * cy + 0.25 * ty)
+  if (!hasText || (!plan && fallbackX !== undefined && fallbackY !== undefined)) {
+    return {
+      x: Math.round(bestX),
+      y: Math.round(bestY),
+      box: hasText
+        ? {
+            x: Math.round(bestX - size.width / 2),
+            y: Math.round(bestY - size.height / 2),
+            width: size.width,
+            height: size.height,
+          }
+        : null,
+    }
+  }
+
+  let bestScore = -Infinity
+  for (const t of [0.5, 0.36, 0.64, 0.26, 0.74]) {
+    const mt = 1 - t
+    const x = t === 0.5 && fallbackX !== undefined ? fallbackX : mt * mt * sx + 2 * mt * t * cx + t * t * tx
+    const y = t === 0.5 && fallbackY !== undefined ? fallbackY : mt * mt * sy + 2 * mt * t * cy + t * t * ty
+    const score = scoreLabelCandidate(
+      x,
+      y,
+      size,
+      avoidBoxes,
+      frameTitleBoxes,
+      labelBoxes,
+      true,
+      Math.abs(t - 0.5) * 44
+    )
+    if (score > bestScore) {
+      bestScore = score
+      bestX = x
+      bestY = y
+    }
+  }
+
+  return {
+    x: Math.round(bestX),
+    y: Math.round(bestY),
+    box: {
+      x: Math.round(bestX - size.width / 2),
+      y: Math.round(bestY - size.height / 2),
+      width: size.width,
+      height: size.height,
+    },
+  }
+}
+
 function buildOffsetBezierGeometry(
   sx: number,
   sy: number,
@@ -1128,7 +1265,7 @@ function buildOffsetBezierGeometry(
 ): RoutedEdgeGeometry {
   const pairCount = plan?.pairCount ?? 1
   if (pairCount <= 1) {
-    const [path, labelX, labelY] = getBezierPath({
+    const [path, rawLabelX, rawLabelY] = getBezierPath({
       sourceX: sx,
       sourceY: sy,
       sourcePosition,
@@ -1136,27 +1273,31 @@ function buildOffsetBezierGeometry(
       targetY: ty,
       targetPosition,
     })
-    const size = estimateLabelSize(label)
+    const picked = pickBestBezierLabelPosition(
+      sx,
+      sy,
+      (sx + tx) / 2,
+      (sy + ty) / 2,
+      tx,
+      ty,
+      label,
+      plan,
+      rawLabelX,
+      rawLabelY
+    )
     return {
       path,
       sourceX: sx,
       sourceY: sy,
       targetX: tx,
       targetY: ty,
-      labelX,
-      labelY,
+      labelX: picked.x,
+      labelY: picked.y,
       points: [
         { x: sx, y: sy },
         { x: tx, y: ty },
       ],
-      labelBox: label?.trim()
-        ? {
-            x: labelX - size.width / 2,
-            y: labelY - size.height / 2,
-            width: size.width,
-            height: size.height,
-          }
-        : null,
+      labelBox: picked.box,
     }
   }
 
@@ -1170,10 +1311,7 @@ function buildOffsetBezierGeometry(
 
   const cx = (sx + tx) / 2 + nx * arcOffset * 1.6
   const cy = (sy + ty) / 2 + ny * arcOffset * 1.6
-  // Evaluate quadratic Bezier midpoint at t = 0.5: 0.25*P0 + 0.5*C + 0.25*P2
-  const labelX = Math.round(0.25 * sx + 0.5 * cx + 0.25 * tx)
-  const labelY = Math.round(0.25 * sy + 0.5 * cy + 0.25 * ty)
-  const size = estimateLabelSize(label)
+  const picked = pickBestBezierLabelPosition(sx, sy, cx, cy, tx, ty, label, plan)
 
   return {
     path: `M ${sx} ${sy} Q ${cx} ${cy} ${tx} ${ty}`,
@@ -1181,21 +1319,14 @@ function buildOffsetBezierGeometry(
     sourceY: sy,
     targetX: tx,
     targetY: ty,
-    labelX,
-    labelY,
+    labelX: picked.x,
+    labelY: picked.y,
     points: [
       { x: sx, y: sy },
       { x: cx, y: cy },
       { x: tx, y: ty },
     ],
-    labelBox: label?.trim()
-      ? {
-          x: labelX - size.width / 2,
-          y: labelY - size.height / 2,
-          width: size.width,
-          height: size.height,
-        }
-      : null,
+    labelBox: picked.box,
   }
 }
 
@@ -1309,12 +1440,22 @@ export function computeGraphEdgeRoutingPlans(
   const nodeById = new Map<string, GraphNodeLike>()
   const boxById = new Map<string, NodeBox>()
   const allObstacleBoxes: NodeBox[] = []
+  const frameTitleBoxes: LabelBox[] = []
   for (const node of nodes) {
     nodeById.set(node.id, node)
     const box = getNodeBox(node, sizeMap)
     boxById.set(node.id, box)
-    if (isObstacleShape(readShape(node))) {
+    const shape = readShape(node)
+    if (isObstacleShape(shape)) {
       allObstacleBoxes.push(box)
+    } else if (shape === 'frame') {
+      const label = typeof node.data?.label === 'string' && node.data.label.trim() ? node.data.label.trim() : 'Frame'
+      frameTitleBoxes.push({
+        x: box.x - 4,
+        y: box.y - 28,
+        width: Math.min(box.width, Math.max(88, Math.round(label.length * 7.6 + 24))),
+        height: 28,
+      })
     }
   }
 
@@ -1359,6 +1500,7 @@ export function computeGraphEdgeRoutingPlans(
       bendOffset: bendOffsets.get(edge.id) ?? 0,
       detourLane: detourLanes.get(edge.id) ?? 0,
       obstacles: allObstacleBoxes,
+      frameTitleBoxes,
       sourceBox: sBox,
       targetBox: tBox,
       occupiedLabels: placedLabels,

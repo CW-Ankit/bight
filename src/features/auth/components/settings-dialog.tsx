@@ -173,11 +173,13 @@ export function BightWorkspaceSettingsDialog({
             <SettingsOptionRow
               label="Path"
               value={settings.defaultConnectorStyle}
+              columns={4}
               onChange={(val) => updateSetting('defaultConnectorStyle', val)}
               options={[
-                { value: 'bezier', label: 'Smooth' },
-                { value: 'straight', label: 'Straight' },
+                { value: 'smooth', label: 'Smooth' },
                 { value: 'step', label: 'Step' },
+                { value: 'straight', label: 'Straight' },
+                { value: 'bezier', label: 'Curve' },
               ]}
             />
             <SettingsOptionRow

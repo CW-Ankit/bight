@@ -236,4 +236,30 @@ describe('Mathematical Edge Routing Engine', () => {
     expect(routes.get('ab')?.path).toBe(ab.resolvedGeometry?.path)
     expect(routes.get('bc')?.path).toBe(bc.resolvedGeometry?.path)
   })
+
+  it('keeps edge labels clear of frame title tabs', () => {
+    const nodes: GraphNodeLike[] = [
+      { id: 'f-top', position: { x: 0, y: 0 }, width: 500, height: 140, data: { shape: 'frame', label: 'Ingress' } },
+      { id: 'f-bot', position: { x: 0, y: 200 }, width: 500, height: 140, data: { shape: 'frame', label: 'Core Services' } },
+      { id: 'gw', position: { x: 30, y: 40 }, width: 160, height: 64, data: { shape: 'rectangle', label: 'Gateway' } },
+      { id: 'svc', position: { x: 30, y: 240 }, width: 160, height: 64, data: { shape: 'rectangle', label: 'Auth Service' } },
+    ]
+    const edges: RoutedEdgeInput[] = [
+      {
+        id: 'e-cross',
+        source: 'gw',
+        target: 'svc',
+        sourceHandle: 'bottom-source',
+        targetHandle: 'top-target',
+        data: { label: 'HTTPS / JWT', lineType: 'smooth' },
+      },
+    ]
+
+    const routes = computeGraphEdgeRoutes(nodes, edges)
+    const lb = routes.get('e-cross')!.labelBox!
+    const tab = { x: -4, y: 172, width: 123, height: 28 }
+    const overlapX = lb.x < tab.x + tab.width && tab.x < lb.x + lb.width
+    const overlapY = lb.y < tab.y + tab.height && tab.y < lb.y + lb.height
+    expect(overlapX && overlapY).toBe(false)
+  })
 })
