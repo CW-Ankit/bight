@@ -3,10 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import * as illustrations from './index'
 
-const illustrationEntries = Object.entries(illustrations).filter(
-  (entry): entry is [string, React.ComponentType<{ theme?: 'dark' | 'light' }>] =>
-    typeof entry[1] === 'function' && entry[0].startsWith('Bight')
-)
+type IllustrationComponent = (props: { theme?: 'dark' | 'light' }) => React.ReactElement
+
+const illustrationEntries: Array<[string, IllustrationComponent]> = Object.entries(illustrations)
+  .filter(([name, value]) => typeof value === 'function' && name.startsWith('Bight'))
+  .map(([name, value]) => [name, value as unknown as IllustrationComponent])
 
 describe('Bight schematic SVG illustrations', () => {
   it('exports all 14 illustration components plus BightLoadingCanvas alias', () => {
