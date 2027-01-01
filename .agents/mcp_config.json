@@ -3,10 +3,6 @@
     "shadcn": {
       "command": "npx",
       "args": ["shadcn@latest", "mcp"]
-    },
-    "flawik": {
-      "command": "/home/ankit/.local/share/fnm/aliases/default/bin/node",
-      "args": ["/home/ankit/Projects/bight/.flawik-ui/mcp/dist/index.js"]
     }
   }
 }
