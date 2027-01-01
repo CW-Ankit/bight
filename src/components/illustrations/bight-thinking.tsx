@@ -1,8 +1,5 @@
 import React from 'react'
-
-type CSSVars = React.CSSProperties & {
-  [key: `--${string}`]: string | number
-}
+import { getIllustrationStyle, type IllustrationTheme } from './illustration-base'
 
 export interface BightThinkingProps {
   /** Display width in pixels (default: 96; height scales at 4:3 unless provided). */
@@ -10,84 +7,47 @@ export interface BightThinkingProps {
   /** Optional explicit height in pixels. */
   height?: number
   /** Palette preset. */
-  theme?: 'dark' | 'light'
+  theme?: IllustrationTheme
   /** Animation playback speed multiplier (default: 1). */
   speed?: number
   /** Freeze all SVG animations cleanly in place. */
   paused?: boolean
-  /** Trigger the 0.85s burst nod, node pulse, and concentric ripple ring. */
+  /** Trigger brisk ripple emphasis. */
   burst?: boolean
   className?: string
   style?: React.CSSProperties
   'aria-label'?: string
 }
 
-const PALETTES: Record<'dark' | 'light', CSSVars> = {
-  dark: {
-    '--b-surface': '#12151a',
-    '--b-border-muted': '#323842',
-    '--b-stem': '#01497c',
-    '--b-accent': '#5ba8dc',
-    '--b-primary': '#e5e5e5',
-    '--b-muted': '#8b9098',
-  },
-  light: {
-    '--b-surface': '#e5e5e5',
-    '--b-border-muted': '#323842',
-    '--b-stem': '#01497c',
-    '--b-accent': '#01497c',
-    '--b-primary': '#000814',
-    '--b-muted': '#323842',
-  },
-}
-
 const SVG_STYLES = `
   .btk-svg.is-paused * { animation-play-state: paused !important; }
-  .btk-arc-a {
-    stroke-dasharray: 90 120;
-    animation: btk-flow calc(2.4s / var(--speed, 1)) linear infinite;
+  .btk-dot {
+    animation: btk-wave calc(1.4s / var(--speed, 1)) ease-in-out infinite;
   }
-  .btk-arc-b {
-    stroke-dasharray: 70 130;
-    animation: btk-flow-rev calc(2.8s / var(--speed, 1)) linear infinite;
+  .btk-svg.is-burst .btk-dot {
+    animation-duration: 0.65s;
   }
-  .btk-n1 {
-    transform-origin: 46px 60px;
-    animation: btk-hop calc(1.5s / var(--speed, 1)) ease-in-out infinite;
-  }
-  .btk-n2 {
-    transform-origin: 80px 60px;
-    animation: btk-hop calc(1.5s / var(--speed, 1)) ease-in-out infinite 0.25s;
-  }
-  .btk-n3 {
-    transform-origin: 114px 60px;
-    animation: btk-hop calc(1.5s / var(--speed, 1)) ease-in-out infinite 0.5s;
-  }
-  .btk-ripple {
-    transform-origin: 80px 60px;
-    opacity: 0;
-  }
-  .btk-svg.is-burst .btk-ripple {
-    animation: btk-ripple-out 0.85s ease-out forwards !important;
-  }
-  @keyframes btk-flow {
-    to { stroke-dashoffset: -210; }
-  }
-  @keyframes btk-flow-rev {
-    to { stroke-dashoffset: 200; }
-  }
-  @keyframes btk-hop {
-    0%, 100% { transform: translateY(0px) scale(1); opacity: 0.7; }
-    50% { transform: translateY(-9px) scale(1.18); opacity: 1; }
-  }
-  @keyframes btk-ripple-out {
-    0% { transform: scale(0.5); opacity: 0.85; }
-    100% { transform: scale(1.7); opacity: 0; }
+  @keyframes btk-wave {
+    0%, 100% { opacity: 0.22; }
+    45% { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
     .btk-svg * { animation: none !important; }
+    .btk-dot { opacity: 0.7; }
   }
 `
+
+/** 3x3 precision dot-matrix thinking grid (inspired by Flawik `agent-thinking`). */
+const MATRIX_DOTS = Array.from({ length: 9 }, (_, i) => {
+  const col = i % 3
+  const row = Math.floor(i / 3)
+  return {
+    cx: 60 + col * 20,
+    cy: 40 + row * 20,
+    delay: (col + row) * 0.14,
+    accent: (col + row) % 2 === 0,
+  }
+})
 
 export function BightThinking({
   width = 96,
@@ -98,15 +58,9 @@ export function BightThinking({
   burst = false,
   className = '',
   style,
-  'aria-label': ariaLabel = 'Bight AI thinking with pulsing linked nodes',
+  'aria-label': ariaLabel = 'Bight AI thinking matrix',
 }: BightThinkingProps) {
   const computedHeight = height ?? Math.round(width * 0.75)
-  const palette = PALETTES[theme]
-  const svgStyle: CSSVars = {
-    ...palette,
-    '--speed': speed,
-    ...style,
-  }
   const classes = ['btk-svg', paused ? 'is-paused' : '', burst ? 'is-burst' : '', className]
     .filter(Boolean)
     .join(' ')
@@ -121,78 +75,44 @@ export function BightThinking({
       role="img"
       aria-label={ariaLabel}
       className={classes}
-      style={svgStyle}
+      style={getIllustrationStyle(theme, speed, undefined, style)}
     >
       <style>{SVG_STYLES}</style>
 
-      {/* Ripple ring for burst state */}
-      <circle
-        className="btk-ripple"
-        cx="80"
-        cy="60"
-        r="34"
-        fill="none"
-        stroke="var(--b-accent)"
-        strokeWidth="2"
+      {/* Clean schematic container frame */}
+      <rect
+        x={38}
+        y={18}
+        width={84}
+        height={84}
+        rx={14}
+        fill="var(--b-surface)"
+        fillOpacity="0.7"
+        stroke="var(--b-border)"
+        strokeWidth="1.2"
       />
 
-      {/* Base elliptical bight guide rails */}
-      <ellipse
-        cx="80"
-        cy="60"
-        rx="50"
-        ry="24"
-        stroke="var(--b-border-muted)"
-        strokeWidth="2"
-        transform="rotate(-12 80 60)"
-      />
-      <ellipse
-        cx="80"
-        cy="60"
-        rx="50"
-        ry="24"
-        stroke="var(--b-border-muted)"
-        strokeWidth="2"
-        transform="rotate(12 80 60)"
-        opacity="0.7"
-      />
+      {/* Precision grid lines */}
+      <line x1={60} y1={40} x2={100} y2={40} stroke="var(--b-border)" strokeWidth="1" />
+      <line x1={60} y1={60} x2={100} y2={60} stroke="var(--b-border)" strokeWidth="1" />
+      <line x1={60} y1={80} x2={100} y2={80} stroke="var(--b-border)" strokeWidth="1" />
+      <line x1={60} y1={40} x2={60} y2={80} stroke="var(--b-border)" strokeWidth="1" />
+      <line x1={80} y1={40} x2={80} y2={80} stroke="var(--b-border)" strokeWidth="1" />
+      <line x1={100} y1={40} x2={100} y2={80} stroke="var(--b-border)" strokeWidth="1" />
 
-      {/* Flowing luminous bight arcs */}
-      <ellipse
-        className="btk-arc-a"
-        cx="80"
-        cy="60"
-        rx="50"
-        ry="24"
-        stroke="var(--b-accent)"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        transform="rotate(-12 80 60)"
-      />
-      <ellipse
-        className="btk-arc-b"
-        cx="80"
-        cy="60"
-        rx="50"
-        ry="24"
-        stroke="var(--b-stem)"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        transform="rotate(12 80 60)"
-      />
-
-      {/* Three bold nodes readable even at 32px */}
-      <circle className="btk-n1" cx="46" cy="60" r="8.5" fill="var(--b-accent)" />
-      <circle className="btk-n2" cx="80" cy="60" r="9.5" fill="var(--b-primary)" />
-      <circle
-        className="btk-n3"
-        cx="114"
-        cy="60"
-        r="8.5"
-        fill="var(--b-stem)"
-        stroke="var(--b-accent)"
-        strokeWidth="2.2"
-      />
+      {MATRIX_DOTS.map((dot, idx) => (
+        <rect
+          key={idx}
+          className="btk-dot"
+          x={dot.cx - 4.5}
+          y={dot.cy - 4.5}
+          width={9}
+          height={9}
+          rx={2.5}
+          fill={dot.accent ? 'var(--b-accent)' : 'var(--b-primary)'}
+          style={{ animationDelay: `${dot.delay}s` }}
+        />
+      ))}
     </svg>
   )
 }

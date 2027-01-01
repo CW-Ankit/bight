@@ -87,8 +87,8 @@ function UsageMetricRow({
       </div>
       <div className="h-1 w-full rounded-sm bg-white/[0.06] overflow-hidden">
         <div
-          className="h-full rounded-sm transition-all duration-300"
-          style={{ width: `${Math.round(ratio * 100)}%`, backgroundColor: barColor }}
+          className="h-full w-full origin-left rounded-sm transition-transform duration-300 ease-out motion-reduce:transition-none"
+          style={{ transform: `scaleX(${ratio})`, backgroundColor: barColor }}
         />
       </div>
     </div>

@@ -233,10 +233,10 @@
   }
 }
 
-  .marquee-viewport:hover .marquee-track,
-  .marquee-viewport:focus-within .marquee-track {
-    animation-play-state: paused;
-  }
+.marquee-viewport:hover .marquee-track,
+.marquee-viewport:focus-within .marquee-track {
+  animation-play-state: paused;
+}
 
   /* Reveal connection ports across unlocked nodes during arrow connection or reconnection */
   [data-canvas-surface='true'][data-connecting='true'] .bight-node-handle {

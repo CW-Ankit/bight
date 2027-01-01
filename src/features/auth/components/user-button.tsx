@@ -14,6 +14,7 @@ import {
   User as UserIcon,
 } from 'lucide-react'
 import { AnchoredPopup } from '@/components/ui/anchored-popup'
+import { editorButtonClass } from '@/components/ui/editor-button-styles'
 import { FeedbackDialog } from '@/components/layouts/feedback-dialog'
 import { Skeleton } from '@/components/layouts/loading-skeleton'
 import { cn } from '@/lib/utils'
@@ -92,7 +93,7 @@ export function BightUserButton({ variant = 'header', className }: BightUserButt
     return (
       <Link
         href="/sign-in"
-        className="inline-flex h-8 items-center justify-center rounded-xl bg-[linear-gradient(180deg,var(--bg-elevated)_0%,var(--bg-surface)_100%)] px-3 text-xs font-medium text-accent-primary-text shadow-[inset_0_1px_0_rgba(229,229,229,0.10),0_4px_12px_-4px_rgba(0,0,0,0.7)] transition-all hover:brightness-115"
+        className={editorButtonClass({ tone: 'surface', size: 'sm' })}
       >
         Sign in
       </Link>

@@ -50,6 +50,34 @@ const SHORTCUT_GROUPS = [
   },
 ]
 
+function ShortcutKeys({ keys }: { keys: string }) {
+  const parts = keys.split(/(\s*\+\s*|\s*\/\s*)/)
+
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1">
+      {parts.map((part, idx) => {
+        const trimmed = part.trim()
+        if (!trimmed) return null
+        if (trimmed === '+' || trimmed === '/') {
+          return (
+            <span key={idx} className="text-[10px] text-text-faint select-none" aria-hidden="true">
+              {trimmed}
+            </span>
+          )
+        }
+        return (
+          <kbd
+            key={idx}
+            className="rounded-md border border-border-subtle bg-bg-elevated px-1.5 py-0.5 font-mono text-[10px] font-semibold text-text-primary shadow-[0_1px_0_var(--border-subtle)]"
+          >
+            {trimmed}
+          </kbd>
+        )
+      })}
+    </span>
+  )
+}
+
 export function ShortcutsDialog() {
   const { showShortcuts, setShowShortcuts } = useCanvasTool()
 
@@ -78,9 +106,7 @@ export function ShortcutsDialog() {
                     className="flex items-center justify-between gap-2 text-xs py-1 rounded-lg px-1.5 hover:bg-white/[0.04] transition-colors"
                   >
                     <span className="text-text-secondary">{item.label}</span>
-                    <kbd className="px-1.5 py-0.5 rounded bg-white/[0.07] text-[10px] font-mono text-text-primary shrink-0">
-                      {item.keys}
-                    </kbd>
+                    <ShortcutKeys keys={item.keys} />
                   </div>
                 ))}
               </div>
