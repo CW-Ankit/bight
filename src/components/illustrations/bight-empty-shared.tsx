@@ -1,83 +1,31 @@
-import React from 'react'
-
-type CSSVars = React.CSSProperties & {
-  [key: `--${string}`]: string | number
-}
+import React, { useId } from 'react'
+import {
+  getIllustrationStyle,
+  SchematicNode,
+  SchematicPlate,
+  SchematicPort,
+  type IllustrationTheme,
+} from './illustration-base'
 
 export interface BightEmptySharedProps {
   /** Display width in pixels (height scales automatically at 4:3). */
   size?: number
   /** Palette preset. */
-  theme?: 'dark' | 'light'
+  theme?: IllustrationTheme
   /** Animation playback speed multiplier (default: 1). */
   speed?: number
   /** Pause all SVG animations. */
   paused?: boolean
-  /** Trigger the snappy 0.75s double-check animation burst. */
+  /** Trigger the snappy highlight shift. */
   checking?: boolean
   className?: string
   style?: React.CSSProperties
   'aria-label'?: string
 }
 
-const PALETTES: Record<'dark' | 'light', CSSVars> = {
-  dark: {
-    '--b-surface': '#12151a',
-    '--b-elevated': '#1a1e24',
-    '--b-border': '#232830',
-    '--b-border-muted': '#323842',
-    '--b-stem': '#01497c',
-    '--b-accent': '#5ba8dc',
-    '--b-primary': '#e5e5e5',
-    '--b-muted': '#8b9098',
-  },
-  light: {
-    '--b-surface': '#e5e5e5',
-    '--b-elevated': '#e5e5e5',
-    '--b-border': '#8b9098',
-    '--b-border-muted': '#323842',
-    '--b-stem': '#01497c',
-    '--b-accent': '#01497c',
-    '--b-primary': '#000814',
-    '--b-muted': '#323842',
-  },
-}
-
 const SVG_STYLES = `
   .besh-svg.is-paused * { animation-play-state: paused !important; }
-  .besh-sender {
-    animation: besh-float calc(4s / var(--speed, 1)) ease-in-out infinite;
-  }
-  .besh-arc {
-    stroke-dasharray: 4 5;
-    animation: besh-dash calc(2.8s / var(--speed, 1)) linear infinite;
-  }
-  .besh-ring {
-    transform-origin: 128px 80px;
-    animation: besh-ring calc(3.2s / var(--speed, 1)) ease-out infinite;
-  }
-  .besh-svg.is-checking .besh-sender {
-    animation: besh-check-burst 0.75s ease-in-out forwards !important;
-  }
-  @keyframes besh-float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-3px); }
-  }
-  @keyframes besh-dash {
-    to { stroke-dashoffset: -18; }
-  }
-  @keyframes besh-ring {
-    0% { transform: scale(0.85); opacity: 0.55; }
-    100% { transform: scale(1.45); opacity: 0; }
-  }
-  @keyframes besh-check-burst {
-    0%, 100% { transform: translateX(0px); }
-    30% { transform: translateX(8px); }
-    65% { transform: translateX(4px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .besh-svg * { animation: none !important; }
-  }
+  .besh-svg.is-checking .besh-link { stroke: var(--b-accent); }
 `
 
 export function BightEmptyShared({
@@ -88,15 +36,10 @@ export function BightEmptyShared({
   checking = false,
   className = '',
   style,
-  'aria-label': ariaLabel = 'Empty shared workspace tray waiting for incoming linked nodes',
+  'aria-label': ariaLabel = 'Shared workspace inbox waiting for incoming projects',
 }: BightEmptySharedProps) {
+  const patternId = useId()
   const height = Math.round(size * 0.75)
-  const palette = PALETTES[theme]
-  const svgStyle: CSSVars = {
-    ...palette,
-    '--speed': speed,
-    ...style,
-  }
   const classes = ['besh-svg', paused ? 'is-paused' : '', checking ? 'is-checking' : '', className]
     .filter(Boolean)
     .join(' ')
@@ -111,112 +54,53 @@ export function BightEmptyShared({
       role="img"
       aria-label={ariaLabel}
       className={classes}
-      style={svgStyle}
+      style={getIllustrationStyle(theme, speed, undefined, style)}
     >
       <style>{SVG_STYLES}</style>
+      <SchematicPlate patternId={patternId} />
 
-      {/* Datum baseline */}
-      <line
-        x1="28"
-        y1="120"
-        x2="172"
-        y2="120"
-        stroke="var(--b-border)"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-      />
-
-      {/* Incoming bight rope path (dashed — no shares yet) */}
+      {/* Dashed share connector */}
       <path
-        className="besh-arc"
-        d="M60 66C84 42 114 42 128 66"
+        className="besh-link"
+        d="M78 75H100"
         stroke="var(--b-accent)"
-        strokeWidth="1.8"
+        strokeWidth="1.35"
+        strokeDasharray="3 3"
         strokeLinecap="round"
       />
       <path
-        d="M60 86C84 106 106 106 128 94"
-        stroke="var(--b-border-muted)"
-        strokeWidth="1.3"
-        strokeDasharray="3 4"
-        strokeLinecap="round"
-      />
-
-      {/* Left origin node */}
-      <g className="besh-sender">
-        <line
-          x1="52"
-          y1="62"
-          x2="52"
-          y2="88"
-          stroke="var(--b-stem)"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <circle
-          cx="52"
-          cy="62"
-          r="6"
-          fill="var(--b-elevated)"
-          stroke="var(--b-accent)"
-          strokeWidth="1.8"
-        />
-        <circle cx="52" cy="62" r="2.2" fill="var(--b-accent)" />
-        <circle
-          cx="52"
-          cy="88"
-          r="4.5"
-          fill="var(--b-surface)"
-          stroke="var(--b-primary)"
-          strokeWidth="1.8"
-        />
-      </g>
-
-      {/* Right empty receiver tray */}
-      <circle
-        className="besh-ring"
-        cx="128"
-        cy="80"
-        r="24"
-        fill="none"
+        d="M95 71L99.5 75L95 79"
         stroke="var(--b-accent)"
-        strokeWidth="1"
-      />
-      <rect
-        x="100"
-        y="62"
-        width="56"
-        height="38"
-        rx="10"
-        fill="var(--b-surface)"
-        stroke="var(--b-primary)"
-        strokeWidth="1.8"
-      />
-      {/* Open tray slot */}
-      <path
-        d="M100 78H116C118 84 122 87 128 87C134 87 138 84 140 78H156"
-        stroke="var(--b-border-muted)"
-        strokeWidth="1.6"
+        strokeWidth="1.35"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <rect
-        x="116"
-        y="70"
-        width="24"
-        height="3.5"
-        rx="1.75"
-        fill="var(--b-border-muted)"
-        opacity="0.6"
-      />
-      {/* Receiver port node */}
-      <circle
-        cx="128"
-        cy="62"
-        r="3.4"
-        fill="var(--b-elevated)"
-        stroke="var(--b-accent)"
-        strokeWidth="1.6"
-      />
+
+      {/* Left sender card */}
+      <SchematicNode x={40} y={57} width={38} height={36} emphasis="default">
+        <circle cx={59} cy={70} r={5} stroke="var(--b-secondary)" strokeWidth="1.35" />
+        <path
+          d="M50 83C52 79 55 77.5 59 77.5C63 77.5 66 79 68 83"
+          stroke="var(--b-secondary)"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+        />
+      </SchematicNode>
+
+      {/* Right open receiver tray */}
+      <SchematicNode x={102} y={51} width={58} height={48} rx={8} emphasis="muted">
+        <path
+          d="M102 77H120C121.5 81.5 125.5 84 131 84C136.5 84 140.5 81.5 142 77H160"
+          stroke="var(--b-border-strong)"
+          strokeWidth="1.25"
+          strokeLinejoin="round"
+        />
+        <rect x={115} y={62} width={32} height={2} rx={1} fill="var(--b-faint)" opacity="0.7" />
+        <rect x={121} y={68} width={20} height={2} rx={1} fill="var(--b-faint)" opacity="0.45" />
+      </SchematicNode>
+
+      <SchematicPort cx={78} cy={75} tone="accent" />
+      <SchematicPort cx={102} cy={75} tone="hollow" />
     </svg>
   )
 }

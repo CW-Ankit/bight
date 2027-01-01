@@ -100,7 +100,7 @@ function ToolButton({
         >
           <div className="flex items-center gap-1.5 px-2 py-1 bg-bg-surface/95 backdrop-blur-xl rounded-md shadow-xl whitespace-nowrap">
             <span className="text-[11px] text-text-primary">{label}</span>
-            <kbd className="text-[10px] text-text-muted font-mono bg-white/[0.06] px-1 rounded">
+            <kbd className="rounded border border-border-subtle bg-bg-elevated px-1 py-px font-mono text-[10px] font-semibold text-text-secondary shadow-[0_1px_0_var(--border-subtle)]">
               {hotkey}
             </kbd>
           </div>
@@ -348,7 +348,7 @@ export function CanvasToolbar() {
             <div className="pointer-events-none absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity z-50">
               <div className="flex items-center gap-1.5 px-2 py-1 bg-bg-surface/95 backdrop-blur-xl rounded-md shadow-xl whitespace-nowrap">
                 <span className="text-[11px] text-text-primary">Shortcuts</span>
-                <kbd className="text-[10px] text-text-muted font-mono bg-white/[0.06] px-1 rounded">
+                <kbd className="rounded border border-border-subtle bg-bg-elevated px-1 py-px font-mono text-[10px] font-semibold text-text-secondary shadow-[0_1px_0_var(--border-subtle)]">
                   ?
                 </kbd>
               </div>

@@ -1,12 +1,14 @@
-import React from 'react'
-
-type CSSVars = React.CSSProperties & {
-  [key: `--${string}`]: string | number
-}
+import React, { useId } from 'react'
+import {
+  getIllustrationStyle,
+  SchematicPlate,
+  SchematicPort,
+  type IllustrationTheme,
+} from './illustration-base'
 
 export interface BightShieldBlockedProps {
   size?: number
-  theme?: 'dark' | 'light'
+  theme?: IllustrationTheme
   speed?: number
   paused?: boolean
   active?: boolean
@@ -14,70 +16,6 @@ export interface BightShieldBlockedProps {
   style?: React.CSSProperties
   'aria-label'?: string
 }
-
-const PALETTES: Record<'dark' | 'light', CSSVars> = {
-  dark: {
-    '--b-surface': '#12151a',
-    '--b-elevated': '#1a1e24',
-    '--b-border': '#232830',
-    '--b-border-muted': '#323842',
-    '--b-stem': '#01497c',
-    '--b-accent': '#5ba8dc',
-    '--b-primary': '#e5e5e5',
-    '--b-muted': '#8b9098',
-    '--b-alert': '#ff4d4f',
-  },
-  light: {
-    '--b-surface': '#e5e5e5',
-    '--b-elevated': '#e5e5e5',
-    '--b-border': '#8b9098',
-    '--b-border-muted': '#323842',
-    '--b-stem': '#01497c',
-    '--b-accent': '#01497c',
-    '--b-primary': '#000814',
-    '--b-muted': '#323842',
-    '--b-alert': '#ff4d4f',
-  },
-}
-
-const SVG_STYLES = `
-  .bsb-svg.is-paused * { animation-play-state: paused !important; }
-  .bsb-shield {
-    transform-origin: 100px 72px;
-    animation: bsb-float calc(4.2s / var(--speed, 1)) ease-in-out infinite;
-  }
-  .bsb-incoming {
-    stroke-dasharray: 12 24;
-    animation: bsb-flow calc(2.2s / var(--speed, 1)) linear infinite;
-  }
-  .bsb-deflect-ring {
-    transform-origin: 68px 72px;
-    animation: bsb-ripple calc(2.4s / var(--speed, 1)) ease-out infinite;
-  }
-  .bsb-svg.is-active .bsb-shield {
-    animation: bsb-brace 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
-  }
-  @keyframes bsb-float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-3px); }
-  }
-  @keyframes bsb-flow {
-    from { stroke-dashoffset: 36; }
-    to { stroke-dashoffset: 0; }
-  }
-  @keyframes bsb-ripple {
-    0% { transform: scale(0.5); opacity: 0.7; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
-  @keyframes bsb-brace {
-    0% { transform: translateX(0px) scale(1); }
-    35% { transform: translateX(4px) scale(1.06); }
-    100% { transform: translateX(0px) scale(1); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bsb-svg * { animation: none !important; }
-  }
-`
 
 export function BightShieldBlocked({
   size = 160,
@@ -87,18 +25,10 @@ export function BightShieldBlocked({
   active = false,
   className = '',
   style,
-  'aria-label': ariaLabel = 'Geometric shield deflecting incoming blocked signal arcs',
+  'aria-label': ariaLabel = 'Geometric shield blocking an incoming request path',
 }: BightShieldBlockedProps) {
+  const patternId = useId()
   const height = Math.round(size * 0.75)
-  const palette = PALETTES[theme]
-  const svgStyle: CSSVars = {
-    ...palette,
-    '--speed': speed,
-    ...style,
-  }
-  const classes = ['bsb-svg', paused ? 'is-paused' : '', active ? 'is-active' : '', className]
-    .filter(Boolean)
-    .join(' ')
 
   return (
     <svg
@@ -109,103 +39,69 @@ export function BightShieldBlocked({
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={ariaLabel}
-      className={classes}
-      style={svgStyle}
+      className={className}
+      style={getIllustrationStyle(theme, speed, undefined, style)}
+      data-paused={paused || undefined}
+      data-active={active || undefined}
     >
-      <style>{SVG_STYLES}</style>
+      <SchematicPlate patternId={patternId} />
 
-      {/* Horizon baseline */}
+      {/* Incoming blocked signal path */}
       <line
-        x1="28"
-        y1="122"
-        x2="172"
-        y2="122"
-        stroke="var(--b-border)"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-      />
-
-      {/* Incoming blocked signal arcs (left) */}
-      <path
-        className="bsb-incoming"
-        d="M28 58C44 58 54 62 66 72"
-        stroke="var(--b-alert)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <path
-        className="bsb-incoming"
-        d="M28 86C44 86 54 82 66 72"
-        stroke="var(--b-border-muted)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-
-      {/* Impact deflection ripple */}
-      <circle
-        className="bsb-deflect-ring"
-        cx="68"
-        cy="72"
-        r="14"
-        fill="none"
-        stroke="var(--b-alert)"
-        strokeWidth="1.2"
-      />
-
-      {/* Protected trailing node (right) */}
-      <path
-        d="M126 72H164"
-        stroke="var(--b-border-muted)"
+        x1={38}
+        y1={75}
+        x2={70}
+        y2={75}
+        stroke="var(--b-error)"
         strokeWidth="1.4"
-        strokeDasharray="3 4"
+        strokeDasharray="3.5 3.5"
+        strokeLinecap="round"
       />
-      <circle
-        cx="164"
-        cy="72"
-        r="4.5"
-        fill="var(--b-surface)"
-        stroke="var(--b-accent)"
-        strokeWidth="1.8"
+      {/* Protected calm path behind shield */}
+      <line
+        x1={128}
+        y1={75}
+        x2={156}
+        y2={75}
+        stroke="var(--b-border-strong)"
+        strokeWidth="1.3"
+        strokeDasharray="3 3"
       />
+      <SchematicPort cx={158} cy={75} tone="accent" />
 
-      {/* Geometric shield medallion */}
-      <g className="bsb-shield">
-        <path
-          d="M100 32L130 44V70C130 92 116 106 100 114C84 106 70 92 70 70V44L100 32Z"
-          fill="var(--b-surface)"
-          stroke="var(--b-primary)"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        {/* Inner shield contour */}
-        <path
-          d="M100 40L122 49V69C122 86 111 98 100 104C89 98 78 86 78 69V49L100 40Z"
-          stroke="var(--b-stem)"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-        {/* Block cross emblem */}
-        <line
-          x1="92"
-          y1="64"
-          x2="108"
-          y2="80"
-          stroke="var(--b-alert)"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <line
-          x1="108"
-          y1="64"
-          x2="92"
-          y2="80"
-          stroke="var(--b-alert)"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        {/* Top node apex */}
-        <circle cx="100" cy="32" r="3" fill="var(--b-accent)" />
-      </g>
+      {/* Precision geometric shield plate */}
+      <path
+        d="M100 38L127 49V73C127 92.5 114.5 105.5 100 112C85.5 105.5 73 92.5 73 73V49L100 38Z"
+        fill="var(--b-elevated)"
+        stroke="var(--b-primary)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M100 45L120 53.5V72.5C120 87.5 110.5 98 100 103.5C89.5 98 80 87.5 80 72.5V53.5L100 45Z"
+        stroke="var(--b-border-strong)"
+        strokeWidth="1.1"
+        strokeLinejoin="round"
+      />
+      {/* Minimal block cross */}
+      <line
+        x1={93}
+        y1={67}
+        x2={107}
+        y2={81}
+        stroke="var(--b-error)"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <line
+        x1={107}
+        y1={67}
+        x2={93}
+        y2={81}
+        stroke="var(--b-error)"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }

@@ -1,12 +1,15 @@
-import React from 'react'
-
-type CSSVars = React.CSSProperties & {
-  [key: `--${string}`]: string | number
-}
+import React, { useId } from 'react'
+import {
+  getIllustrationStyle,
+  SchematicNode,
+  SchematicPlate,
+  SchematicPort,
+  type IllustrationTheme,
+} from './illustration-base'
 
 export interface BightNotFoundProps {
   size?: number
-  theme?: 'dark' | 'light'
+  theme?: IllustrationTheme
   speed?: number
   paused?: boolean
   active?: boolean
@@ -14,58 +17,6 @@ export interface BightNotFoundProps {
   style?: React.CSSProperties
   'aria-label'?: string
 }
-
-const PALETTES: Record<'dark' | 'light', CSSVars> = {
-  dark: {
-    '--b-surface': '#12151a',
-    '--b-elevated': '#1a1e24',
-    '--b-border': '#232830',
-    '--b-border-muted': '#323842',
-    '--b-stem': '#01497c',
-    '--b-accent': '#5ba8dc',
-    '--b-primary': '#e5e5e5',
-    '--b-muted': '#8b9098',
-  },
-  light: {
-    '--b-surface': '#e5e5e5',
-    '--b-elevated': '#e5e5e5',
-    '--b-border': '#8b9098',
-    '--b-border-muted': '#323842',
-    '--b-stem': '#01497c',
-    '--b-accent': '#01497c',
-    '--b-primary': '#000814',
-    '--b-muted': '#323842',
-  },
-}
-
-const SVG_STYLES = `
-  .bnf-svg.is-paused * { animation-play-state: paused !important; }
-  .bnf-lost-node {
-    transform-origin: 146px 56px;
-    animation: bnf-drift calc(4.4s / var(--speed, 1)) ease-in-out infinite;
-  }
-  .bnf-route {
-    animation: bnf-dash calc(4s / var(--speed, 1)) linear infinite;
-  }
-  .bnf-svg.is-active .bnf-lost-node {
-    animation: bnf-ping 0.65s ease-out forwards !important;
-  }
-  @keyframes bnf-drift {
-    0%, 100% { transform: translate(0px, 0px); }
-    50% { transform: translate(-3px, -5px); }
-  }
-  @keyframes bnf-dash {
-    to { stroke-dashoffset: -16; }
-  }
-  @keyframes bnf-ping {
-    0% { transform: scale(1); }
-    45% { transform: scale(1.22); }
-    100% { transform: scale(1); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bnf-svg * { animation: none !important; }
-  }
-`
 
 export function BightNotFound({
   size = 160,
@@ -75,18 +26,10 @@ export function BightNotFound({
   active = false,
   className = '',
   style,
-  'aria-label': ariaLabel = 'Broken 404 route arc with a detached destination node',
+  'aria-label': ariaLabel = 'Broken 404 route schematic with an unlinked destination node',
 }: BightNotFoundProps) {
+  const patternId = useId()
   const height = Math.round(size * 0.75)
-  const palette = PALETTES[theme]
-  const svgStyle: CSSVars = {
-    ...palette,
-    '--speed': speed,
-    ...style,
-  }
-  const classes = ['bnf-svg', paused ? 'is-paused' : '', active ? 'is-active' : '', className]
-    .filter(Boolean)
-    .join(' ')
 
   return (
     <svg
@@ -97,112 +40,54 @@ export function BightNotFound({
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={ariaLabel}
-      className={classes}
-      style={svgStyle}
+      className={className}
+      style={getIllustrationStyle(theme, speed, undefined, style)}
+      data-paused={paused || undefined}
+      data-active={active || undefined}
     >
-      <style>{SVG_STYLES}</style>
+      <SchematicPlate patternId={patternId} />
 
-      {/* Horizon rule */}
+      {/* Dashed route ending at detached ghost node */}
+      <line x1={48} y1={75} x2={69} y2={75} stroke="var(--b-border-strong)" strokeWidth="1.3" />
       <line
-        x1="28"
-        y1="122"
-        x2="172"
-        y2="122"
-        stroke="var(--b-border)"
-        strokeWidth="1.25"
-        strokeLinecap="round"
+        x1={131}
+        y1={75}
+        x2={146}
+        y2={75}
+        stroke="var(--b-border-strong)"
+        strokeWidth="1.3"
+        strokeDasharray="3 3"
       />
 
-      {/* Dashed lost route */}
-      <path
-        className="bnf-route"
-        d="M44 96C64 96 68 58 92 58C104 58 112 66 122 66"
-        stroke="var(--b-border-muted)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeDasharray="4 4"
-      />
-
-      {/* Origin anchor node */}
-      <circle
-        cx="44"
-        cy="96"
-        r="5"
-        fill="var(--b-surface)"
-        stroke="var(--b-primary)"
-        strokeWidth="1.8"
-      />
-      <line
-        x1="44"
-        y1="96"
-        x2="44"
-        y2="112"
-        stroke="var(--b-stem)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-
-      {/* Clean minimal 404 sign frame */}
-      <g>
-        <rect
-          x="64"
-          y="46"
-          width="66"
-          height="36"
-          rx="8"
-          fill="var(--b-surface)"
-          stroke="var(--b-primary)"
-          strokeWidth="1.8"
-          transform="rotate(-4 97 64)"
-        />
+      {/* Centered crisp 404 schematic plate */}
+      <SchematicNode x={69} y={55} width={62} height={40} rx={8} emphasis="default">
         <text
-          x="97"
-          y="70"
+          x={100}
+          y={80.5}
           textAnchor="middle"
           fill="var(--b-primary)"
-          fontSize="17"
+          fontSize="16"
           fontWeight="600"
-          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+          fontFamily="var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)"
           letterSpacing="2"
-          transform="rotate(-4 97 64)"
         >
           404
         </text>
-        {/* Signpost stem */}
-        <line
-          x1="97"
-          y1="82"
-          x2="97"
-          y2="122"
-          stroke="var(--b-stem)"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <circle cx="97" cy="122" r="2.8" fill="var(--b-muted)" />
-      </g>
+      </SchematicNode>
 
-      {/* Detached drifting destination node */}
-      <g className="bnf-lost-node">
-        <circle
-          cx="146"
-          cy="56"
-          r="14"
-          fill="none"
-          stroke="var(--b-accent)"
-          strokeWidth="1"
-          strokeDasharray="3 3"
-          opacity="0.65"
-        />
-        <circle
-          cx="146"
-          cy="56"
-          r="5.5"
-          fill="var(--b-elevated)"
-          stroke="var(--b-accent)"
-          strokeWidth="2"
-        />
-        <circle cx="146" cy="56" r="1.8" fill="var(--b-accent)" />
-      </g>
+      {/* Origin anchor */}
+      <SchematicPort cx={44} cy={75} tone="neutral" />
+      {/* Detached unlinked node */}
+      <circle
+        cx={152}
+        cy={75}
+        r={6}
+        fill="var(--b-surface)"
+        stroke="var(--b-accent)"
+        strokeWidth="1.35"
+        strokeDasharray="2.5 2.5"
+      />
+      <circle cx={152} cy={75} r={1.8} fill="var(--b-accent)" />
     </svg>
   )
 }

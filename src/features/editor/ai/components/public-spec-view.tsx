@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm'
 import { ArrowUpRight, Check, Copy, Download, Globe, Lock, Printer } from 'lucide-react'
 import { toast } from 'sonner'
 import { EditorButton } from '@/components/ui/editor-button'
+import { editorButtonClass } from '@/components/ui/editor-button-styles'
 import { Logo } from '@/components/ui/logo'
 import { SPEC_MARKDOWN_COMPONENTS } from '../lib/markdown-components'
 import { printSpecDocument } from '../lib/print-spec'
@@ -101,7 +102,7 @@ export function PublicSpecView({
               </EditorButton>
               <Link
                 href={`/editor/${roomId}`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-accent-primary px-3 text-xs font-medium text-primary-foreground transition-all hover:brightness-110"
+                className={editorButtonClass({ tone: 'primary', size: 'sm', className: 'px-3 text-xs' })}
               >
                 <span>Open canvas</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />

@@ -1071,7 +1071,7 @@ export function StarterTemplatesModal({
                           ESC
                         </button>
                       ) : (
-                        <kbd className="pointer-events-none hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/[0.06] font-mono text-[10px] text-text-muted">
+                        <kbd className="pointer-events-none hidden sm:inline-flex items-center gap-0.5 rounded-md border border-border-subtle bg-bg-elevated px-1.5 py-0.5 font-mono text-[10px] font-semibold text-text-secondary shadow-[0_1px_0_var(--border-subtle)]">
                           Ctrl K
                         </kbd>
                       )}
