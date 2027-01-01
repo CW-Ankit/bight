@@ -200,6 +200,110 @@ describe('Next.js Backend API Routes', () => {
     expect(internalRes.status).toBe(200)
   })
 
+  it('GET /api/projects/[projectId]/access returns deduplicated owner and member profiles', async () => {
+    const { GET } = await import('@/app/api/projects/[projectId]/access/route')
+
+    mockQuery
+      .mockResolvedValueOnce({
+        _id: 'proj_1',
+        ownerId: 'https://example.clerk.accounts.dev|user_owner',
+        orgId: 'org_acme',
+        publicAccess: 'PRIVATE',
+        isReadOnly: false,
+      })
+      .mockResolvedValueOnce([
+        { email: 'alice@example.com' },
+        { email: 'pending@example.com' },
+        { email: 'owner@example.com' },
+      ])
+
+    mockClerkClient.mockResolvedValueOnce({
+      users: {
+        getUser: vi.fn().mockResolvedValue({
+          id: 'user_owner',
+          firstName: 'Ankit',
+          lastName: 'Sahu',
+          imageUrl: 'https://img.example/owner.png',
+          primaryEmailAddressId: 'em_owner',
+          emailAddresses: [{ id: 'em_owner', emailAddress: 'owner@example.com' }],
+        }),
+        getUserList: vi.fn().mockResolvedValue({
+          data: [
+            {
+              id: 'user_alice',
+              firstName: 'Alice',
+              lastName: 'Smith',
+              imageUrl: 'https://img.example/alice.png',
+              emailAddresses: [{ emailAddress: 'alice@example.com' }],
+            },
+          ],
+        }),
+      },
+      organizations: {
+        getOrganizationMembershipList: vi.fn().mockResolvedValue({
+          data: [
+            {
+              role: 'org:admin',
+              publicUserData: {
+                userId: 'user_owner',
+                firstName: 'Ankit',
+                lastName: 'Sahu',
+                imageUrl: 'https://img.example/owner.png',
+                identifier: 'owner@example.com',
+              },
+            },
+            {
+              role: 'org:member',
+              publicUserData: {
+                userId: 'user_bob',
+                firstName: 'Bob',
+                lastName: 'Lee',
+                imageUrl: 'https://img.example/bob.png',
+                identifier: 'bob@example.com',
+              },
+            },
+          ],
+        }),
+      },
+    })
+
+    const res = await GET(new Request('http://localhost:3000/api/projects/proj_1/access'), {
+      params: Promise.resolve({ projectId: 'proj_1' }),
+    })
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(body.owner).toEqual({
+      id: 'user_owner',
+      name: 'Ankit Sahu',
+      avatarUrl: 'https://img.example/owner.png',
+      role: 'owner',
+    })
+    expect(body.members).toEqual([
+      {
+        id: 'user_bob',
+        name: 'Bob Lee',
+        avatarUrl: 'https://img.example/bob.png',
+        role: 'member',
+      },
+      {
+        id: 'user_alice',
+        name: 'Alice Smith',
+        avatarUrl: 'https://img.example/alice.png',
+        role: 'editor',
+      },
+      {
+        id: 'pending@example.com',
+        name: 'pending@example.com',
+        avatarUrl: null,
+        role: 'editor',
+        pending: true,
+      },
+    ])
+    expect(body.canViewMembers).toBe(true)
+    expect(body.isPublicViewOnly).toBe(false)
+  })
+
   it('GET /api/specs/[specId] prevents SSRF URL overrides and returns attachment', async () => {
     const { GET } = await import('@/app/api/specs/[specId]/route')
 

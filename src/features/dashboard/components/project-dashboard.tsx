@@ -931,9 +931,8 @@ export function ProjectDashboard({
       <BightScrollArea
         orientation="vertical"
         className="h-full w-full"
-        viewportClassName="flex flex-col px-5 py-6 sm:px-8 sm:py-7"
       >
-        <div className="flex flex-1 min-h-full flex-col space-y-6">
+        <div className="flex min-h-full flex-col gap-6 px-5 py-6 sm:px-8 sm:py-7">
           <div className="flex items-center justify-between gap-4">
             <Skeleton className="h-7 w-40 rounded-lg" />
             <Skeleton className="h-10 w-48 rounded-2xl" />
@@ -1015,9 +1014,8 @@ export function ProjectDashboard({
       <BightScrollArea
         orientation="vertical"
         className="h-full w-full"
-        viewportClassName="flex flex-col px-5 py-6 sm:px-8 sm:py-7"
       >
-        <div className="flex flex-1 min-h-full flex-col space-y-6">
+        <div className="flex min-h-full flex-col gap-6 px-5 py-6 sm:px-8 sm:py-7">
           {/* Workspace Header & Controls */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
@@ -1329,7 +1327,7 @@ export function ProjectDashboard({
           )}
 
           {/* Main Projects Content */}
-          <section className="flex-1 flex flex-col min-h-0">
+          <section className="grow shrink-0 flex flex-col">
             {currentList.length > 0 ? (
               viewMode === 'grid' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

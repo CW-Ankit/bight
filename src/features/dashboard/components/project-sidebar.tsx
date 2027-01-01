@@ -3,7 +3,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { BightOrgSwitcher, BightUserButton } from '@/features/auth'
+import { BightUserButton } from '@/features/auth'
 import {
   Archive,
   FileText,
@@ -201,31 +201,23 @@ export function ProjectSidebar({
 
   const sidebarContent = (
     <div className="flex flex-col h-full w-full max-w-[264px] select-none">
-      {/* Top: Organization Switcher + Mobile Close */}
-      <div className="px-2.5 pt-1 pb-3 space-y-2.5 shrink-0">
-        <div className="flex items-center justify-between lg:hidden px-1 pb-1">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-            Workspace
-          </span>
-          <EditorButton
-            tone="socket"
-            size="icon-sm"
-            onClick={onCloseMobile}
-            aria-label="Close sidebar"
-          >
-            <X className="h-3.5 w-3.5" />
-          </EditorButton>
-        </div>
-
-        <div className="rounded-2xl bg-black/25 p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35),0_1px_0_rgba(255,255,255,0.04)]">
-          <ClientOnly>
-            <BightOrgSwitcher />
-          </ClientOnly>
-        </div>
+      {/* Mobile Close Header */}
+      <div className="flex items-center justify-between lg:hidden px-3.5 pt-1 pb-3 shrink-0">
+        <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+          Workspace
+        </span>
+        <EditorButton
+          tone="socket"
+          size="icon-sm"
+          onClick={onCloseMobile}
+          aria-label="Close sidebar"
+        >
+          <X className="h-3.5 w-3.5" />
+        </EditorButton>
       </div>
 
       {/* Projects Region */}
-      <div className="flex-1 min-h-0 flex flex-col px-2.5 pb-1 gap-3">
+      <div className="flex-1 min-h-0 flex flex-col px-2.5 pt-1 pb-1 gap-3">
         {pinnedProjects.length > 0 && (
           <div className="space-y-1.5 shrink-0">
             <div className="px-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-text-muted">
@@ -356,7 +348,7 @@ export function ProjectSidebar({
           </button>
         </div>
 
-        {/* Footer Account Switcher */}
+        {/* Footer Account & Workspace Switcher */}
         <div className="pt-1 shrink-0">
           <div className="rounded-2xl bg-black/25 p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35),0_1px_0_rgba(255,255,255,0.04)]">
             <ClientOnly>

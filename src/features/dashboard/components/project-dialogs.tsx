@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { useQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 import {
@@ -15,18 +14,15 @@ import {
 import { EditorButton } from '@/components/ui/editor-button'
 import { BightScrollArea } from '@/components/ui/bight-scroll-area'
 import { Input } from '@/components/ui/input'
+import { ProjectDetailsDialog } from './project-details-dialog'
 import { ShareDialog } from './share-dialog'
 import { WaitlistDialog } from '@/components/layouts/waitlist-dialog'
 import { useProjectActions } from '@/hooks/use-project-actions'
 import type { CanvasTemplate } from '@/lib/templates'
 import { DEFAULT_TRASH_RETENTION_DAYS } from '@/convex/lib/specTemplates'
-import { cn, formatRelativeTime } from '@/lib/utils'
-import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 import {
-  Check,
-  Copy,
   FolderPlus,
-  Info,
   LayoutTemplate,
   Pencil,
   Plus,
@@ -41,8 +37,6 @@ interface ProjectDialogsProps {
 }
 
 export function ProjectDialogsComponent({ state }: ProjectDialogsProps) {
-  const router = useRouter()
-  const [copiedRoomId, setCopiedRoomId] = useState(false)
   const [waitlistOpen, setWaitlistOpen] = useState(false)
   const {
     activeDialog,
@@ -476,149 +470,7 @@ export function ProjectDialogsComponent({ state }: ProjectDialogsProps) {
   }
 
   if (activeDialog === 'details' && selectedProject) {
-    const isTrashed = Boolean(selectedProject.trashedAt)
-    const statusLabel = isTrashed
-      ? 'Trashed'
-      : selectedProject.status === 'REVIEW'
-        ? 'In Review'
-        : selectedProject.status === 'ARCHIVED'
-          ? 'Archived'
-          : 'Draft'
-
-    const handleCopyRoomId = () => {
-      void navigator.clipboard.writeText(selectedProject.roomId)
-      setCopiedRoomId(true)
-      toast.success('Canvas ID copied')
-      setTimeout(() => setCopiedRoomId(false), 1800)
-    }
-
-    const updatedLabel = selectedProject.updatedAt
-      ? `${formatRelativeTime(selectedProject.updatedAt)} (${new Date(
-          selectedProject.updatedAt
-        ).toLocaleString()})`
-      : '—'
-    const createdLabel = selectedProject.createdAt
-      ? new Date(selectedProject.createdAt).toLocaleString()
-      : '—'
-
-    return (
-      <Dialog open={true} onOpenChange={closeDialog}>
-        <DialogContent showCloseButton className="sm:max-w-[480px]">
-          <DialogHeader className="flex-row items-center gap-3 pr-10">
-            <Info className="h-5 w-5 shrink-0 text-text-secondary" />
-            <div className="min-w-0">
-              <DialogTitle className="text-base font-semibold truncate">
-                {selectedProject.name}
-              </DialogTitle>
-              <DialogDescription className="sr-only">
-                Project details
-              </DialogDescription>
-            </div>
-          </DialogHeader>
-
-          <div className="space-y-3 py-1 text-xs">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl bg-white/[0.03] p-3">
-                <div className="text-[11px] text-text-muted">Nodes</div>
-                <div className="mt-1 text-sm font-semibold text-text-primary tabular-nums">
-                  {selectedProject.nodeCount ?? 0}
-                </div>
-              </div>
-              <div className="rounded-xl bg-white/[0.03] p-3">
-                <div className="text-[11px] text-text-muted">Connections</div>
-                <div className="mt-1 text-sm font-semibold text-text-primary tabular-nums">
-                  {selectedProject.edgeCount ?? 0}
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-white/[0.03] divide-y divide-white/[0.06]">
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                <span className="text-text-muted">Status</span>
-                <span className="font-medium text-text-primary">{statusLabel}</span>
-              </div>
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                <span className="text-text-muted">Visibility</span>
-                <span className="font-medium text-text-primary">
-                  {selectedProject.publicAccess === 'VIEW_ONLY'
-                    ? 'Public link (View Only)'
-                    : 'Restricted'}
-                </span>
-              </div>
-              {selectedProject.templateSlug && (
-                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                  <span className="text-text-muted">Template</span>
-                  <span className="font-mono text-[11px] text-text-secondary">
-                    {selectedProject.templateSlug}
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                <span className="text-text-muted">Room ID</span>
-                <button
-                  type="button"
-                  onClick={handleCopyRoomId}
-                  className="inline-flex items-center gap-1.5 font-mono text-[11px] text-text-secondary hover:text-text-primary cursor-pointer"
-                  title="Copy room ID"
-                >
-                  <span className="truncate max-w-[210px]">{selectedProject.roomId}</span>
-                  {copiedRoomId ? (
-                    <Check className="h-3 w-3 text-state-success shrink-0" />
-                  ) : (
-                    <Copy className="h-3 w-3 text-text-muted shrink-0" />
-                  )}
-                </button>
-              </div>
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                <span className="text-text-muted">Last edited</span>
-                <span className="text-text-secondary text-right">{updatedLabel}</span>
-              </div>
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                <span className="text-text-muted">Created</span>
-                <span className="text-text-secondary text-right">{createdLabel}</span>
-              </div>
-              {selectedProject.trashExpiresAt && (
-                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                  <span className="text-text-muted">Scheduled deletion</span>
-                  <span className="text-state-error text-right">
-                    {new Date(selectedProject.trashExpiresAt).toLocaleString()}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {selectedProject.tags && selectedProject.tags.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                {selectedProject.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md bg-bg-elevated px-2 py-0.5 text-[11px] text-text-secondary"
-                  >
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {!isTrashed && (
-            <DialogFooter>
-              <EditorButton
-                tone="primary"
-                size="md"
-                onClick={() => {
-                  const roomId = selectedProject.roomId
-                  closeDialog()
-                  router.push(`/editor/${roomId}`)
-                }}
-              >
-                Open canvas
-              </EditorButton>
-            </DialogFooter>
-          )}
-        </DialogContent>
-      </Dialog>
-    )
+    return <ProjectDetailsDialog project={selectedProject} onClose={closeDialog} />
   }
 
   // Share is available on the dashboard and in the workspace alike. All props

@@ -425,3 +425,10 @@ This document serves as the project's engineering memory, recording mistakes, bu
 
 - **Mistake**: `LandingNav`'s outer wrapper used `sm:w-auto`, which let `PillNav` shrink-wrap in a collapsed state after resizing from mobile back to desktop, `panelShown` stayed stale on uncollapse, and hash links did not smooth-scroll when `location.hash` already matched the target.
 - **Solution**: Removed `sm:w-auto` from `LandingNav`'s wrapper (moving `pointer-events-auto` onto `<PillNav />`), added `window.addEventListener('resize', evaluate)` and `setPanelShown(false)` on uncollapse in `src/features/landing/components/pill-nav.tsx`, and added `navigateToHash` calling `scrollIntoView` explicitly in `src/features/landing/components/landing-nav.tsx`.
+
+### 16.14 `flex-1` + `min-h-0` Collapse Inside `BightScrollArea` Flex Viewport
+
+- **Mistake**: `ProjectDashboard` set `viewportClassName="flex flex-col ..."` on `<BightScrollArea className="h-full w-full">` and wrapped page contents in `<div className="flex flex-1 min-h-full flex-col space-y-6">` with `<section className="flex-1 flex flex-col min-h-0">` above `<StarterTemplatesRow />`.
+- **Symptom**: On viewports where header + `ContinueHero` + tags + projects grid + `StarterTemplatesRow` exceeded the viewport height, the projects grid visually overlapped on top of the "Start from a template" heading and first template card, interleaving z-order between `position: relative` `ProjectCard` and `CanvasPreview` elements.
+- **Root Cause**: `flex-1` (`flex: 1 1 0%`) inside the fixed-height (`size-full`) flex viewport clamped the wrapper `<div>` to exactly 100% of the viewport height instead of letting it expand with content, causing `<section className="flex-1 flex flex-col min-h-0">` to shrink below its grid's height and overflow onto the following sibling.
+- **Solution**: Kept `BightScrollArea`'s viewport as a normal block scroll container (moving padding onto the inner `<div className="flex min-h-full flex-col gap-6 px-5 py-6 sm:px-8 sm:py-7">`) and changed `<section>` to `grow shrink-0 flex flex-col` so empty states still center vertically while populated grids never shrink or overlap siblings.
