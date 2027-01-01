@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     'convex/_generated/**',
+    '.flawik-ui/**',
   ]),
   {
     rules: {

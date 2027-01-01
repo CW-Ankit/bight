@@ -43,3 +43,6 @@ convex/_generated/ai
 
 # Issues
 /context/issues/*
+
+# Local Flawik UI MCP checkout (project-local, not committed)
+/.flawik-ui

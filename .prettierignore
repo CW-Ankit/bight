@@ -5,3 +5,4 @@ dist
 build
 out
 pnpm-lock.yaml
+.flawik-ui

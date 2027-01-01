@@ -9,6 +9,7 @@ import { PLAN_CONFIGS, formatTokenBudget } from '@/convex/lib/plans'
 import { editorButtonClass } from '@/components/ui/editor-button-styles'
 import type { WaitlistPlanInterest } from '@/components/layouts/waitlist-dialog'
 import PixelCard from './pixel-card'
+import { SectionAnchorHeading } from './section-anchor-heading'
 import { cn } from '@/lib/utils'
 
 const ConvexWaitlistDialog = dynamic(
@@ -146,9 +147,7 @@ export function PricingSection({ isSignedIn: initialSignedIn = false }: PricingS
       className="mx-auto w-full max-w-6xl scroll-mt-8 space-y-10 px-6 pt-12 pb-36 outline-none"
     >
       <div className="max-w-2xl space-y-3">
-        <h2 className="font-heading text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
-          Free during public beta.
-        </h2>
+        <SectionAnchorHeading id="pricing">Free during public beta.</SectionAnchorHeading>
         <p className="text-sm leading-relaxed text-text-secondary sm:text-base">
           Start on Starter today. Join the waitlist for Pro and Team plans.
         </p>
@@ -197,7 +196,7 @@ export function PricingSection({ isSignedIn: initialSignedIn = false }: PricingS
 
                 <div className="space-y-1.5">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="font-heading text-4xl font-bold tracking-tight text-text-primary">
+                    <span className="font-heading text-4xl font-bold tabular-nums tracking-tight text-text-primary">
                       ${tier.price}
                     </span>
                     <span className="text-sm text-text-muted">/month</span>

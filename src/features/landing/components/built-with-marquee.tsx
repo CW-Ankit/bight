@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 interface TechLogo {
   name: string
   src: string
+  href?: string
 }
 
 const LOGOS: TechLogo[] = [
@@ -15,6 +16,7 @@ const LOGOS: TechLogo[] = [
   { name: 'Clerk', src: '/logos/clerk.svg' },
   { name: 'Liveblocks', src: '/logos/liveblocks.svg' },
   { name: 'Vercel', src: '/logos/vercel.svg' },
+  { name: 'Flawik', src: '/logos/flawik.svg', href: 'https://flawik-ui.vercel.app' },
 ]
 
 function LogoTrack({ hidden = false }: { hidden?: boolean }) {
@@ -28,18 +30,38 @@ function LogoTrack({ hidden = false }: { hidden?: boolean }) {
           : 'motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0'
       )}
     >
-      {LOGOS.map((logo) => (
-        <li key={logo.name} className="flex shrink-0 items-center justify-center">
+      {LOGOS.map((logo) => {
+        const img = (
           <Image
             src={logo.src}
             alt={hidden ? '' : logo.name}
             width={32}
             height={32}
             unoptimized
-            className="h-7 w-auto select-none object-contain opacity-70 grayscale-[20%] transition duration-200 hover:scale-105 hover:opacity-100 hover:grayscale-0 sm:h-8"
+            className="h-7 w-auto select-none object-contain opacity-65 grayscale-[20%] transition duration-200 hover:scale-105 hover:opacity-100 hover:grayscale-0 sm:h-8"
           />
-        </li>
-      ))}
+        )
+
+        return (
+          <li key={logo.name} className="flex shrink-0 items-center justify-center">
+            {logo.href ? (
+              <a
+                href={logo.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={hidden ? undefined : logo.name}
+                aria-label={hidden ? undefined : logo.name}
+                tabIndex={hidden ? -1 : undefined}
+                className="inline-flex items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent-primary-text/60 focus-visible:ring-offset-4 focus-visible:ring-offset-bg-base"
+              >
+                {img}
+              </a>
+            ) : (
+              img
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -50,7 +72,7 @@ export function BuiltWithMarquee() {
       aria-label="Built with technologies"
       className="mx-auto w-full max-w-6xl px-6 py-8 sm:py-10"
     >
-      <div className="marquee-viewport relative w-full overflow-hidden py-3">
+      <div className="marquee-viewport relative w-full overflow-hidden py-4 border-y border-border-default/60">
         <div className="marquee-track flex w-max items-center">
           <LogoTrack />
           <LogoTrack hidden />

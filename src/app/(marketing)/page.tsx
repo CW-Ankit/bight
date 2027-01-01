@@ -1,9 +1,12 @@
-import { BuiltWithMarquee } from '@/features/landing'
-import { FeaturesBento } from '@/features/landing'
-import { HeroSection } from '@/features/landing'
-import { LandingFooter } from '@/features/landing'
-import { LandingNav } from '@/features/landing'
-import { PricingSection } from '@/features/landing'
+import {
+  BuiltWithMarquee,
+  FeaturesBento,
+  HeroSection,
+  InViewReveal,
+  LandingFooter,
+  LandingNav,
+  PricingSection,
+} from '@/features/landing'
 
 export default function Home() {
   return (
@@ -12,11 +15,17 @@ export default function Home() {
 
       <FeaturesBento />
 
-      <BuiltWithMarquee />
+      <InViewReveal>
+        <BuiltWithMarquee />
+      </InViewReveal>
 
-      <PricingSection />
+      <InViewReveal delay={0.05}>
+        <PricingSection />
+      </InViewReveal>
 
-      <LandingFooter />
+      <InViewReveal delay={0.05}>
+        <LandingFooter />
+      </InViewReveal>
 
       <LandingNav />
     </main>
